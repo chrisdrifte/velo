@@ -1,20 +1,14 @@
-FROM node:24-alpine AS deps
+ARG IMAGE="24-alpine"
+
+FROM node:${IMAGE} AS runtime
 
 WORKDIR /app
 
-COPY ./ ./
-RUN npm ci
+COPY . .
 
-FROM node:24-alpine AS runtime
-
-WORKDIR /app
-
-COPY --from=deps /app .
-
-ENV NODE_ENV=development
 ARG BASE_PATH
-ENV BASE_PATH=$BASE_PATH
+ENV VITE_BASE_PATH=$BASE_PATH
 
 EXPOSE 3000
 
-CMD ["sh", "-c", "BASE_PATH=$BASE_PATH npx nx serve cms-api --watch --host=0.0.0.0"]
+CMD ["npx", "nx", "dev", "cms-api", "--host=0.0.0.0"]

@@ -22,6 +22,8 @@ services:
       POSTGRES_PASSWORD: velo
       POSTGRES_DB: velo
     volumes:
+      - .:/app
+      - nx-cache:/app/.nx
       - postgres_data:/var/lib/postgresql/data
     labels:
       - "traefik.enable=false"
@@ -38,6 +40,7 @@ services:
         BASE_PATH: /cms
     volumes:
       - .:/app
+      - nx-cache:/app/.nx
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.cms.rule=Path(`/cms`) || PathPrefix(`/cms/`)"
@@ -60,6 +63,7 @@ services:
         BASE_PATH: /cms-api
     volumes:
       - .:/app
+      - nx-cache:/app/.nx
     environment:
       BASE_PATH: /cms-api
       POSTGRES_HOST: postgres
@@ -85,9 +89,10 @@ services:
   db-migrate:
     build:
       context: .
-      dockerfile: ./apps/db/Dockerfile
+      dockerfile: ./apps/db/Dockerfile.dev
     volumes:
       - .:/app
+      - nx-cache:/app/.nx
     environment:
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
@@ -109,6 +114,7 @@ services:
         BASE_PATH: /pim
     volumes:
       - .:/app
+      - nx-cache:/app/.nx
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.pim.rule=Path(`/pim`) || PathPrefix(`/pim/`)"
@@ -126,6 +132,7 @@ services:
       dockerfile: ./apps/storefront/Dockerfile.dev
     volumes:
       - .:/app
+      - nx-cache:/app/.nx
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.storefront.rule=PathPrefix(`/`)"
@@ -138,6 +145,7 @@ services:
       - "3005:3000"
 
 volumes:
+  nx-cache:
   postgres_data:
 
 networks:
