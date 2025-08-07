@@ -36,8 +36,6 @@ services:
       dockerfile: ./apps/cms/Dockerfile
       args:
         BASE_PATH: /cms
-    volumes:
-      - .:/app
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.cms.rule=Path(`/cms`) || PathPrefix(`/cms/`)"
@@ -58,8 +56,6 @@ services:
       dockerfile: ./apps/cms-api/Dockerfile
       args:
         BASE_PATH: /cms-api
-    volumes:
-      - .:/app
     environment:
       BASE_PATH: /cms-api
       POSTGRES_HOST: postgres
@@ -86,8 +82,6 @@ services:
     build:
       context: .
       dockerfile: ./apps/db/Dockerfile
-    volumes:
-      - .:/app
     environment:
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
@@ -107,8 +101,6 @@ services:
       dockerfile: ./apps/pim/Dockerfile
       args:
         BASE_PATH: /pim
-    volumes:
-      - .:/app
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.pim.rule=Path(`/pim`) || PathPrefix(`/pim/`)"
@@ -124,8 +116,6 @@ services:
     build:
       context: .
       dockerfile: ./apps/storefront/Dockerfile
-    volumes:
-      - .:/app
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.storefront.rule=PathPrefix(`/`)"
