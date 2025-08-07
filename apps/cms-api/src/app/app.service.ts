@@ -1,16 +1,11 @@
 import { Injectable } from '@nestjs/common';
+import packageJson from '../../package.json';
 
 @Injectable()
 export class AppService {
   getData() {
     return {
-      content: [
-        {
-          props: { children: 'Hello, world', id: 'id' },
-          type: 'HeadingBlock',
-        },
-      ],
-      root: {},
+      version: packageJson['version'],
     };
   }
 }
