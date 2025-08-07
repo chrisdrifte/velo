@@ -84,27 +84,6 @@ services:
       - "3002:3000"
     depends_on:
       - traefik
-      - db-migrate
-
-  db-migrate:
-    build:
-      context: .
-      dockerfile: ./apps/db/Dockerfile.dev
-    volumes:
-      - .:/app
-      - nx-cache:/app/.nx
-    environment:
-      POSTGRES_HOST: postgres
-      POSTGRES_PORT: 5432
-      POSTGRES_USER: velo
-      POSTGRES_PASSWORD: velo
-      POSTGRES_DB: velo
-    labels:
-      - "traefik.enable=false"
-    networks:
-      - internal
-    depends_on:
-      - postgres
 
   pim:
     build:
