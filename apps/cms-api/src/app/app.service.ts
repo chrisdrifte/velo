@@ -5,7 +5,7 @@ import packageJson from '../../package.json';
 export class AppService {
   getData() {
     return {
-      version: packageJson['version'],
+      version: packageJson.version,
     };
   }
 }

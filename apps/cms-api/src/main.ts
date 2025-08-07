@@ -9,6 +9,7 @@ import { AppModule } from './app/app.module';
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
+import packageJson from '../package.json';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -22,7 +23,7 @@ async function bootstrap() {
   if (process.env.NODE_ENV === 'development') {
     const config = new DocumentBuilder()
       .setTitle('Velo CMS API')
-      .setVersion('1.0')
+      .setVersion(packageJson.version)
       .build();
 
     const document = SwaggerModule.createDocument(app, config);
