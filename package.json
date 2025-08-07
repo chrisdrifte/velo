@@ -13,6 +13,7 @@
     "test": "nx run-many -t=test",
     "e2e": "nx e2e cms-api-e2e",
     "qa": "nx run-many -t=lint,typecheck,test && npm run e2e",
+    "cleanup": "git clean -fdx --exclude=node_modules --exclude=.husky",
     "autofix": "chmod +x ./scripts/* && ./scripts/autofix.sh",
     "healthcheck": "chmod +x ./scripts/* && BASE_URL=http://localhost:3000 && ./scripts/healthcheck.sh"
   },
