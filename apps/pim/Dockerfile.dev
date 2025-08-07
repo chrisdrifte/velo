@@ -1,0 +1,19 @@
+FROM node:24-alpine AS deps
+
+WORKDIR /app
+
+COPY ./ ./
+RUN npm ci
+
+FROM node:24-alpine AS runtime
+
+WORKDIR /app
+
+COPY --from=deps /app .
+
+ARG BASE_PATH
+ENV VITE_BASE_PATH=$BASE_PATH
+
+EXPOSE 3000
+
+CMD ["npx", "nx", "dev", "pim", "--host=0.0.0.0"]

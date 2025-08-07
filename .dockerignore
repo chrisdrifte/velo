@@ -1,0 +1,16 @@
+**/dist
+**/.output
+**/.nitro
+*-e2e
+*.spec.*
+*.test.*
+.git
+npm-debug.log
+.coverage
+.coverage.*
+.env
+.nx
+.vscode 
+.github 
+.nvmrc
+README.md

@@ -1,0 +1,19 @@
+FROM node:24-alpine AS deps
+
+WORKDIR /app
+
+COPY ./ ./
+RUN npm ci
+
+FROM node:24-alpine AS runtime
+
+WORKDIR /app
+
+COPY --from=deps /app .
+
+ARG BASE_PATH
+ENV BASE_PATH=$BASE_PATH
+
+EXPOSE 3000
+
+CMD ["sh", "-c", "BASE_PATH=$BASE_PATH npx nx serve cms-api --watch --host=0.0.0.0"]

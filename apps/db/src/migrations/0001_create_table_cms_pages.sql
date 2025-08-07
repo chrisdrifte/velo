@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS cms_pages (
+  id SERIAL PRIMARY KEY,
+  slug TEXT NOT NULL
+);

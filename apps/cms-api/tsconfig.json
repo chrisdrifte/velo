@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "files": [],
+  "include": [],
+  "references": [
+    {
+      "path": "../../libs/cms-api-dto"
+    },
+    {
+      "path": "./tsconfig.app.json"
+    }
+  ]
+}

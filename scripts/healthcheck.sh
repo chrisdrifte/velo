@@ -1,0 +1,22 @@
+#!/bin/sh
+
+BASE_URL="${BASE_URL:-http://localhost:3000}"
+BASE_URL="${BASE_URL%/}"
+
+CHECKS="
+/
+cms/
+cms-api/
+pim/
+"
+
+for path in $CHECKS; do
+  full_url="${BASE_URL}/${path#/}"
+  echo "Checking $full_url..."
+
+  if curl -s -m 3 "$full_url" > /dev/null; then
+    echo "✅ $full_url is healthy"
+  else
+    echo "❌ $full_url is not reachable"
+  fi
+done

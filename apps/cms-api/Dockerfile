@@ -1,0 +1,35 @@
+ARG IMAGE="24-alpine"
+
+FROM node:${IMAGE} AS deps
+
+WORKDIR /app
+
+COPY package*.json eslint.config.mjs nx.json tsconfig.* ./
+COPY libs ./libs
+RUN npm ci
+
+FROM node:${IMAGE} AS builder
+
+WORKDIR /app
+
+COPY --from=deps /app .
+COPY apps ./apps
+
+ENV NODE_ENV=production
+ARG BASE_PATH
+ENV VITE_BASE_PATH=$BASE_PATH
+
+RUN NX_DAEMON=false VITE_BASE_PATH=$BASE_PATH npx nx build cms-api --no-cloud --skip-nx-cache
+
+FROM node:24-alpine
+
+ENV NODE_ENV=production
+ARG BASE_PATH
+ENV BASE_PATH=$BASE_PATH
+
+COPY --from=builder /app/apps/cms-api/dist/ ./
+RUN npm ci
+
+EXPOSE 3000
+
+CMD ["sh", "-c", "BASE_PATH=$BASE_PATH node ./main.js"]

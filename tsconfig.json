@@ -2,5 +2,61 @@
   "extends": "./tsconfig.base.json",
   "compileOnSave": false,
   "files": [],
-  "references": []
+  "references": [
+    {
+      "path": "./apps/storefront-e2e"
+    },
+    {
+      "path": "./apps/storefront"
+    },
+    {
+      "path": "./apps/cms-e2e"
+    },
+    {
+      "path": "./apps/cms"
+    },
+    {
+      "path": "./libs/storefront-ui"
+    },
+    {
+      "path": "./libs/internal-ui"
+    },
+    {
+      "path": "./apps/pim-e2e"
+    },
+    {
+      "path": "./apps/pim"
+    },
+    {
+      "path": "./libs/i18n-react"
+    },
+    {
+      "path": "./libs/i18n-config"
+    },
+    {
+      "path": "./libs/puck-config"
+    },
+    {
+      "path": "./apps/cms-api-e2e"
+    },
+    {
+      "path": "./apps/cms-api"
+    },
+    {
+      "path": "./libs/cms-api-dto"
+    },
+    {
+      "path": "./apps/db"
+    },
+    {
+      "path": "./libs/helpers"
+    }
+  ],
+  "ts-node": {
+    "compilerOptions": {
+      "module": "commonjs",
+      "moduleResolution": "node10",
+      "customConditions": null
+    }
+  }
 }

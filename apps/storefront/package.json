@@ -1,0 +1,16 @@
+{
+  "name": "@velo/storefront",
+  "version": "0.0.1",
+  "type": "module",
+  "private": true,
+  "nx": {
+    "targets": {
+      "test": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "echo 'run nx e2e cms-e2e instead'"
+        }
+      }
+    }
+  }
+}

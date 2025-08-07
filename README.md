@@ -1,90 +1,116 @@
 # Velo
 
-<a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
+Velo is a full stack e-commerce platform focused on performance and long-term
+maintainability.
 
-✨ Your new, shiny [Nx workspace](https://nx.dev) is almost ready ✨.
+# Requirements
 
-[Learn more about this workspace setup and its capabilities](https://nx.dev/nx-api/js?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects) or run `npx nx graph` to visually explore what was created. Now, let's get you up to speed!
+- Node v24
+- Docker v28
 
-## Finish your CI setup
+# Installation
 
-[Click here to finish setting up your workspace!](https://cloud.nx.app/connect/XeRu9n5BCr)
-
-
-## Generate a library
-
-```sh
-npx nx g @nx/js:lib packages/pkg1 --publishable --importPath=@my-org/pkg1
-```
-
-## Run tasks
-
-To build the library use:
+Clone the repo and run
 
 ```sh
-npx nx build pkg1
+nvm use
+npm ci
+npm run init
 ```
 
-To run any task with Nx use:
+Then navigate to [`http://localhost:3000`](http://localhost:3000).
 
-```sh
-npx nx <target> <project-name>
-```
+> [!TIP]
+> You can check the status of your services with `npm run healthcheck`
 
-These targets are either [inferred automatically](https://nx.dev/concepts/inferred-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or defined in the `project.json` or `package.json` files.
+# Scripts
 
-[More about running tasks in the docs &raquo;](https://nx.dev/features/run-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+| Command        | Description                                        |
+| -------------- | -------------------------------------------------- |
+| `npm run init` | Initialize a fresh environment and run in dev mode |
+| `npm start`    | Run Velo in production mode                        |
+| `npm run dev`  | Run Velo in dev mode                               |
 
-## Versioning and releasing
+### Troubleshooting
 
-To version and release the library use
+| Command               | Description                                               |
+| --------------------- | --------------------------------------------------------- |
+| `npm run healthcheck` | Get health status of all endpoints                        |
+| `npm run qa`          | Run all checks and tests, including e2e tests             |
+| `npm run autofix`     | Attempt to fix common issues in the developer environment |
 
-```
-npx nx release
-```
+> [!WARNING] > `npm run autofix` is designed to bring your environment back into
+> a working state. Any changes will be stashed and you will be switched to the
+> "main" branch.
 
-Pass `--dry-run` to see what would happen without actually releasing the library.
+See [package.json](./package.json) for more scripts.
 
-[Learn more about Nx release &raquo;](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+# Apps
 
-## Keep TypeScript project references up to date
+The platform consists of a variety of [apps](./apps).
 
-Nx automatically updates TypeScript [project references](https://www.typescriptlang.org/docs/handbook/project-references.html) in `tsconfig.json` files to ensure they remain accurate based on your project dependencies (`import` or `require` statements). This sync is automatically done when running tasks such as `build` or `typecheck`, which require updated references to function correctly.
+### [Storefront](./apps/storefront)
 
-To manually trigger the process to sync the project graph dependencies information to the TypeScript project references, run the following command:
+- http://localhost:3000/
 
-```sh
-npx nx sync
-```
+The webshop, in which users can discover products and make purchases. It
+supports localization (language and currency), feature flags, and dynamic
+content, with a focus on delivering optimal ux, performance, and seo.
 
-You can enforce that the TypeScript project references are always in the correct state when running in CI by adding a step to your CI job configuration that runs the following command:
+The homepage, SRP, PLP, PDP, and other similar pages are all part of this app.
 
-```sh
-npx nx sync:check
-```
+### [Account](./apps/account)
 
-[Learn more about nx sync](https://nx.dev/reference/nx-commands#sync)
+- http://localhost:3000/account/
 
+The account interface, in which authenticated users can view past orders and
+modify current ones, as well as update their customer details.
 
-[Learn more about Nx on CI](https://nx.dev/ci/intro/ci-with-nx#ready-get-started-with-your-provider?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+### [CMS](./apps/cms/)
 
-## Install Nx Console
+- http://localhost:3000/cms/
+- http://localhost:3000/cms-api/
 
-Nx Console is an editor extension that enriches your developer experience. It lets you run tasks, generate code, and improves code autocompletion in your IDE. It is available for VSCode and IntelliJ.
+Webshop content is managed via the CMS, including pages, images, menus, and so
+on. Content managers can build pages via a drag and drop interface with a live
+preview, as well as view metrics for the currently published page.
 
-[Install Nx Console &raquo;](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+### [PIM](./apps/pim)
 
-## Useful links
+- http://localhost:3000/pim/
 
-Learn more:
+Product information is managed via the PIM, including product data, images,
+and prices.
 
-- [Learn more about this workspace setup](https://nx.dev/nx-api/js?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects)
-- [Learn about Nx on CI](https://nx.dev/ci/intro/ci-with-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Releasing Packages with Nx release](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [What are Nx plugins?](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+# Integrations
 
-And join the Nx community:
-- [Discord](https://go.nx.dev/community)
-- [Follow us on X](https://twitter.com/nxdevtools) or [LinkedIn](https://www.linkedin.com/company/nrwl)
-- [Our Youtube channel](https://www.youtube.com/@nxdevtools)
-- [Our blog](https://nx.dev/blog?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+All core integrations will be open source and self-hosted, including:
+
+| Command       | Description                        |
+| ------------- | ---------------------------------- |
+| Elasticsearch | Search functionality (non webshop) |
+| Growthbook    | Feature flags and experiments      |
+| Metabase      | BI reports and advanced analytics  |
+| Plausible     | Webshop usage analytics            |
+| Puck          | Content Editor                     |
+
+# Tooling
+
+### [Traefik](./apps/cms/)
+
+- http://localhost:8080/
+
+# Tech stack
+
+Velo aims to deliver a clean architecture with a focused yet modern tech stack.
+
+- Frontend: Tanstack Start/Router/Query, TailwindCSS, Preline
+- API: NestJS
+- Infra: Github, Docker, Terraform
+- Code: git, npm, nx, vite, typescript, esm
+- DB: postgres, redis
+- Storage: imgproxy, google cloud storage
+- Events: nats, jetstream
+- Docs: Storybook, OpenAPI/Swagger
+- Test: Playwright, Loki, vitest
+- Logs: Sentry

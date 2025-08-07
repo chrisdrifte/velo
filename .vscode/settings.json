@@ -1,0 +1,6 @@
+{
+  "files.associations": {
+    "tailwind.css": "tailwindcss"
+  },
+  "typescript.tsdk": "node_modules/typescript/lib"
+}
