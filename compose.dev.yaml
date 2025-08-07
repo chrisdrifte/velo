@@ -22,6 +22,7 @@ services:
       POSTGRES_PASSWORD: velo
       POSTGRES_DB: velo
     volumes:
+      - .:/app
       - postgres_data:/var/lib/postgresql/data
     labels:
       - "traefik.enable=false"
@@ -85,7 +86,7 @@ services:
   db-migrate:
     build:
       context: .
-      dockerfile: ./apps/db/Dockerfile
+      dockerfile: ./apps/db/Dockerfile.dev
     volumes:
       - .:/app
     environment:

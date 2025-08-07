@@ -1,15 +1,10 @@
-FROM node:24-alpine AS deps
+ARG IMAGE="24-alpine"
+
+FROM node:${IMAGE} AS runtime
 
 WORKDIR /app
 
-COPY ./ ./
-RUN npm ci
-
-FROM node:24-alpine AS runtime
-
-WORKDIR /app
-
-COPY --from=deps /app .
+COPY . .
 
 ARG BASE_PATH
 ENV VITE_BASE_PATH=$BASE_PATH
