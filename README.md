@@ -37,6 +37,7 @@ Then navigate to [`http://localhost:3000`](http://localhost:3000).
 | --------------------- | --------------------------------------------------------- |
 | `npm run healthcheck` | Get health status of all endpoints                        |
 | `npm run qa`          | Run all checks and tests, including e2e tests             |
+| `npm run cleanup`     | Delete untracked files except node_modules                |
 | `npm run autofix`     | Attempt to fix common issues in the developer environment |
 
 > [!WARNING] > `npm run autofix` is designed to bring your environment back into
