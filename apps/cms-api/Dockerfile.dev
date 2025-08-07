@@ -11,4 +11,4 @@ ENV VITE_BASE_PATH=$BASE_PATH
 
 EXPOSE 3000
 
-CMD ["npx", "nx", "dev", "cms-api", "--host=0.0.0.0"]
+CMD ["npx", "nx", "serve", "cms-api", "--host=0.0.0.0"]
