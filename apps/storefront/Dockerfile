@@ -23,8 +23,16 @@ RUN NX_DAEMON=false VITE_BASE_PATH=$BASE_PATH npx nx build storefront --no-cloud
 
 FROM node:24-alpine
 
+RUN apk add --no-cache curl
+
 COPY --from=builder /app/apps/storefront/.output/ ./
 
+ARG BASE_PATH
+ENV BASE_PATH=${BASE_PATH%/}/
+
 EXPOSE 3000
+
+HEALTHCHECK --interval=10s --timeout=5s --start-period=10s --retries=4 \
+    CMD curl -f http://localhost:3000${BASE_PATH} || exit 1
 
 CMD ["node", "./server/index.mjs"]
