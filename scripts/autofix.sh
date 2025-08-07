@@ -58,8 +58,8 @@ docker compose down -v --remove-orphans
 sudo chown -R $(id -u):$(id -g) .
 
 # reset repo to known probably working state
+git stash -u
 git switch main
-git stash
 git pull
 git clean -Xfd
 
