@@ -75,6 +75,8 @@ fi
 
 # ensure generated files are fresh
 ./node_modules/.bin/nx run-many --parallel=3 -t build # must come before linting
+./scripts/cleanup.sh # remove build artifacts
+
 ./node_modules/.bin/nx run-many --parallel=3 -t lint -- --fix
 
 # restore database
