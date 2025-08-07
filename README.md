@@ -39,6 +39,7 @@ Then navigate to [`http://localhost:3000`](http://localhost:3000).
 | `npm run qa`          | Run all checks and tests, including e2e tests             |
 | `npm run cleanup`     | Delete untracked files except node_modules                |
 | `npm run autofix`     | Attempt to fix common issues in the developer environment |
+| `npm run db-migrate`  | Run database migrations                                   |
 
 > [!WARNING] > `npm run autofix` is designed to bring your environment back into
 > a working state. Any changes will be stashed and you will be switched to the
