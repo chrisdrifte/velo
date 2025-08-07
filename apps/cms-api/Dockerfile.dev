@@ -11,6 +11,7 @@ WORKDIR /app
 
 COPY --from=deps /app .
 
+ENV NODE_ENV=development
 ARG BASE_PATH
 ENV BASE_PATH=$BASE_PATH
 
