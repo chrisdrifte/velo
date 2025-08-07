@@ -5,7 +5,7 @@ import { randomUUID } from 'crypto';
 
 @Controller('pages')
 export class PagesController {
-  @Post('create')
+  @Post()
   createPage(): ResponseCreated {
     return {
       success: true,
