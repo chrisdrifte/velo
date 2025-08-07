@@ -5,6 +5,7 @@
     "esModuleInterop": true,
     "noUnusedLocals": false,
     "noImplicitAny": false,
+    "resolveJsonModule": true,
     "types": [
       "vitest/globals",
       "vitest/importMeta",
@@ -13,7 +14,7 @@
       "vitest"
     ]
   },
-  "include": ["vitest.config.ts", "src/**/*.ts"],
+  "include": ["package.json", "vitest.config.ts", "src/**/*.ts"],
   "references": [
     {
       "path": "../../libs/cms-api-dto"

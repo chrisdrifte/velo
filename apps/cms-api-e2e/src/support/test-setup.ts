@@ -2,5 +2,6 @@ import axios from 'axios';
 
 const host = process.env.HOST ?? 'localhost';
 const port = process.env.PORT ?? '3000';
-axios.defaults.baseURL = `http://${host}:${port}`;
+const basePath = process.env.BASE_PATH ?? '/cms-api';
+axios.defaults.baseURL = `http://${host}:${port}${basePath}`;
 console.log(`🔧 Configured axios baseURL ${axios.defaults.baseURL}...`);
