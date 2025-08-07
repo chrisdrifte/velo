@@ -23,13 +23,17 @@ RUN NX_DAEMON=false VITE_BASE_PATH=$BASE_PATH npx nx build cms-api --no-cloud --
 
 FROM node:24-alpine
 
-ENV NODE_ENV=production
+RUN apk add --no-cache curl
+
 ARG BASE_PATH
-ENV BASE_PATH=$BASE_PATH
+ENV BASE_PATH=${BASE_PATH%/}/
 
 COPY --from=builder /app/apps/cms-api/dist/ ./
 RUN npm ci
 
 EXPOSE 3000
+
+HEALTHCHECK --interval=10s --timeout=5s --start-period=10s --retries=4 \
+    CMD curl -f http://localhost:3000${BASE_PATH} || exit 1
 
 CMD ["sh", "-c", "BASE_PATH=$BASE_PATH node ./main.js"]

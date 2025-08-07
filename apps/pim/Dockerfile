@@ -23,8 +23,10 @@ RUN NX_DAEMON=false VITE_BASE_PATH=$BASE_PATH npx nx build pim --no-cloud --skip
 
 FROM nginx:1.29-alpine
 
+RUN apk add --no-cache curl
+
 ARG BASE_PATH
-ENV BASE_PATH=$BASE_PATH
+ENV BASE_PATH=${BASE_PATH%/}/
 
 COPY --from=builder /app/apps/pim/dist /tmp/dist
 
@@ -34,5 +36,8 @@ RUN mkdir -p "/usr/share/nginx/html${BASE_PATH}" \
 COPY apps/pim/nginx.conf /etc/nginx/conf.d/default.conf
 
 EXPOSE 3000
+
+HEALTHCHECK --interval=10s --timeout=5s --start-period=10s --retries=4 \
+    CMD curl -f http://localhost:3000${BASE_PATH} || exit 1
 
 CMD ["nginx", "-g", "daemon off;"]
