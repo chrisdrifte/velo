@@ -1,0 +1,42 @@
+{
+  "name": "@velo/i18n-scripts",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "development": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "nx": {
+    "targets": {
+      "sync-down": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "node dist/down.js",
+          "cwd": "libs/i18n-scripts"
+        },
+        "dependsOn": [
+          "build"
+        ]
+      },
+      "sync-up": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "node dist/up.js",
+          "cwd": "libs/i18n-scripts"
+        },
+        "dependsOn": [
+          "build"
+        ]
+      }
+    }
+  }
+}

@@ -33,7 +33,13 @@
           "watchDepsName": "watch-deps"
         }
       },
-      "exclude": ["libs/cms-api-dto/*", "libs/helpers/*"]
+      "exclude": [
+        "libs/cms-api-dto/*",
+        "libs/helpers/*",
+        "libs/puck-config/*",
+        "libs/i18n-config/*",
+        "libs/i18n/*"
+      ]
     },
     {
       "plugin": "@nx/react/router-plugin",
@@ -93,7 +99,13 @@
     },
     {
       "plugin": "@nx/js/typescript",
-      "include": ["libs/cms-api-dto/*", "libs/helpers/*"],
+      "include": [
+        "libs/cms-api-dto/*",
+        "libs/helpers/*",
+        "libs/puck-config/*",
+        "libs/i18n-config/*",
+        "libs/i18n/*"
+      ],
       "options": {
         "typecheck": {
           "targetName": "typecheck"

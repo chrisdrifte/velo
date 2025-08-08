@@ -1,4 +1,4 @@
 export * from './i18nConfig.js';
 
-export * from './types/Currency';
-export * from './types/Language';
+export * from './types/Currency.js';
+export * from './types/Language.js';

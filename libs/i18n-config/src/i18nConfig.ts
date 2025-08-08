@@ -1,5 +1,5 @@
-import { languages } from './data/languages';
-import { currencies } from './data/currencies';
+import { currencies } from './data/currencies.js';
+import { languages } from './data/languages.js';
 
 export type I18nConfig = typeof i18nConfig;
 

@@ -1,0 +1,207 @@
+import { extractI18nData } from '../helpers/extractI18nData.js';
+import { findI18nFiles } from '../helpers/findI18nFiles.js';
+import { readJsonFile } from '../helpers/readJsonFile.js';
+import { writeJsonFile } from '../helpers/writeJsonFile.js';
+
+type I18nEntry = Awaited<ReturnType<typeof extractI18nData>>;
+
+type MergedData = {
+  [language: string]: {
+    [lib: string]: { [component: string]: { [message: string]: string } };
+  };
+};
+
+/**
+ * Syncs language strings between source files in the code and a single merged
+ * file per language.
+ *
+ * @example
+ *
+ * During an up sync operation, strings are written from source files
+ *
+ * ```ts
+ * # Source files
+ *
+ * # /libs/ui/Button/Button.en.json
+ * {
+ *   "text": "Click me"
+ * }
+ *
+ * # /libs/ui/Slider/Slider.en.json
+ * {
+ *   "prev": "Previous"
+ *   "next": "Next"
+ * }
+ *
+ * # Resulting target file after sync.execute("up")
+ *
+ * # /libs/i18n/src/data/en.json
+ * {
+ *   "Button": {
+ *     "text": "Click me"
+ *   },
+ *   "Slider": {
+ *     "prev": "Previous"
+ *     "next": "Next"
+ *   },
+ * }
+ * ```
+ *
+ * @example
+ *
+ * During a down sync operation, strings are written *to* source files
+ *
+ * ```ts
+ * # Source files
+ *
+ * # /libs/ui/Button/Button.en.json
+ * {
+ *   "text": "Click me"
+ * }
+ *
+ * # /libs/ui/Slider/Slider.en.json
+ * {
+ *   "prev": "Previous"
+ *   "next": "Next"
+ * }
+ *
+ * # Target file
+ *
+ * # /libs/i18n/src/data/en.json
+ * {
+ *   "Button": {
+ *     "text": "Click here" <------ different text
+ *   },
+ *   "Slider": {
+ *     "prev": "Previous"
+ *     "next": "Next"
+ *   },
+ * }
+ *
+ * # Resulting source file after sync.execute("down")
+ *
+ * # /libs/ui/Button/Button.en.json
+ * {
+ *   "text": "Click here" <------ text has been updated
+ * }
+ * ```
+ *
+ * ### Artifacts
+ *
+ * | Artifact                              | Purpose                                                        |
+ * | ------------------------------------- | -------------------------------------------------------------- |
+ * | `/libs/i18n/src/data/{language}.json` | Contains all strings for each language present in source files |
+ * | `/libs/i18n/src/data/index.json`      | An object of languages present in source files                 |
+ *
+ */
+export class Sync {
+  static id({
+    lib,
+    component,
+    language,
+  }: {
+    lib: string;
+    component: string;
+    language: string;
+  }) {
+    return `${lib}:${component}:${language}`;
+  }
+
+  constructor(public rootDir: string, public outDir: string) {}
+
+  public getTargetPath(language: string) {
+    return `${this.outDir}/${language}.json`;
+  }
+
+  public getIndexPath() {
+    return `${this.outDir}/index.json`;
+  }
+
+  /**
+   * Returns all i18n files in all directories
+   */
+  public async getSources() {
+    const files = await findI18nFiles(this.rootDir);
+    const sources = new Map<string, I18nEntry>();
+
+    for (const file of files) {
+      const i18nData = await extractI18nData(file);
+      const { lib, component, language } = i18nData;
+
+      sources.set(Sync.id({ lib, component, language }), i18nData);
+    }
+
+    return [...sources.values()];
+  }
+
+  /**
+   * All source files are crawled, and their values are merged into a single file
+   * per language. Any data in existing target files is lost.
+   */
+  public async up() {
+    const sources = await this.getSources();
+    let mergedData: MergedData = {};
+
+    for (const source of sources) {
+      mergedData = {
+        ...mergedData,
+        [source.language]: {
+          ...mergedData[source.language],
+          [source.lib]: {
+            ...mergedData[source.lib],
+            [source.component]: source.messages,
+          },
+        },
+      };
+    }
+
+    // write target files
+    const languages = new Set<string>();
+
+    for (const [language, data] of Object.entries(mergedData)) {
+      const targetPath = this.getTargetPath(language);
+      await writeJsonFile(targetPath, data);
+
+      languages.add(language);
+    }
+
+    // write index file
+    const indexPath = this.getIndexPath();
+    await writeJsonFile(indexPath, { languages: [...languages] });
+  }
+
+  /**
+   * All source files are crawled and their values are replaced by the values held
+   * in the corresponding target file. Any additional data in source files is lost.
+   */
+  public async down() {
+    const indexPath = this.getIndexPath();
+    const languagesData = await readJsonFile(indexPath);
+    const languages = languagesData.languages;
+
+    const targetDataByLanguage: { [language: string]: any } = {};
+
+    for (const language of languages) {
+      const targetPath = this.getTargetPath(language);
+      targetDataByLanguage[language] = await readJsonFile(targetPath);
+    }
+
+    const sources = await this.getSources();
+
+    for (const source of sources) {
+      const targetData = targetDataByLanguage[source.language];
+
+      const address = [source.lib, source.component];
+      const data = address.reduce((data, key) => data?.[key], targetData);
+
+      if (!data) {
+        console.warn(
+          `Data from ${source.filePath} is missing -- you may need to sync translations up`
+        );
+      }
+
+      // write source file
+      await writeJsonFile(source.filePath, data);
+    }
+  }
+}
