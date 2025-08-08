@@ -188,7 +188,7 @@ export class Sync {
     const targetFiles = await readDir(this.outDir);
 
     const languages = targetFiles
-      .map((targetPath) => targetPath.match(/\/([a-z]{2})\.json$/)?.[1])
+      .map((targetPath) => targetPath.match(/([a-z]{2})\.json$/)?.[1])
       .filter((language): language is string => !!language);
 
     const mergedData: MergedData = {};

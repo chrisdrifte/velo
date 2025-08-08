@@ -6,6 +6,7 @@ import { findI18nFiles } from '../helpers/findI18nFiles.js';
 import { readJsonFile } from '../helpers/readJsonFile.js';
 import { writeJsonFile } from '../helpers/writeJsonFile.js';
 import { readDir } from '../helpers/readDir.js';
+import { writeFile } from '../helpers/writeFile.js';
 
 vi.mock('../helpers/findI18nFiles.js', () => ({
   findI18nFiles: vi.fn(() => []),
@@ -44,12 +45,21 @@ describe('Sync', () => {
 
   const getSyncInstance = () => new Sync(ROOT_DIR, OUT_DIR);
 
-  const expectWriteOp = (pathToFind: string, data: object) => {
+  const expectWriteJsonFileOp = (pathToFind: string, data: object) => {
     const write = (writeJsonFile as Mock).mock.calls.find(
       ([path]) => path === pathToFind
     );
 
-    console.log((writeJsonFile as Mock).mock.calls);
+    expect(write).toBeDefined();
+
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    expect(write![1]).toEqual(data);
+  };
+
+  const expectWriteFileOp = (pathToFind: string, data: object) => {
+    const write = (writeFile as Mock).mock.calls.find(
+      ([path]) => path === pathToFind
+    );
 
     expect(write).toBeDefined();
 
@@ -97,9 +107,17 @@ describe('Sync', () => {
 
       await sync.up();
 
-      expectWriteOp(targetPath, {
+      expectWriteJsonFileOp(targetPath, {
         ui: { Button: { text: 'Click me' } },
       });
+    });
+
+    it('updates index file', async () => {
+      const sync = getSyncInstance();
+
+      await sync.up();
+
+      expectWriteFileOp(sync.getIndexPath(), expect.any(String));
     });
   });
 
@@ -144,14 +162,59 @@ describe('Sync', () => {
       });
     });
 
-    it.only('writes synced data to the source file', async () => {
+    it('writes synced data to the source file', async () => {
       const sync = getSyncInstance();
 
       await sync.down();
 
-      expectWriteOp(sourcePath, {
+      expectWriteJsonFileOp(sourcePath, {
         text: 'Click here',
       });
+    });
+
+    it('updates index file', async () => {
+      const sync = getSyncInstance();
+
+      await sync.down();
+
+      expectWriteFileOp(sync.getIndexPath(), expect.any(String));
+    });
+  });
+
+  describe('warns on duplicate sources', () => {
+    beforeEach(async () => {
+      /**
+       * Mock file/directory structure
+       */
+      (findI18nFiles as Mock).mockResolvedValue([
+        `${ROOT_DIR}/ui/Button1/Button.en.json`,
+        `${ROOT_DIR}/ui/Button2/Button.en.json`,
+      ]);
+
+      /**
+       * Mock file/directory structure
+       */
+      (readDir as Mock).mockImplementation((filePath) => {
+        switch (filePath) {
+          case OUT_DIR:
+            return ['en.json'];
+        }
+
+        return [];
+      });
+    });
+
+    it('does not write files', async () => {
+      const sync = getSyncInstance();
+
+      try {
+        await sync.down();
+      } catch {
+        // do nothing
+      }
+
+      expect(writeFile as Mock).not.toHaveBeenCalled();
+      expect(writeJsonFile as Mock).not.toHaveBeenCalled();
     });
   });
 });
