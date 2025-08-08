@@ -1,9 +1,10 @@
+import { readDir } from '../helpers/readDir.js';
 import { extractI18nData } from '../helpers/extractI18nData.js';
 import { findI18nFiles } from '../helpers/findI18nFiles.js';
 import { readJsonFile } from '../helpers/readJsonFile.js';
 import { writeJsonFile } from '../helpers/writeJsonFile.js';
 
-type I18nEntry = Awaited<ReturnType<typeof extractI18nData>>;
+type I18nData = ReturnType<typeof extractI18nData>;
 
 type MergedData = {
   [language: string]: {
@@ -122,10 +123,10 @@ export class Sync {
    */
   public async getSources() {
     const files = await findI18nFiles(this.rootDir);
-    const sources = new Map<string, I18nEntry>();
+    const sources = new Map<string, I18nData>();
 
     for (const file of files) {
-      const i18nData = await extractI18nData(file);
+      const i18nData = extractI18nData(file);
       const { lib, component, language } = i18nData;
 
       sources.set(Sync.id({ lib, component, language }), i18nData);
@@ -149,7 +150,7 @@ export class Sync {
           ...mergedData[source.language],
           [source.lib]: {
             ...mergedData[source.lib],
-            [source.component]: source.messages,
+            [source.component]: await readJsonFile(source.filePath),
           },
         },
       };
@@ -175,33 +176,48 @@ export class Sync {
    * in the corresponding target file. Any additional data in source files is lost.
    */
   public async down() {
-    const indexPath = this.getIndexPath();
-    const languagesData = await readJsonFile(indexPath);
-    const languages = languagesData.languages;
+    const targetFiles = await readDir(this.outDir);
 
-    const targetDataByLanguage: { [language: string]: any } = {};
+    const languages = targetFiles
+      .map((targetPath) => targetPath.match(/\/([a-z]{2})\.json$/)?.[1])
+      .filter((language): language is string => !!language);
+
+    const mergedData: MergedData = {};
 
     for (const language of languages) {
       const targetPath = this.getTargetPath(language);
-      targetDataByLanguage[language] = await readJsonFile(targetPath);
+      mergedData[language] = await readJsonFile(targetPath);
     }
 
     const sources = await this.getSources();
+    const filePathTemplates = new Set<string>();
 
     for (const source of sources) {
-      const targetData = targetDataByLanguage[source.language];
-
-      const address = [source.lib, source.component];
-      const data = address.reduce((data, key) => data?.[key], targetData);
-
-      if (!data) {
-        console.warn(
-          `Data from ${source.filePath} is missing -- you may need to sync translations up`
-        );
-      }
-
-      // write source file
-      await writeJsonFile(source.filePath, data);
+      filePathTemplates.add(
+        source.filePath.replace(/\.([a-z]{2})\.json$/, '.{language}.json')
+      );
     }
+
+    for (const filePathTemplate of filePathTemplates) {
+      for (const language of languages) {
+        const filePath = filePathTemplate.replace('{language}', language);
+        const { lib, component } = extractI18nData(filePath);
+
+        const data = mergedData[language]?.[lib]?.[component];
+
+        if (!data) {
+          console.warn(
+            `Data from ${filePath} is missing -- you may need to sync translations up`
+          );
+        }
+
+        // write source file
+        await writeJsonFile(filePath, data);
+      }
+    }
+
+    // write index file
+    const indexPath = this.getIndexPath();
+    await writeJsonFile(indexPath, { languages: [...languages] });
   }
 }

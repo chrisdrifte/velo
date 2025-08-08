@@ -1,8 +1,7 @@
 import { isI18nFile } from './isI18nFile.js';
 import path from 'node:path';
-import { readJsonFile } from './readJsonFile.js';
 
-export const extractI18nData = async (filePath: string) => {
+export const extractI18nData = (filePath: string) => {
   if (!isI18nFile(filePath)) {
     throw new Error(`File ${filePath} is not a valid i18n file.`);
   }
@@ -25,13 +24,10 @@ export const extractI18nData = async (filePath: string) => {
   const component = matchBase[1];
   const language = matchBase[2];
 
-  const messages = await readJsonFile(filePath);
-
   return {
     filePath,
     lib,
     component,
     language,
-    messages,
   };
 };

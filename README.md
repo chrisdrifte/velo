@@ -33,13 +33,13 @@ Then navigate to [`http://localhost:3000`](http://localhost:3000).
 
 ### Troubleshooting
 
-| Command               | Description                                               |
-| --------------------- | --------------------------------------------------------- |
-| `npm run healthcheck` | Get health status of all endpoints                        |
-| `npm run qa`          | Run all checks and tests, including e2e tests             |
-| `npm run cleanup`     | Delete untracked files except node_modules                |
-| `npm run autofix`     | Attempt to fix common issues in the developer environment |
-| `npm run db-migrate`  | Run database migrations                                   |
+| Command               | Description                                                      |
+| --------------------- | ---------------------------------------------------------------- |
+| `npm run healthcheck` | Get health status of all endpoints                               |
+| `npm run qa`          | Run all checks and tests, including e2e tests                    |
+| `npm run cleanup`     | Reset permissions and delete untracked files except node_modules |
+| `npm run autofix`     | Attempt to fix common issues in the developer environment        |
+| `npm run db-migrate`  | Run database migrations                                          |
 
 > [!WARNING] > `npm run autofix` is designed to bring your environment back into
 > a working state. Any changes will be stashed and you will be switched to the
@@ -116,3 +116,49 @@ Velo aims to deliver a clean architecture with a focused yet modern tech stack.
 - Docs: Storybook, OpenAPI/Swagger
 - Test: Playwright, Loki, vitest
 - Logs: Sentry
+
+# I18n
+
+Translations should live close to the files in which they are consumed, eg.
+
+components/
+├── Button/
+│ ├── Button.tsx
+│ ├── Button.en.json
+│ └── Button.es.json
+
+A translation file should be a simple object of key-value pairs.
+
+```json
+{
+  "text": "Click me"
+}
+```
+
+Most of the time, client code should import these smaller files. However, when
+it is necessary to access all translations easily, they can be imported from
+`@velo/i18n`.
+
+```ts
+import { i18n } from '@velo/i18n';
+
+const en = await i18n.en();
+
+const buttonText = en.components.Button.text; // returns "Click me"
+```
+
+This will load _all_ the translations in the source code for that language, so
+do not use this for customer-facing applications in the client.
+
+## Syncing translations
+
+If you edit translations in `Button.en.json`, run `nx sync-up i18n-scripts` to
+automatically sync your changes to the merged i18n data file.
+
+## Adding a new language
+
+You can add a new language by creating a new merged translations file in
+`/libs/i18n/src/data/` and running `nx sync-down i18n-scipts`. This will
+automatically create matching source files throughout the repo.
+
+##
