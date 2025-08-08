@@ -13,4 +13,9 @@ export type Language = (typeof languages)[number];
 export const i18n = {
   en,
   es,
+} 
+
+// @ts-expect-error warn devs who don't understand bundling
+if(typeof window !== "undefined") {
+  console.warn("All translations are present in client bundle")
 }

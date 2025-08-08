@@ -250,6 +250,11 @@ export type Language = (typeof languages)[number];
 export const i18n = {
 ${languages.map((language) => `  ${language},`).join('\n')}
 } 
+
+// @ts-expect-error warn devs who don't understand bundling
+if(typeof window !== "undefined") {
+  console.warn("All translations are present in client bundle")
+}
     `.trim();
 
     await writeFile(indexPath, code);
