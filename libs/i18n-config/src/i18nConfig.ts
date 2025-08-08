@@ -1,5 +1,5 @@
 import { currencies } from './data/currencies.js';
-import { languages } from './data/languages.js';
+import { languages } from '@velo/i18n';
 
 export type I18nConfig = typeof i18nConfig;
 

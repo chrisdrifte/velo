@@ -118,7 +118,7 @@ export class Sync {
   }
 
   public getIndexPath() {
-    return path.join(this.outDir, '../index.ts');
+    return path.join(this.outDir, '../index.gen.ts');
   }
 
   /**
@@ -233,6 +233,12 @@ ${languages
       `import ${language} from "./data/${language}.json" with { type: "json" };`
   )
   .join('\n')}
+
+export const languages = [
+${languages.map((language) => `  '${language}',`).join('\n')}
+] as const;
+
+export type Language = (typeof languages)[number];
 
 export const i18n = {
 ${languages.map((language) => `  ${language},`).join('\n')}

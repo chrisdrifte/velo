@@ -52,6 +52,8 @@ describe('Sync', () => {
     console.log((writeJsonFile as Mock).mock.calls);
 
     expect(write).toBeDefined();
+
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
     expect(write![1]).toEqual(data);
   };
 

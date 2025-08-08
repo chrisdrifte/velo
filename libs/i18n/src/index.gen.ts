@@ -3,6 +3,13 @@
 import en from "./data/en.json" with { type: "json" };
 import es from "./data/es.json" with { type: "json" };
 
+export const languages = [
+  'en',
+  'es',
+] as const;
+
+export type Language = (typeof languages)[number];
+
 export const i18n = {
   en,
   es,
