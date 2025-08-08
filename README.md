@@ -142,9 +142,7 @@ it is necessary to access all translations easily, they can be imported from
 ```ts
 import { i18n } from '@velo/i18n';
 
-const en = await i18n.en();
-
-const buttonText = en.components.Button.text; // returns "Click me"
+const buttonText = i18n.en.components.Button.text; // returns "Click me"
 ```
 
 This will load _all_ the translations in the source code for that language, so

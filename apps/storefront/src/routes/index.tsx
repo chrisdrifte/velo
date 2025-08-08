@@ -6,7 +6,7 @@ import { puckConfig } from '@velo/puck-config';
 export const Route = createFileRoute('/')({
   component: Home,
   loader: async () => {
-    const dict = await i18n.en();
+    const dict = i18n.en;
 
     return {
       dict,

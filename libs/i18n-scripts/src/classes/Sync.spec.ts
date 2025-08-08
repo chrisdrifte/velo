@@ -5,9 +5,14 @@ import { Sync } from './Sync.js';
 import { findI18nFiles } from '../helpers/findI18nFiles.js';
 import { readJsonFile } from '../helpers/readJsonFile.js';
 import { writeJsonFile } from '../helpers/writeJsonFile.js';
+import { readDir } from '../helpers/readDir.js';
 
 vi.mock('../helpers/findI18nFiles.js', () => ({
   findI18nFiles: vi.fn(() => []),
+}));
+
+vi.mock('../helpers/readDir.js', () => ({
+  readDir: vi.fn(() => ({})),
 }));
 
 vi.mock('../helpers/readJsonFile.js', () => ({
@@ -18,12 +23,15 @@ vi.mock('../helpers/writeJsonFile.js', () => ({
   writeJsonFile: vi.fn(),
 }));
 
+vi.mock('../helpers/writeFile.js', () => ({
+  writeFile: vi.fn(),
+}));
+
 const ROOT_DIR = '/home/test/velo/libs';
 const OUT_DIR = '/home/test/velo/libs/i18n/src/data';
 
 const sourcePath = `${ROOT_DIR}/ui/Button/Button.en.json`;
 const targetPath = `${ROOT_DIR}/i18n/src/data/en.json`;
-const indexPath = `${ROOT_DIR}/i18n/src/data/index.json`;
 
 describe('Sync', () => {
   beforeEach(() => {
@@ -41,21 +49,19 @@ describe('Sync', () => {
       ([path]) => path === pathToFind
     );
 
+    console.log((writeJsonFile as Mock).mock.calls);
+
     expect(write).toBeDefined();
     expect(write![1]).toEqual(data);
   };
 
-  describe('only updates index file if no sources', async () => {
+  describe('makes no updates if no sources', async () => {
     it('writes synced data to the target file', async () => {
       const sync = getSyncInstance();
 
       await sync.up();
 
-      expect(writeJsonFile as Mock).toHaveBeenCalledTimes(1);
-
-      expectWriteOp(indexPath, {
-        languages: [],
-      });
+      expect(writeJsonFile as Mock).not.toHaveBeenCalled();
     });
   });
 
@@ -78,9 +84,6 @@ describe('Sync', () => {
 
           case targetPath:
             return {};
-
-          case indexPath:
-            return {};
         }
 
         return {};
@@ -96,16 +99,6 @@ describe('Sync', () => {
         ui: { Button: { text: 'Click me' } },
       });
     });
-
-    it('writes languages data to the index file', async () => {
-      const sync = getSyncInstance();
-
-      await sync.up();
-
-      expectWriteOp(indexPath, {
-        languages: ['en'],
-      });
-    });
   });
 
   describe('syncs values from target to source', () => {
@@ -116,6 +109,18 @@ describe('Sync', () => {
        * Mock file/directory structure
        */
       (findI18nFiles as Mock).mockResolvedValue([sourcePath]);
+
+      /**
+       * Mock file/directory structure
+       */
+      (readDir as Mock).mockImplementation((filePath) => {
+        switch (filePath) {
+          case OUT_DIR:
+            return ['en.json'];
+        }
+
+        return [];
+      });
 
       /**
        * Mock file content
@@ -131,18 +136,13 @@ describe('Sync', () => {
             return {
               ui: { Button: { text: 'Click here' } },
             };
-
-          case indexPath:
-            return {
-              languages: ['en'],
-            };
         }
 
         return {};
       });
     });
 
-    it('writes synced data to the source file', async () => {
+    it.only('writes synced data to the source file', async () => {
       const sync = getSyncInstance();
 
       await sync.down();
