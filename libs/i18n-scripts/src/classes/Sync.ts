@@ -130,9 +130,16 @@ export class Sync {
 
     for (const file of files) {
       const i18nData = extractI18nData(file);
-      const { lib, component, language } = i18nData;
 
-      sources.set(Sync.id({ lib, component, language }), i18nData);
+      const sourceId = Sync.id(i18nData);
+
+      if (sources.has(sourceId)) {
+        throw new Error(
+          `Component names must be unique within their lib, but ${i18nData.component} appears more than once`
+        );
+      }
+
+      sources.set(sourceId, i18nData);
     }
 
     return [...sources.values()];
