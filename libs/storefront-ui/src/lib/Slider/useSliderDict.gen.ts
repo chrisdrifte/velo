@@ -7,6 +7,6 @@ export type SliderDict = Dict<["prev","next",]>;
 export function useSliderDict() {
   return useDict<SliderDict>({
     key: "Slider",
-    loader: (language) => import("./Slider." + language + ".json"),
+    loader: (language) => import(`./Slider.en.json`),
   });
 }

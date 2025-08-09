@@ -230,10 +230,14 @@ export type ${component}Dict = Dict<[${Object.keys(messages)
 export function use${component}Dict() {
   return useDict<${component}Dict>({
     key: "${component}",
-    loader: (language) => import("./${component}." + language + ".json"),
+    loader: (language) => import(\`./{component}.{language}.json\`),
   });
 }
-    `.trim();
+    `
+      .trim()
+      // avoid issues with nesting ` characters
+      .replace('{component}', component)
+      .replace('{language}', language);
 
     await writeFile(useDictPath, code);
   }
