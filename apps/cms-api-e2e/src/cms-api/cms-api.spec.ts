@@ -15,7 +15,8 @@ describe('cms-api e2e', () => {
   describe('create a new page', () => {
     it('should get a success response from api', async () => {
       const body: CreatePage = {
-        path: 'example/path',
+        name: 'Draft',
+        data: {},
       };
 
       const response = await axios.post('/pages', body);

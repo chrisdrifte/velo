@@ -1,9 +1,13 @@
-import { IsNotEmpty, IsString } from 'class-validator';
+import { IsJSON, IsNotEmpty, IsString } from 'class-validator';
 
 export class CreatePageDto {
   @IsString()
   @IsNotEmpty()
-  path!: string;
+  name!: string;
+
+  @IsJSON()
+  @IsNotEmpty()
+  data!: object;
 }
 
 export type CreatePage = CreatePageDto;
