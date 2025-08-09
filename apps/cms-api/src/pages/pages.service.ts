@@ -14,4 +14,17 @@ export class PagesService {
     const newPage = this.pagesRepository.create({ name, data });
     return this.pagesRepository.save(newPage);
   }
+
+  async findAllSummaries(): Promise<{ id: string; name: string }[]> {
+    return this.pagesRepository.find({
+      select: ['id', 'name'],
+    });
+  }
+
+  async findOneById(id: string): Promise<{ name: string; data: any } | null> {
+    return this.pagesRepository.findOne({
+      where: { id },
+      select: ['name', 'data'],
+    });
+  }
 }
