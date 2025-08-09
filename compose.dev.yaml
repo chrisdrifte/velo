@@ -22,8 +22,6 @@ services:
       POSTGRES_PASSWORD: velo
       POSTGRES_DB: velo
     volumes:
-      - .:/app
-      - nx-cache:/app/.nx
       - postgres_data:/var/lib/postgresql/data
     labels:
       - "traefik.enable=false"
@@ -51,6 +49,10 @@ services:
       - traefik
     ports:
       - "3001:3000"
+    command: >
+      sh -lc 'mkdir -p /app/.nx &&
+              chown -R 1000:1000 /app/.nx &&
+              exec npx nx dev cms --host=0.0.0.0'
     depends_on:
       - traefik
       - cms-api
@@ -65,6 +67,7 @@ services:
         BASE_PATH: /cms-api
     volumes:
       - .:/app
+      - /app/node_modules
       - /app/dist
       - nx-cache:/app/.nx
     environment:
@@ -91,6 +94,10 @@ services:
       - internal
     ports:
       - "3002:3000"
+    command: >
+      sh -lc 'mkdir -p /app/.nx &&
+              chown -R 1000:1000 /app/.nx &&
+              exec npx nx serve cms-api --host=0.0.0.0 --watch'
     depends_on:
       - postgres
       - traefik
@@ -103,6 +110,7 @@ services:
         BASE_PATH: /pim
     volumes:
       - .:/app
+      - /app/node_modules
       - nx-cache:/app/.nx
     labels:
       - "traefik.enable=true"
@@ -114,6 +122,10 @@ services:
       - traefik
     ports:
       - "3004:3000"
+    command: >
+      sh -lc 'mkdir -p /app/.nx &&
+              chown -R 1000:1000 /app/.nx &&
+              exec npx nx dev pim --host=0.0.0.0'
 
   storefront:
     build:
@@ -121,6 +133,7 @@ services:
       dockerfile: ./apps/storefront/Dockerfile.dev
     volumes:
       - .:/app
+      - /app/node_modules
       - nx-cache:/app/.nx
     labels:
       - "traefik.enable=true"
@@ -132,7 +145,10 @@ services:
       - traefik
     ports:
       - "3005:3000"
-
+    command: >
+      sh -lc 'mkdir -p /app/.nx &&
+              chown -R 1000:1000 /app/.nx &&
+              exec npx nx dev storefront --host=0.0.0.0'
 volumes:
   nx-cache:
   postgres_data:

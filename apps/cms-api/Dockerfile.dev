@@ -4,7 +4,11 @@ FROM node:${IMAGE} AS runtime
 
 WORKDIR /app
 
-COPY . .
+RUN chown -R node:node /app
+USER node
+
+COPY --chown=node:node package*.json nx.json tsconfig.* eslint.config.mjs ./
+RUN npm ci
 
 ENV NODE_ENV=development \
     NX_DAEMON=true \
