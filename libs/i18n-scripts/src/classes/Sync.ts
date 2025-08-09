@@ -159,7 +159,7 @@ export class Sync {
         [source.language]: {
           ...mergedData[source.language],
           [source.lib]: {
-            ...mergedData[source.lib],
+            ...mergedData[source.language]?.[source.lib],
             [source.component]: await readJsonFile(source.filePath),
           },
         },

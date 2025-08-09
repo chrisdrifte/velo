@@ -37,10 +37,16 @@
   "include": ["src/**/*.js", "src/**/*.jsx", "src/**/*.ts", "src/**/*.tsx"],
   "references": [
     {
+      "path": "../../libs/puck-config/tsconfig.lib.json"
+    },
+    {
       "path": "../../libs/i18n/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/puck-config/tsconfig.lib.json"
+      "path": "../../libs/storefront-ui/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/i18n-react/tsconfig.lib.json"
     }
   ]
 }

@@ -3,10 +3,16 @@
   "include": [],
   "references": [
     {
+      "path": "../../libs/puck-config"
+    },
+    {
       "path": "../../libs/i18n"
     },
     {
-      "path": "../../libs/puck-config"
+      "path": "../../libs/storefront-ui"
+    },
+    {
+      "path": "../../libs/i18n-react"
     },
     {
       "path": "./tsconfig.app.json"

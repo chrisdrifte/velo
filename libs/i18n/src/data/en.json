@@ -1,5 +1,10 @@
 {
   "storefront-ui": {
+    "LanguageSelect": {
+      "label": "Language",
+      "en": "English",
+      "es": "Spanish"
+    },
     "Slider": {
       "prev": "Previous",
       "next": "Next"
