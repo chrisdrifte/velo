@@ -2,6 +2,7 @@
  * This is not a production server yet!
  * This is only a minimal backend to get started.
  */
+import 'reflect-metadata';
 
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
@@ -18,7 +19,13 @@ async function bootstrap() {
 
   app.setGlobalPrefix(globalPrefix);
 
-  app.useGlobalPipes(new ValidationPipe());
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    })
+  );
 
   if (process.env.NODE_ENV === 'development') {
     const config = new DocumentBuilder()

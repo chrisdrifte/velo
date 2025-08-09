@@ -46,9 +46,6 @@
       "path": "./apps/cms-api"
     },
     {
-      "path": "./libs/cms-api-dto"
-    },
-    {
       "path": "./apps/db"
     },
     {

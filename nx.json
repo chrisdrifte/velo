@@ -34,7 +34,6 @@
         }
       },
       "exclude": [
-        "libs/cms-api-dto/*",
         "libs/helpers/*",
         "libs/puck-config/*",
         "libs/i18n-config/*",
@@ -100,7 +99,6 @@
     {
       "plugin": "@nx/js/typescript",
       "include": [
-        "libs/cms-api-dto/*",
         "libs/helpers/*",
         "libs/puck-config/*",
         "libs/i18n-config/*",

@@ -3,7 +3,8 @@ import { IsNotEmpty, IsString } from 'class-validator';
 export class CreatePageDto {
   @IsString()
   @IsNotEmpty()
-  path!: string;
-}
+  name!: string;
 
-export type CreatePage = CreatePageDto;
+  @IsNotEmpty()
+  data!: object;
+}

@@ -15,9 +15,5 @@
     ]
   },
   "include": ["package.json", "vitest.config.ts", "src/**/*.ts"],
-  "references": [
-    {
-      "path": "../../libs/cms-api-dto"
-    }
-  ]
+  "references": []
 }
