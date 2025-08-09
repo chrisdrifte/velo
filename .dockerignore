@@ -1,3 +1,5 @@
+node_modules
+
 apps/**/dist
 apps/**/.nitro
 apps/**/.output
