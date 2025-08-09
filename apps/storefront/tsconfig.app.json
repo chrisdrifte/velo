@@ -38,6 +38,15 @@
   "references": [
     {
       "path": "../../libs/puck-config/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/i18n/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/storefront-ui/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/i18n-react/tsconfig.lib.json"
     }
   ]
 }

@@ -1,0 +1,17 @@
+{
+  "name": "@velo/i18n",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.gen.ts",
+  "types": "./src/index.gen.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.gen.ts",
+      "import": "./src/index.gen.ts",
+      "default": "./src/index.gen.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "dependencies": {}
+}

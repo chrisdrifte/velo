@@ -1,6 +1,7 @@
 import { I18nProvider } from '@velo/i18n-react';
 import { Decorator } from '@storybook/react';
-import { Currency, Language } from '@velo/i18n-config';
+import { Currency } from '@velo/i18n-config';
+import { Language } from '@velo/i18n';
 
 type I18nGlobals = {
   currency: Currency;

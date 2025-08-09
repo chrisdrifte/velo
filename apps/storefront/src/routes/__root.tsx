@@ -6,6 +6,8 @@ import {
   HeadContent,
   Scripts,
 } from '@tanstack/react-router';
+import { I18nProvider } from '@velo/i18n-react';
+import { LanguageSelect } from '@velo/storefront-ui';
 
 export const Route = createRootRoute({
   head: () => ({
@@ -26,9 +28,15 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
+  const currency = 'eur';
+  const language = 'en';
+
   return (
     <RootDocument>
-      <Outlet />
+      <I18nProvider currency={currency} language={language}>
+        <LanguageSelect />
+        <Outlet />
+      </I18nProvider>
     </RootDocument>
   );
 }

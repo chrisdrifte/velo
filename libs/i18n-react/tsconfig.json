@@ -9,6 +9,9 @@
       "path": "../i18n-config"
     },
     {
+      "path": "../i18n"
+    },
+    {
       "path": "./tsconfig.lib.json"
     },
     {

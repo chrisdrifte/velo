@@ -1,0 +1,13 @@
+{
+  "storefront-ui": {
+    "LanguageSelect": {
+      "label": "Idioma",
+      "en": "Ingles",
+      "es": "Español"
+    },
+    "Slider": {
+      "prev": "Anterior",
+      "next": "Siguiente"
+    }
+  }
+}

@@ -28,6 +28,9 @@
       "path": "./apps/pim"
     },
     {
+      "path": "./libs/i18n"
+    },
+    {
       "path": "./libs/i18n-react"
     },
     {
@@ -50,6 +53,9 @@
     },
     {
       "path": "./libs/helpers"
+    },
+    {
+      "path": "./libs/i18n-scripts"
     }
   ],
   "ts-node": {

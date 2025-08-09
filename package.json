@@ -16,7 +16,8 @@
     "cleanup": "chmod +x ./scripts/* && ./scripts/cleanup.sh",
     "autofix": "chmod +x ./scripts/* && ./scripts/autofix.sh",
     "healthcheck": "chmod +x ./scripts/* && BASE_URL=http://localhost:3000 && ./scripts/healthcheck.sh",
-    "db-migrate": "docker compose up --build --force-recreate --abort-on-container-exit db-migrate"
+    "db-migrate": "docker compose up --build --force-recreate --abort-on-container-exit db-migrate",
+    "sync": "nx sync && nx sync-up i18n-scripts"
   },
   "private": true,
   "devDependencies": {
@@ -65,6 +66,7 @@
     "husky": "^9.1.7",
     "jiti": "2.4.2",
     "jsdom": "~22.1.0",
+    "jsonc-eslint-parser": "^2.1.0",
     "nx": "21.3.11",
     "prettier": "^2.6.2",
     "storybook": "9.1.0",

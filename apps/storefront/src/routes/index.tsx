@@ -1,11 +1,15 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { puckConfig } from '@velo/puck-config';
 import { Render } from '@measured/puck';
+import { createFileRoute } from '@tanstack/react-router';
+import { i18n } from '@velo/i18n';
+import { puckConfig } from '@velo/puck-config';
 
 export const Route = createFileRoute('/')({
   component: Home,
   loader: async () => {
+    const dict = i18n.en;
+
     return {
+      dict,
       cms: {
         content: [
           {
