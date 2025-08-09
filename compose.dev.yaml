@@ -48,7 +48,7 @@ services:
       - nx-cms:/app/.nx
     labels:
       - "traefik.enable=true"
-      - "traefik.docker.network=traefik"
+      - "traefik.docker.network=velo_traefik"
       - "traefik.http.routers.cms.rule=Path(`/cms`) || PathPrefix(`/cms/`)"
       - "traefik.http.routers.cms.entrypoints=web"
       - "traefik.http.routers.cms.priority=10"
@@ -66,12 +66,6 @@ services:
   cms-api:
     restart: unless-stopped
     tty: true
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3000/cms-api/"]
-      interval: 10s
-      timeout: 3s
-      retries: 10
-      start_period: 10s
     build:
       context: .
       dockerfile: ./apps/cms-api/Dockerfile.dev
@@ -91,15 +85,12 @@ services:
       POSTGRES_DB: velo
     labels:
       - "traefik.enable=true"
-      - "traefik.docker.network=traefik"
+      - "traefik.docker.network=velo_traefik"
       - "traefik.http.routers.cms-api.rule=Path(`/cms-api`) || PathPrefix(`/cms-api/`)"
       - "traefik.http.routers.cms-api.entrypoints=web"
       - "traefik.http.routers.cms-api.priority=5"
       - "traefik.http.services.cms-api.loadbalancer.server.port=3000"
       - "traefik.http.routers.cms-api.service=cms-api"
-      - "traefik.http.services.cms-api.loadbalancer.healthcheck.path=/cms-api/"
-      - "traefik.http.services.cms-api.loadbalancer.healthcheck.interval=10s"
-      - "traefik.http.services.cms-api.loadbalancer.healthcheck.timeout=3s"
     networks:
       - traefik
       - internal
@@ -108,10 +99,7 @@ services:
               chown -R 1000:1000 /app/.nx &&
               exec npx nx serve cms-api --host=0.0.0.0 --watch'
     depends_on:
-      postgres:
-        condition: service_healthy
-      traefik:
-        condition: service_started
+      - postgres
   
   pim:
     build:
@@ -126,7 +114,7 @@ services:
       - nx-pim:/app/.nx
     labels:
       - "traefik.enable=true"
-      - "traefik.docker.network=traefik"
+      - "traefik.docker.network=velo_traefik"
       - "traefik.http.routers.pim.rule=Path(`/pim`) || PathPrefix(`/pim/`)"
       - "traefik.http.routers.pim.entrypoints=web"
       - "traefik.http.routers.pim.priority=10"
@@ -149,7 +137,7 @@ services:
       - nx-storefront:/app/.nx
     labels:
       - "traefik.enable=true"
-      - "traefik.docker.network=traefik"
+      - "traefik.docker.network=velo_traefik"
       - "traefik.http.routers.storefront.rule=PathPrefix(`/`)"
       - "traefik.http.routers.storefront.entrypoints=web"
       - "traefik.http.routers.storefront.priority=1"
