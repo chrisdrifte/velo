@@ -7,6 +7,6 @@ export type LanguageSelectDict = Dict<["label","en","es",]>;
 export function useLanguageSelectDict() {
   return useDict<LanguageSelectDict>({
     key: "LanguageSelect",
-    loader: (language) => import("./LanguageSelect." + language + ".json"),
+    loader: (language) => import(`./LanguageSelect.en.json`),
   });
 }
