@@ -2,30 +2,39 @@ import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
 import { Sync } from './Sync.js';
 
+import { fileExists } from '../helpers/fileExists.js';
 import { findI18nFiles } from '../helpers/findI18nFiles.js';
-import { readJsonFile } from '../helpers/readJsonFile.js';
-import { writeJsonFile } from '../helpers/writeJsonFile.js';
 import { readDir } from '../helpers/readDir.js';
+import { readJsonFile } from '../helpers/readJsonFile.js';
 import { writeFile } from '../helpers/writeFile.js';
+import { writeJsonFile } from '../helpers/writeJsonFile.js';
+
+vi.mock('../helpers/fileExists.js', () => ({
+  fileExists: vi.fn(() => false),
+}));
 
 vi.mock('../helpers/findI18nFiles.js', () => ({
   findI18nFiles: vi.fn(() => []),
 }));
 
 vi.mock('../helpers/readDir.js', () => ({
-  readDir: vi.fn(() => ({})),
+  readDir: vi.fn(() => []),
+}));
+
+vi.mock('../helpers/isDirectory.js', () => ({
+  isDirectory: vi.fn(() => false),
 }));
 
 vi.mock('../helpers/readJsonFile.js', () => ({
   readJsonFile: vi.fn(() => ({})),
 }));
 
-vi.mock('../helpers/writeJsonFile.js', () => ({
-  writeJsonFile: vi.fn(),
-}));
-
 vi.mock('../helpers/writeFile.js', () => ({
   writeFile: vi.fn(),
+}));
+
+vi.mock('../helpers/writeJsonFile.js', () => ({
+  writeJsonFile: vi.fn(),
 }));
 
 const ROOT_DIR = '/home/test/velo/libs';
@@ -84,6 +93,15 @@ describe('Sync', () => {
        */
       (findI18nFiles as Mock).mockResolvedValue([sourcePath]);
 
+      (fileExists as Mock).mockImplementation((filePath) => {
+        switch (filePath) {
+          case `${ROOT_DIR}/ui/Button/Button.tsx`:
+            return true;
+        }
+
+        return false;
+      });
+
       /**
        * Mock file content
        */
@@ -119,6 +137,17 @@ describe('Sync', () => {
 
       expectWriteFileOp(sync.getIndexPath(), expect.any(String));
     });
+
+    it('creates hook file', async () => {
+      const sync = getSyncInstance();
+
+      await sync.down();
+
+      expectWriteFileOp(
+        `${ROOT_DIR}/ui/Button/useButtonDict.gen.ts`,
+        expect.any(String)
+      );
+    });
   });
 
   describe('syncs values from target to source', () => {
@@ -140,6 +169,15 @@ describe('Sync', () => {
         }
 
         return [];
+      });
+
+      (fileExists as Mock).mockImplementation((filePath) => {
+        switch (filePath) {
+          case `${ROOT_DIR}/ui/Button/Button.tsx`:
+            return true;
+        }
+
+        return false;
       });
 
       /**
@@ -179,6 +217,17 @@ describe('Sync', () => {
 
       expectWriteFileOp(sync.getIndexPath(), expect.any(String));
     });
+
+    it('creates hook file', async () => {
+      const sync = getSyncInstance();
+
+      await sync.down();
+
+      expectWriteFileOp(
+        `${ROOT_DIR}/ui/Button/useButtonDict.gen.ts`,
+        expect.any(String)
+      );
+    });
   });
 
   describe('warns on duplicate sources', () => {
@@ -190,6 +239,19 @@ describe('Sync', () => {
         `${ROOT_DIR}/ui/Button1/Button.en.json`,
         `${ROOT_DIR}/ui/Button2/Button.en.json`,
       ]);
+
+      (fileExists as Mock).mockImplementation((filePath) => {
+        console.log('Does it exist', filePath);
+        switch (filePath) {
+          case `${ROOT_DIR}/ui/Button1/Button.tsx`:
+            return true;
+
+          case `${ROOT_DIR}/ui/Button2/Button.tsx`:
+            return true;
+        }
+
+        return false;
+      });
 
       /**
        * Mock file/directory structure

@@ -1,6 +1,6 @@
 import { extractI18nData } from '../helpers/extractI18nData.js';
+import { fileExists } from '../helpers/fileExists.js';
 import { findI18nFiles } from '../helpers/findI18nFiles.js';
-import fs from 'node:fs';
 import path from 'node:path';
 import { readDir } from '../helpers/readDir.js';
 import { readJsonFile } from '../helpers/readJsonFile.js';
@@ -98,7 +98,7 @@ export class Sync {
 
     // create hook files
     for (const source of sources) {
-      await this.createUseDictFile(source);
+      await this.createHookFile(source);
     }
   }
 
@@ -152,7 +152,7 @@ export class Sync {
 
     // create hook files
     for (const source of sources) {
-      await this.createUseDictFile(source);
+      await this.createHookFile(source);
     }
   }
 
@@ -187,10 +187,11 @@ if(typeof window !== "undefined") {
     await writeFile(indexPath, code);
   }
 
-  public async createUseDictFile(source: Source) {
+  public async createHookFile(source: Source) {
     const dirname = path.dirname(source.filePath);
+    const basename = path.basename(source.filePath);
 
-    const { component, language } = source;
+    const { component, language } = extractI18nData(source.filePath);
 
     // only use keys from english
     if (language !== 'en') {
@@ -202,11 +203,10 @@ if(typeof window !== "undefined") {
       return;
     }
 
-    const basename = path.basename(source.filePath);
     const componentFile = basename.replace(/\.([a-z]{2})\.json$/, '.tsx');
 
     // no react component, skip
-    if (!fs.existsSync(path.join(dirname, componentFile))) {
+    if (!fileExists(path.join(dirname, componentFile))) {
       return;
     }
 
