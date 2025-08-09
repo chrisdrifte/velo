@@ -1,16 +1,11 @@
-import { Dict, DictProps, useDict } from '@velo/i18n-react';
-
-export type SliderDict = Dict<['prev', 'next']>;
+import { useSliderDict } from './useSliderDict.gen';
 
 export type SliderProps = {
   slides: string[];
-} & DictProps<SliderDict>;
+};
 
-export function Slider({
-  slides,
-  dictLoader = (language) => import(`./${Slider.name}.${language}.json`),
-}: SliderProps) {
-  const d = useDict<SliderDict>({ key: Slider.name, loader: dictLoader });
+export function Slider({ slides }: SliderProps) {
+  const d = useSliderDict();
 
   return (
     <ol>

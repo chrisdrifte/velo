@@ -1,18 +1,8 @@
-import { Language, languages } from '@velo/i18n';
-import { DictProps, useDict } from '@velo/i18n-react';
+import { languages } from '@velo/i18n';
+import { useLanguageSelectDict } from './useLanguageSelectDict.gen';
 
-export type LanguageSelectDict = Record<'label' | Language, string>;
-
-export type LanguageSelectProps = DictProps<LanguageSelectDict>;
-
-export function LanguageSelect({
-  dictLoader = (language) =>
-    import(`./${LanguageSelect.name}.${language}.json`),
-}: LanguageSelectProps) {
-  const d = useDict<LanguageSelectDict>({
-    key: LanguageSelect.name,
-    loader: dictLoader,
-  });
+export function LanguageSelect() {
+  const d = useLanguageSelectDict();
 
   return (
     <aside>

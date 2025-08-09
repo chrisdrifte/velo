@@ -121,11 +121,13 @@ Velo aims to deliver a clean architecture with a focused yet modern tech stack.
 
 Translations should live close to the files in which they are consumed, eg.
 
+```txt
 components/
 ├── Button/
 │ ├── Button.tsx
 │ ├── Button.en.json
 │ └── Button.es.json
+```
 
 A translation file should be a simple object of key-value pairs.
 
@@ -135,8 +137,22 @@ A translation file should be a simple object of key-value pairs.
 }
 ```
 
-Most of the time, client code should import these smaller files. However, when
-it is necessary to access all translations easily, they can be imported from
+## Usage in the client
+
+Run `npm run sync` to generate custom i18n hooks.
+
+```tsx
+import { useButtonDict } from './useButtonDict.gen'; // auto generated
+
+export function Button() {
+  const d = useButtonDict();
+  return <button>{d('text')}</button>;
+}
+```
+
+## Usage on the server
+
+When bundle size is not a concern, translations can be imported directly from
 `@velo/i18n`.
 
 ```ts
