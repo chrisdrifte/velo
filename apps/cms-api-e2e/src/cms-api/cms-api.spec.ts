@@ -1,4 +1,3 @@
-import type { CreatePage } from '@velo/cms-api-dto';
 import axios from 'axios';
 import packageJson from '../../package.json';
 
@@ -14,7 +13,7 @@ describe('cms-api e2e', () => {
 
   describe('create a new page', () => {
     it('should get a success response from api', async () => {
-      const body: CreatePage = {
+      const body = {
         name: 'Draft',
         data: {},
       };

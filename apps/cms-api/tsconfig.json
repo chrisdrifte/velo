@@ -4,9 +4,6 @@
   "include": [],
   "references": [
     {
-      "path": "../../libs/cms-api-dto"
-    },
-    {
       "path": "./tsconfig.app.json"
     }
   ]
