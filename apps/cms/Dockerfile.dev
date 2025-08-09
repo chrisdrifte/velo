@@ -7,11 +7,13 @@ WORKDIR /app
 RUN chown -R node:node /app
 USER node
 
-COPY --chown=node:node package*.json nx.json tsconfig.* eslint.config.mjs ./
+COPY --chown=node:node . .
+
+ENV NPM_CONFIG_AUDIT=false NPM_CONFIG_FUND=false NPM_CONFIG_PROGRESS=false
 RUN npm ci
 
 ENV NODE_ENV=development \
-    NX_DAEMON=true \
+    NX_DAEMON=false \
     CHOKIDAR_USEPOLLING=1 \
     CHOKIDAR_INTERVAL=300 \
     WATCHPACK_POLLING=true
