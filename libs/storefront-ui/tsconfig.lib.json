@@ -54,6 +54,9 @@
   ],
   "references": [
     {
+      "path": "../i18n/tsconfig.lib.json"
+    },
+    {
       "path": "../i18n-config/tsconfig.lib.json"
     },
     {

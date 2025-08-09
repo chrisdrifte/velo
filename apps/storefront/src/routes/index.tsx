@@ -26,7 +26,5 @@ export const Route = createFileRoute('/')({
 function Home() {
   const state = Route.useLoaderData();
 
-  console.log('i18n', state.dict);
-
   return <Render config={puckConfig} data={state.cms} />;
 }

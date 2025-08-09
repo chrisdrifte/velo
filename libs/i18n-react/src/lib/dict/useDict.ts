@@ -26,17 +26,19 @@ export function useDict<T extends Dict<string[]>>({
     injectedDict = injectedGlobal[key] as T | undefined;
   }
 
-  const [dict, setDictionary] = useState<T | undefined>(injectedDict);
+  const [dict, setDict] = useState<{ [language: string]: T | undefined }>({
+    [language]: injectedDict,
+  });
 
   // access translations via the d function
   // similar to the common t function approach in i18n libs
   const d = (key: keyof T) => {
-    return dict?.[key] ?? '';
+    return dict?.[language]?.[key] ?? '';
   };
 
   // fall back to loading at runtime - although this will result in a flash
   // of unrendered strings
-  const hasDict = !!dict;
+  const hasDict = !!dict[language];
 
   useEffect(() => {
     if (hasDict) {
@@ -46,7 +48,6 @@ export function useDict<T extends Dict<string[]>>({
     if (!loader) {
       return;
     }
-    console.log('Has loader', loader);
 
     const loadDict = async () => {
       try {
@@ -61,7 +62,7 @@ export function useDict<T extends Dict<string[]>>({
               // we can fall back to an empty object because dicts are not nested
               {};
 
-        setDictionary(dict as T);
+        setDict((prev) => ({ ...prev, [language]: dict as T }));
       } catch (err) {
         let message = 'Unknown error';
         if (err instanceof Error) {

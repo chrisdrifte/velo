@@ -1,5 +1,6 @@
 import { useContext } from 'react';
 import { I18nContext } from './I18nContext';
+import { languages } from '@velo/i18n';
 import { i18nConfig } from '@velo/i18n-config';
 import { defaultI18nContextValue } from './defaultI18nContextValue';
 
@@ -22,7 +23,7 @@ export function useI18nContext() {
     i18nContext.currency = defaultI18nContextValue.currency;
   }
 
-  if (!i18nConfig.languages.includes(i18nContext.language)) {
+  if (!languages.includes(i18nContext.language)) {
     console.warn(
       `Invalid language ${i18nContext.language}, falling back to ${defaultI18nContextValue.language}`
     );
