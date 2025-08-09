@@ -5,3 +5,17 @@ CREATE TABLE IF NOT EXISTS cms_pages (
   name TEXT NOT NULL,
   data JSONB NOT NULL
 );
+
+INSERT INTO cms_pages (name, data)
+VALUES (
+  'Untitled',
+  '{
+    "content": [
+      {
+        "props": { "children": "Hello, world", "id": "id" },
+        "type": "HeadingBlock"
+      }
+    ],
+    "root": {}
+  }'::jsonb
+);
