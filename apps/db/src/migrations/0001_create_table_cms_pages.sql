@@ -1,4 +1,7 @@
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
 CREATE TABLE IF NOT EXISTS cms_pages (
-  id SERIAL PRIMARY KEY,
-  slug TEXT NOT NULL
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  name TEXT NOT NULL,
+  data JSONB NOT NULL
 );
