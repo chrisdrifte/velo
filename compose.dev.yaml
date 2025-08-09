@@ -56,6 +56,8 @@ services:
       - cms-api
 
   cms-api:
+    restart: unless-stopped
+    tty: true
     build:
       context: .
       dockerfile: ./apps/cms-api/Dockerfile.dev
@@ -63,8 +65,14 @@ services:
         BASE_PATH: /cms-api
     volumes:
       - .:/app
+      - /app/dist
       - nx-cache:/app/.nx
     environment:
+      NODE_ENV: development
+      NX_DAEMON: "true"
+      CHOKIDAR_USEPOLLING: 1
+      CHOKIDAR_INTERVAL: 300
+      WATCHPACK_POLLING: true
       BASE_PATH: /cms-api
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
@@ -77,12 +85,14 @@ services:
       - "traefik.http.routers.cms-api.entrypoints=web"
       - "traefik.http.routers.cms-api.priority=5"
       - "traefik.http.services.cms-api.loadbalancer.server.port=3000"
+      - "traefik.http.routers.cms-api.service=cms-api"
     networks:
       - traefik
       - internal
     ports:
       - "3002:3000"
     depends_on:
+      - postgres
       - traefik
 
   pim:

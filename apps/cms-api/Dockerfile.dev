@@ -6,9 +6,15 @@ WORKDIR /app
 
 COPY . .
 
+ENV NODE_ENV=development \
+    NX_DAEMON=true \
+    CHOKIDAR_USEPOLLING=1 \
+    CHOKIDAR_INTERVAL=300 \
+    WATCHPACK_POLLING=true
+
 ARG BASE_PATH
 ENV VITE_BASE_PATH=$BASE_PATH
 
 EXPOSE 3000
 
-CMD ["npx", "nx", "serve", "cms-api", "--host=0.0.0.0"]
+CMD ["npx", "nx", "serve", "cms-api", "--host=0.0.0.0", "--watch"]
