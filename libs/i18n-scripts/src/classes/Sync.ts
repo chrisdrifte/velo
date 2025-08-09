@@ -1,12 +1,11 @@
-import { readDir } from '../helpers/readDir.js';
 import { extractI18nData } from '../helpers/extractI18nData.js';
 import { findI18nFiles } from '../helpers/findI18nFiles.js';
-import { readJsonFile } from '../helpers/readJsonFile.js';
-import { writeJsonFile } from '../helpers/writeJsonFile.js';
-import { writeFile } from '../helpers/writeFile.js';
-
-import path from 'node:path';
 import fs from 'node:fs';
+import path from 'node:path';
+import { readDir } from '../helpers/readDir.js';
+import { readJsonFile } from '../helpers/readJsonFile.js';
+import { writeFile } from '../helpers/writeFile.js';
+import { writeJsonFile } from '../helpers/writeJsonFile.js';
 
 type Source = ReturnType<typeof extractI18nData>;
 
@@ -191,15 +190,19 @@ if(typeof window !== "undefined") {
   public async createUseDictFile(source: Source) {
     const dirname = path.dirname(source.filePath);
 
-    const basename = path.basename(source.filePath);
+    const { component, language } = source;
 
-    const componentId = basename.match(/^([A-Za-z]+)\./)?.[1];
-
-    // weird name, skip
-    if (!componentId) {
+    // only use keys from english
+    if (language !== 'en') {
       return;
     }
 
+    // weird name, skip
+    if (!source) {
+      return;
+    }
+
+    const basename = path.basename(source.filePath);
     const componentFile = basename.replace(/\.([a-z]{2})\.json$/, '.tsx');
 
     // no react component, skip
@@ -220,14 +223,14 @@ if(typeof window !== "undefined") {
 
 import { Dict, useDict } from '@velo/i18n-react';
 
-export type ${componentId}Dict = Dict<[${Object.keys(messages)
+export type ${component}Dict = Dict<[${Object.keys(messages)
       .map((key) => `"${key}",`)
       .join('')}]>;
 
-export function use${componentId}Dict() {
-  return useDict<${componentId}Dict>({
-    key: "${componentId}",
-    loader: (language) => import("./${componentId}." + language + ".json"),
+export function use${component}Dict() {
+  return useDict<${component}Dict>({
+    key: "${component}",
+    loader: (language) => import("./${component}." + language + ".json"),
   });
 }
     `.trim();

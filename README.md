@@ -150,6 +150,18 @@ export function Button() {
 }
 ```
 
+Set the language (and other localization values) with `I18nProvider`.
+
+```tsx
+export function App() {
+  return (
+    <I18nProvider language="es" ...>
+      <Button />
+    </I18nProvider>
+  );
+}
+```
+
 ## Usage on the server
 
 When bundle size is not a concern, translations can be imported directly from
@@ -175,4 +187,4 @@ You can add a new language by creating a new merged translations file in
 `/libs/i18n/src/data/` and running `nx sync-down i18n-scipts`. This will
 automatically create matching source files throughout the repo.
 
-##
+This approach can also be used to update translations in source files in bulk.
