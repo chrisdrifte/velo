@@ -4,10 +4,10 @@
   "license": "MIT",
   "scripts": {
     "prepare": "husky",
-    "init": "npm run autofix -- -y && npm run qa && npm run dev",
+    "init": "npm run autofix -- -y && npm run qa && npm run dev:build",
     "start": "docker compose -f compose.yaml up --build",
-    "dev": "docker compose -f compose.dev.yaml up --build",
-    "dev:unsafe": "docker compose -f compose.dev.yaml up",
+    "dev": "docker compose -f compose.dev.yaml up",
+    "dev:build": "docker compose -f compose.dev.yaml up --build",
     "lint": "nx run-many -t=lint",
     "typecheck": "nx run-many -t=typecheck",
     "test": "nx run-many -t=test",
