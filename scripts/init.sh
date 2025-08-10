@@ -8,6 +8,7 @@ HOSTS_FILE="/etc/hosts"
 HOSTS=(
   "dev.shopvelo.io 127.0.0.1"
   "plausible.shopvelo.io 127.0.0.1"
+  "sentry.shopvelo.io 127.0.0.1"
 )
 
 SUDO=""

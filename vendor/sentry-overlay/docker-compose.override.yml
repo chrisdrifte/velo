@@ -23,7 +23,9 @@ services:
     networks:
       - default     
       - sentry_net   
-
+    volumes:
+      - ../sentry-overlay/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      
   relay:
     networks:
       - default
