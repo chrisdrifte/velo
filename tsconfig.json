@@ -61,12 +61,6 @@
       "path": "./libs/tracker-react"
     }
   ],
-  "compilerOptions": {
-    "baseUrl": ".",
-    "paths": {
-      "@velo/*": ["libs/*/src/index.ts"]
-    }
-  },
   "ts-node": {
     "compilerOptions": {
       "module": "commonjs",
