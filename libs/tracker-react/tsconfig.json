@@ -3,13 +3,10 @@
   "include": [],
   "references": [
     {
-      "path": "../i18n-config"
+      "path": "../tracker"
     },
     {
       "path": "../helpers"
-    },
-    {
-      "path": "../tracker"
     },
     {
       "path": "./tsconfig.lib.json"

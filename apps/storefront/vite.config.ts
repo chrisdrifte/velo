@@ -1,9 +1,9 @@
 /// <reference types='vitest' />
 import { defineConfig } from 'vite';
+import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import react from '@vitejs/plugin-react';
-import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import tailwindcss from '@tailwindcss/vite';
-import tsConfigPaths from 'vite-tsconfig-paths';
+import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 
 export default defineConfig(() => ({
   root: __dirname,
@@ -17,7 +17,7 @@ export default defineConfig(() => ({
     host: 'localhost',
   },
   plugins: [
-    tsConfigPaths(),
+    nxViteTsPaths(),
     tanstackStart({
       customViteReactPlugin: true,
       target: 'node-server',

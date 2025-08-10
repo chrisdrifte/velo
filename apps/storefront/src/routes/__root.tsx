@@ -1,13 +1,16 @@
 /// <reference types="vite/client" />
-import type { ReactNode } from 'react';
 import {
-  Outlet,
-  createRootRoute,
   HeadContent,
+  Outlet,
   Scripts,
+  createRootRoute,
 } from '@tanstack/react-router';
+
 import { I18nProvider } from '@velo/i18n-react';
 import { LanguageSelect } from '@velo/storefront-ui';
+import { PlausibleScript } from '@velo/tracker-react';
+import type { ReactNode } from 'react';
+import { env } from '../env.js';
 
 export const Route = createRootRoute({
   head: () => ({
@@ -50,6 +53,11 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
       <body>
         {children}
         <Scripts />
+
+        <PlausibleScript
+          src={env.optional('PLAUSIBLE_SRC')}
+          dataDomain={env.optional('PLAUSIBLE_DATA_DOMAIN')}
+        />
       </body>
     </html>
   );
