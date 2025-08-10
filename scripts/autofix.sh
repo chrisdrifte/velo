@@ -51,7 +51,8 @@ fi
 cd "$(dirname "$0")/.."
 
 # clear docker state
-docker compose down -v --remove-orphans
+docker compose -f compose.yaml down -v --remove-orphans
+docker compose -f compose.dev.yaml down -v --remove-orphans
 
 # ensure correct file ownership
 sudo chown -R $(id -u):$(id -g) .
