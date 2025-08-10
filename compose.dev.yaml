@@ -148,11 +148,44 @@ services:
       sh -lc 'mkdir -p /app/.nx &&
               chown -R 1000:1000 /app/.nx &&
               exec npx nx dev storefront --host=0.0.0.0'
+
+  tracker-proxy:
+    restart: unless-stopped
+    tty: true
+    build:
+      context: .
+      dockerfile: ./apps/tracker-proxy/Dockerfile.dev
+      args:
+        BASE_PATH: /scripts
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/dist
+      - nx-tracker-proxy:/app/.nx
+    environment:
+      BASE_PATH: /scripts
+      PLAUSIBLE_SRC: http://localhost:9999/js/script.file-downloads.outbound-links.pageview-props.revenue.tagged-events.js
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=velo_traefik"
+      - "traefik.http.routers.tracker-proxy.rule=Path(`/scripts`) || PathPrefix(`/scripts/`)"
+      - "traefik.http.routers.tracker-proxy.entrypoints=web"
+      - "traefik.http.routers.tracker-proxy.priority=5"
+      - "traefik.http.services.tracker-proxy.loadbalancer.server.port=3000"
+      - "traefik.http.routers.tracker-proxy.service=tracker-proxy"
+    networks:
+      - traefik
+    command: >
+      sh -lc 'mkdir -p /app/.nx &&
+              chown -R 1000:1000 /app/.nx &&
+              exec npx nx serve tracker-proxy --watch'
+
 volumes:
   nx-cms:
   nx-cms-api:
   nx-pim:
   nx-storefront:
+  nx-tracker-proxy:
   postgres_data:
 
 networks:
