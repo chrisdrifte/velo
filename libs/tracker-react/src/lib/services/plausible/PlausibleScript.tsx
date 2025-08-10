@@ -46,6 +46,12 @@ export function PlausibleScript({
 
     // ensure the set up happens only one time for the life of the script
     script.setAttribute('data-setup', 'true');
+
+    if (process.env.NODE_ENV === 'development') {
+      console.log(
+        'plausible tracking is set up - but does not support hot reload. Refresh the page to see your changes reflected.'
+      );
+    }
   }, [src, dataDomain]);
 
   return <script defer data-domain={dataDomain} src={src} />;
