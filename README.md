@@ -88,13 +88,13 @@ and prices.
 
 All core integrations will be open source and self-hosted, including:
 
-| Command       | Description                        |
-| ------------- | ---------------------------------- |
-| Elasticsearch | Search functionality (non webshop) |
-| Growthbook    | Feature flags and experiments      |
-| Metabase      | BI reports and advanced analytics  |
-| Plausible     | Webshop usage analytics            |
-| Puck          | Content Editor                     |
+| Command       | Description                        | URL                                |
+| ------------- | ---------------------------------- | ---------------------------------- |
+| Elasticsearch | Search functionality (non webshop) |                                    |
+| Growthbook    | Feature flags and experiments      |                                    |
+| Metabase      | BI reports and advanced analytics  |                                    |
+| Plausible     | Webshop usage analytics            | http://plausible.shopvelo.io:9999/ |
+| Puck          | Content Editor                     |                                    |
 
 # Tooling
 
