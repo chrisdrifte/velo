@@ -20,7 +20,7 @@
     "db-migrate": "docker compose up --build --force-recreate --abort-on-container-exit db-migrate",
     "sync": "nx sync && nx sync-up i18n-scripts",
     "sentry": "./scripts/sentry.sh",
-    "sentry:init": "./scripts/sentry-start.sh",
+    "sentry:init": "./scripts/sentry-init.sh",
     "sentry:build": "./scripts/sentry-build.sh",
     "sentry:stop": "./scripts/sentry-stop.sh"
   },

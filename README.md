@@ -95,6 +95,7 @@ All core integrations will be open source and self-hosted, including:
 | Metabase      | BI reports and advanced analytics  |                                    |
 | Plausible     | Webshop usage analytics            | http://plausible.shopvelo.io:9999/ |
 | Puck          | Content Editor                     |                                    |
+| Sentry        | Error monitoring                   | http://sentry.shopvelo.io:9000/    |
 
 # Tooling
 
