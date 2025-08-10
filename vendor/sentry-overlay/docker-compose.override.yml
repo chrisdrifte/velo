@@ -1,0 +1,22 @@
+services:
+  web:
+    env_file:
+      - ./.env
+    volumes:
+      - ./sentry:/etc/sentry:ro
+
+  worker:
+    env_file:
+      - ./.env
+    volumes:
+      - ./sentry:/etc/sentry:ro
+
+  cron:
+    env_file:
+      - ./.env
+    volumes:
+      - ./sentry:/etc/sentry:ro
+
+  nginx:
+    ports:
+      - "9000:80"

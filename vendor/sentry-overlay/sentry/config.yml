@@ -1,0 +1,2 @@
+system.url-prefix: 'https://sentry.shopvelo.io:9000'
+mail.from: 'sentry@shopvelo.io'
