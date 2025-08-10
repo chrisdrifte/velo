@@ -160,37 +160,42 @@ services:
         condition: service_started
 
   cms-api:
+    restart: unless-stopped
+    tty: true
     build:
       context: .
       dockerfile: ./apps/cms-api/Dockerfile.dev
       args:
         BASE_PATH: /cms-api
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/dist
+      - nx-cms-api:/app/.nx
     environment:
-      NX_DAEMON: 'false'
+
       BASE_PATH: /cms-api
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
       POSTGRES_USER: velo
       POSTGRES_PASSWORD: velo
       POSTGRES_DB: velo
-    volumes:
-      - .:/app
-      - /app/node_modules
-      - /app/dist
-      - nx-cms-api:/app/.nx
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=velo_traefik"
+      - "traefik.http.routers.cms-api.rule=Path(`/cms-api`) || PathPrefix(`/cms-api/`)"
+      - "traefik.http.routers.cms-api.entrypoints=web"
+      - "traefik.http.routers.cms-api.priority=5"
+      - "traefik.http.services.cms-api.loadbalancer.server.port=3000"
+      - "traefik.http.routers.cms-api.service=cms-api"
+    networks:
+      - traefik
+      - internal
+      - sentry_net
     command: >
       sh -lc 'mkdir -p /app/.nx &&
               chown -R 1000:1000 /app/.nx &&
               exec npx nx serve cms-api --host=0.0.0.0 --watch'
-    labels:
-      - 'traefik.enable=true'
-      - 'traefik.http.routers.cms-api.rule=Path(`/cms-api`) || PathPrefix(`/cms-api/`)'
-      - 'traefik.http.routers.cms-api.entrypoints=web'
-      - 'traefik.http.routers.cms-api.priority=5'
-      - 'traefik.http.services.cms-api.loadbalancer.server.port=3000'
-    networks:
-      - traefik
-      - internal
     depends_on:
       postgres:
         condition: service_healthy
@@ -278,3 +283,5 @@ networks:
     driver: bridge
   internal:
     driver: bridge
+  sentry_net:
+    external: true

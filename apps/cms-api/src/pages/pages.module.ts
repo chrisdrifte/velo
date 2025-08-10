@@ -1,4 +1,6 @@
-// pages/pages.module.ts
+import { SentryGlobalFilter, SentryModule } from '@sentry/nestjs/setup';
+
+import { APP_FILTER } from '@nestjs/core';
 import { Module } from '@nestjs/common';
 import { Page } from './pages.entity';
 import { PagesController } from './pages.controller';
@@ -6,9 +8,12 @@ import { PagesService } from './pages.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Page])],
+  imports: [SentryModule.forRoot(), TypeOrmModule.forFeature([Page])],
   controllers: [PagesController],
-  providers: [PagesService],
+  providers: [
+    { provide: APP_FILTER, useClass: SentryGlobalFilter },
+    PagesService,
+  ],
   exports: [PagesService],
 })
 export class PagesModule {}

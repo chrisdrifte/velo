@@ -20,3 +20,15 @@ services:
   nginx:
     ports:
       - "9000:80"
+    networks:
+      - default     
+      - sentry_net   
+
+  relay:
+    networks:
+      - default
+      - sentry_net
+
+networks:
+  sentry_net:
+    external: true
