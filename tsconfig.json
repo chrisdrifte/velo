@@ -53,6 +53,12 @@
     },
     {
       "path": "./libs/i18n-scripts"
+    },
+    {
+      "path": "./libs/tracker"
+    },
+    {
+      "path": "./libs/tracker-react"
     }
   ],
   "ts-node": {
