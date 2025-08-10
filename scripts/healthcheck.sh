@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 
 BASE_URL="${BASE_URL:-http://dev.shopvelo.io:3000}"
 BASE_URL="${BASE_URL%/}"

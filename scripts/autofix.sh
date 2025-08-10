@@ -1,4 +1,5 @@
 #!/bin/bash
+
 set -e
 
 REQUIRED_NODE_MAJOR=20
@@ -80,7 +81,11 @@ fi
 ./node_modules/.bin/nx run-many --parallel=3 -t lint -- --fix
 
 # restore database
-docker compose up --build --force-recreate --abort-on-container-exit db-migrate
+docker compose -f compose.dev.yaml build --no-cache
+docker compose up --force-recreate --abort-on-container-exit db-migrate
+
+# build dev containers
+npm run dev:build
 exit_code=$?
 
 # log success

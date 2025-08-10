@@ -21,6 +21,11 @@ import { ViewPageDto } from './dto/view-page.dto';
 export class PagesController {
   constructor(private readonly pagesService: PagesService) {}
 
+  @Get('/debug-sentry')
+  getError() {
+    throw new Error('My first Sentry error!');
+  }
+
   @Post()
   @ApiBody({
     required: true,
