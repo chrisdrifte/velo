@@ -115,6 +115,9 @@
   ],
   "targetDefaults": {
     "test": {
+      "options": {
+        "passWithNoTests": true
+      },
       "dependsOn": ["^build"]
     },
     "@nx/esbuild:esbuild": {

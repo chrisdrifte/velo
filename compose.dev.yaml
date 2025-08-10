@@ -8,14 +8,14 @@ services:
       - --providers.docker.exposedbydefault=false
       - --entrypoints.web.address=:80
     ports:
-      - "3000:80"    
-      - "8080:8080"  
+      - '3000:80'
+      - '8080:8080'
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     networks:
       - traefik
     labels:
-      - "traefik.enable=false"
+      - 'traefik.enable=false'
 
   postgres:
     image: postgres:15
@@ -25,7 +25,7 @@ services:
       POSTGRES_PASSWORD: velo
       POSTGRES_DB: velo
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
       interval: 5s
       timeout: 3s
       retries: 20
@@ -34,7 +34,7 @@ services:
     networks:
       - internal
     labels:
-      - "traefik.enable=false"
+      - 'traefik.enable=false'
   plausible_db:
     image: postgres:16-alpine
     restart: always
@@ -43,7 +43,7 @@ services:
     environment:
       - POSTGRES_PASSWORD=postgres
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
       start_period: 1m
 
   plausible_events_db:
@@ -66,7 +66,11 @@ services:
     environment:
       - CLICKHOUSE_SKIP_USER_SETUP=1
     healthcheck:
-      test: ["CMD-SHELL", "wget --no-verbose --tries=1 -O - http://127.0.0.1:8123/ping || exit 1"]
+      test:
+        [
+          'CMD-SHELL',
+          'wget --no-verbose --tries=1 -O - http://127.0.0.1:8123/ping || exit 1',
+        ]
       start_period: 1m
 
   plausible:
@@ -133,7 +137,7 @@ services:
       args:
         BASE_PATH: /cms
     environment:
-      NX_DAEMON: "false"
+      NX_DAEMON: 'false'
     volumes:
       - .:/app
       - /app/node_modules
@@ -144,11 +148,11 @@ services:
               chown -R 1000:1000 /app/.nx &&
               exec npx nx dev cms --host=0.0.0.0'
     labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.cms.rule=Path(`/cms`) || PathPrefix(`/cms/`)"
-      - "traefik.http.routers.cms.entrypoints=web"
-      - "traefik.http.routers.cms.priority=10"
-      - "traefik.http.services.cms.loadbalancer.server.port=3000"
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.cms.rule=Path(`/cms`) || PathPrefix(`/cms/`)'
+      - 'traefik.http.routers.cms.entrypoints=web'
+      - 'traefik.http.routers.cms.priority=10'
+      - 'traefik.http.services.cms.loadbalancer.server.port=3000'
     networks:
       - traefik
     depends_on:
@@ -162,7 +166,7 @@ services:
       args:
         BASE_PATH: /cms-api
     environment:
-      NX_DAEMON: "false"
+      NX_DAEMON: 'false'
       BASE_PATH: /cms-api
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
@@ -179,11 +183,11 @@ services:
               chown -R 1000:1000 /app/.nx &&
               exec npx nx serve cms-api --host=0.0.0.0 --watch'
     labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.cms-api.rule=Path(`/cms-api`) || PathPrefix(`/cms-api/`)"
-      - "traefik.http.routers.cms-api.entrypoints=web"
-      - "traefik.http.routers.cms-api.priority=5"
-      - "traefik.http.services.cms-api.loadbalancer.server.port=3000"
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.cms-api.rule=Path(`/cms-api`) || PathPrefix(`/cms-api/`)'
+      - 'traefik.http.routers.cms-api.entrypoints=web'
+      - 'traefik.http.routers.cms-api.priority=5'
+      - 'traefik.http.services.cms-api.loadbalancer.server.port=3000'
     networks:
       - traefik
       - internal
@@ -198,7 +202,7 @@ services:
       args:
         BASE_PATH: /pim
     environment:
-      NX_DAEMON: "false"
+      NX_DAEMON: 'false'
     volumes:
       - .:/app
       - /app/node_modules
@@ -209,11 +213,11 @@ services:
               chown -R 1000:1000 /app/.nx &&
               exec npx nx dev pim --host=0.0.0.0'
     labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.pim.rule=Path(`/pim`) || PathPrefix(`/pim/`)"
-      - "traefik.http.routers.pim.entrypoints=web"
-      - "traefik.http.routers.pim.priority=10"
-      - "traefik.http.services.pim.loadbalancer.server.port=3000"
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.pim.rule=Path(`/pim`) || PathPrefix(`/pim/`)'
+      - 'traefik.http.routers.pim.entrypoints=web'
+      - 'traefik.http.routers.pim.priority=10'
+      - 'traefik.http.services.pim.loadbalancer.server.port=3000'
     networks:
       - traefik
 
@@ -222,7 +226,7 @@ services:
       context: .
       dockerfile: ./apps/storefront/Dockerfile.dev
     environment:
-      NX_DAEMON: "false"
+      NX_DAEMON: 'false'
     volumes:
       - .:/app
       - /app/node_modules
@@ -233,11 +237,11 @@ services:
               chown -R 1000:1000 /app/.nx &&
               exec npx nx dev storefront --host=0.0.0.0'
     labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.storefront.rule=PathPrefix(`/`)"
-      - "traefik.http.routers.storefront.entrypoints=web"
-      - "traefik.http.routers.storefront.priority=1"
-      - "traefik.http.services.storefront.loadbalancer.server.port=3000"
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.storefront.rule=PathPrefix(`/`)'
+      - 'traefik.http.routers.storefront.entrypoints=web'
+      - 'traefik.http.routers.storefront.priority=1'
+      - 'traefik.http.services.storefront.loadbalancer.server.port=3000'
     networks:
       - traefik
 
