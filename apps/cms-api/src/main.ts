@@ -2,6 +2,7 @@
  * This is not a production server yet!
  * This is only a minimal backend to get started.
  */
+import './instrument'; // must come first
 import 'reflect-metadata';
 
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
