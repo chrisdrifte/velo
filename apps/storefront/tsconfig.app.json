@@ -34,7 +34,13 @@
     "eslint.config.cjs",
     "eslint.config.mjs"
   ],
-  "include": ["src/**/*.js", "src/**/*.jsx", "src/**/*.ts", "src/**/*.tsx"],
+  "include": [
+    "src/**/*.js",
+    "src/**/*.jsx",
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "src/env.ts"
+  ],
   "references": [
     {
       "path": "../../libs/puck-config/tsconfig.lib.json"
@@ -43,10 +49,16 @@
       "path": "../../libs/i18n/tsconfig.lib.json"
     },
     {
+      "path": "../../libs/tracker-react/tsconfig.lib.json"
+    },
+    {
       "path": "../../libs/storefront-ui/tsconfig.lib.json"
     },
     {
       "path": "../../libs/i18n-react/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/helpers/tsconfig.lib.json"
     }
   ]
 }

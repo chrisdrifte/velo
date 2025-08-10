@@ -1,4 +1,4 @@
-ARG IMAGE="24-alpine"
+ARG IMAGE="20-alpine"
 
 FROM node:${IMAGE} AS deps
 
@@ -19,7 +19,7 @@ ENV NODE_ENV=production
 
 RUN NX_DAEMON=false npx nx build db --no-cloud --skip-nx-cache
 
-FROM node:24-alpine
+FROM node:20-alpine
 
 ENV NODE_ENV=production
 

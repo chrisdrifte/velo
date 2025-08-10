@@ -1,6 +1,6 @@
 #!/bin/sh
 
-BASE_URL="${BASE_URL:-http://localhost:3000}"
+BASE_URL="${BASE_URL:-http://dev.shopvelo.io:3000}"
 BASE_URL="${BASE_URL%/}"
 
 CHECKS="

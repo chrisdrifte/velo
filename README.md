@@ -5,7 +5,7 @@ maintainability.
 
 # Requirements
 
-- Node v24
+- Node v20
 - Docker v28
 
 # Installation
@@ -18,7 +18,7 @@ npm ci
 npm run init
 ```
 
-Then navigate to [`http://localhost:3000`](http://localhost:3000).
+Then navigate to [`http://dev.shopvelo.io:3000`](http://dev.shopvelo.io:3000).
 
 > [!TIP]
 > You can check the status of your services with `npm run healthcheck`
@@ -53,7 +53,7 @@ The platform consists of a variety of [apps](./apps).
 
 ### [Storefront](./apps/storefront)
 
-- http://localhost:3000/
+- http://dev.shopvelo.io:3000/
 
 The webshop, in which users can discover products and make purchases. It
 supports localization (language and currency), feature flags, and dynamic
@@ -63,15 +63,15 @@ The homepage, SRP, PLP, PDP, and other similar pages are all part of this app.
 
 ### [Account](./apps/account)
 
-- http://localhost:3000/account/
+- http://dev.shopvelo.io:3000/account/
 
 The account interface, in which authenticated users can view past orders and
 modify current ones, as well as update their customer details.
 
 ### [CMS](./apps/cms/)
 
-- http://localhost:3000/cms/
-- http://localhost:3000/cms-api/
+- http://dev.shopvelo.io:3000/cms/
+- http://dev.shopvelo.io:3000/cms-api/
 
 Webshop content is managed via the CMS, including pages, images, menus, and so
 on. Content managers can build pages via a drag and drop interface with a live
@@ -79,7 +79,7 @@ preview, as well as view metrics for the currently published page.
 
 ### [PIM](./apps/pim)
 
-- http://localhost:3000/pim/
+- http://dev.shopvelo.io:3000/pim/
 
 Product information is managed via the PIM, including product data, images,
 and prices.
@@ -88,19 +88,19 @@ and prices.
 
 All core integrations will be open source and self-hosted, including:
 
-| Command       | Description                        |
-| ------------- | ---------------------------------- |
-| Elasticsearch | Search functionality (non webshop) |
-| Growthbook    | Feature flags and experiments      |
-| Metabase      | BI reports and advanced analytics  |
-| Plausible     | Webshop usage analytics            |
-| Puck          | Content Editor                     |
+| Command       | Description                        | URL                                |
+| ------------- | ---------------------------------- | ---------------------------------- |
+| Elasticsearch | Search functionality (non webshop) |                                    |
+| Growthbook    | Feature flags and experiments      |                                    |
+| Metabase      | BI reports and advanced analytics  |                                    |
+| Plausible     | Webshop usage analytics            | http://plausible.shopvelo.io:9999/ |
+| Puck          | Content Editor                     |                                    |
 
 # Tooling
 
 ### [Traefik](./apps/cms/)
 
-- http://localhost:8080/
+- http://dev.shopvelo.io:8080/
 
 # Tech stack
 
@@ -188,3 +188,82 @@ You can add a new language by creating a new merged translations file in
 automatically create matching source files throughout the repo.
 
 This approach can also be used to update translations in source files in bulk.
+
+# Tracking
+
+Privacy-first tracking of all users is provided by plausible, which does not
+require user consent. However, other tracking systems can be easily be
+integrated.
+
+Tracking events are decoupled from tracking services. The UI emits events, and
+tracking services subscribe to them.
+
+```tsx
+// define tracking events in @velo/tracker
+export type EventMap = {
+  // eventName: eventData
+  buttonClick: { id: string };
+};
+
+// components emit tracking events
+function Component() {
+  const tracker = useTracker({ consent: true });
+
+  return (
+    <Button onClick={() => tracker.emit('buttonClick', { id: 'example' })}>
+      Click me
+    </Button>
+  );
+}
+
+// tracking services listen to events and pass them on
+tracker.track('buttonClick', (eventData) => {
+  plausible('customButtonClick', { props: { id: eventData.id } });
+});
+```
+
+Sometimes, tracking services need extra data that doesn't really fit into the
+main purpose of the component that emits the event. Rather than drill data
+just for analytics, it can be provided as contextual data.
+
+```tsx
+// a provider is needed to hold the contextual data
+function App() {
+  return (
+    <TrackingProvider>
+      <PageComponent />
+      <SomeOtherComponent />
+    </TrackingProvider>
+  );
+}
+
+// provide contextual data wherever makes sense
+// but do so sparingly - it is a global object, so avoid conflicts
+function PageComponent() {
+  const tracker = useTracker({ consent: true });
+
+  useEffect(() => {
+    tracker.addContext('page', { url: window.location.href });
+  }, [tracker]);
+}
+
+function SomeOtherComponent() {
+  const tracker = useTracker({ consent: true });
+
+  return (
+    <Button onClick={() => tracker.emit('buttonClick', { id: 'example' })}>
+      Click me
+    </Button>
+  );
+}
+
+// contextual data is available to all events
+tracker.track('buttonClick', (eventData, contextualData) => {
+  plausible('customButtonClick', {
+    props: {
+      id: eventData.id,
+      url: contextualData.page.url as string,
+    },
+  });
+});
+```

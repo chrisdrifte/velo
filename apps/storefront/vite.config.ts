@@ -1,23 +1,23 @@
 /// <reference types='vitest' />
 import { defineConfig } from 'vite';
+import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import react from '@vitejs/plugin-react';
-import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import tailwindcss from '@tailwindcss/vite';
-import tsConfigPaths from 'vite-tsconfig-paths';
+import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 
 export default defineConfig(() => ({
   root: __dirname,
   cacheDir: '../../node_modules/.vite/apps/storefront',
   server: {
     port: 3000,
-    host: 'localhost',
+    host: 'dev.shopvelo.io',
   },
   preview: {
     port: 3000,
-    host: 'localhost',
+    host: 'dev.shopvelo.io',
   },
   plugins: [
-    tsConfigPaths(),
+    nxViteTsPaths(),
     tanstackStart({
       customViteReactPlugin: true,
       target: 'node-server',

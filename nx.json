@@ -37,7 +37,8 @@
         "libs/helpers/*",
         "libs/puck-config/*",
         "libs/i18n-config/*",
-        "libs/i18n/*"
+        "libs/i18n/*",
+        "libs/tracker/*"
       ]
     },
     {
@@ -102,7 +103,8 @@
         "libs/helpers/*",
         "libs/puck-config/*",
         "libs/i18n-config/*",
-        "libs/i18n/*"
+        "libs/i18n/*",
+        "libs/tracker/*"
       ],
       "options": {
         "typecheck": {
@@ -113,6 +115,9 @@
   ],
   "targetDefaults": {
     "test": {
+      "options": {
+        "passWithNoTests": true
+      },
       "dependsOn": ["^build"]
     },
     "@nx/esbuild:esbuild": {

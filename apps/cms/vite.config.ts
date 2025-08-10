@@ -1,8 +1,8 @@
 /// <reference types='vitest' />
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import tailwindcss from '@tailwindcss/vite';
+import { tanstackRouter } from '@tanstack/router-plugin/vite';
 
 export default defineConfig(() => ({
   base: process.env.VITE_BASE_PATH || '/',
@@ -10,11 +10,11 @@ export default defineConfig(() => ({
   cacheDir: '../../node_modules/.vite/apps/cms',
   server: {
     port: 3000,
-    host: 'localhost',
+    host: 'dev.shopvelo.io',
   },
   preview: {
     port: 3000,
-    host: 'localhost',
+    host: 'dev.shopvelo.io',
   },
   plugins: [
     // Please make sure that '@tanstack/router-plugin' is passed before '@vitejs/plugin-react'

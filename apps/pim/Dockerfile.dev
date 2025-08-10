@@ -1,4 +1,4 @@
-ARG IMAGE="24-alpine"
+ARG IMAGE="20-alpine"
 
 FROM node:${IMAGE} AS runtime
 
@@ -7,7 +7,7 @@ WORKDIR /app
 RUN chown -R node:node /app
 USER node
 
-COPY --chown=node:node . .
+COPY --chown=node:node package*.json nx.json tsconfig*.json ./
 
 ENV NPM_CONFIG_AUDIT=false NPM_CONFIG_FUND=false NPM_CONFIG_PROGRESS=false
 RUN npm ci

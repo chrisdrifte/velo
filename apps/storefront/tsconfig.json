@@ -9,10 +9,16 @@
       "path": "../../libs/i18n"
     },
     {
+      "path": "../../libs/tracker-react"
+    },
+    {
       "path": "../../libs/storefront-ui"
     },
     {
       "path": "../../libs/i18n-react"
+    },
+    {
+      "path": "../../libs/helpers"
     },
     {
       "path": "./tsconfig.app.json"

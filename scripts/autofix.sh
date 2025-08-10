@@ -1,8 +1,7 @@
 #!/bin/bash
 set -e
 
-# Require Node.js v24 and Docker v28
-REQUIRED_NODE_MAJOR=24
+REQUIRED_NODE_MAJOR=20
 REQUIRED_DOCKER_MAJOR=28
 
 # Extract actual versions
@@ -52,7 +51,8 @@ fi
 cd "$(dirname "$0")/.."
 
 # clear docker state
-docker compose down -v --remove-orphans
+docker compose -f compose.yaml down -v --remove-orphans
+docker compose -f compose.dev.yaml down -v --remove-orphans
 
 # ensure correct file ownership
 sudo chown -R $(id -u):$(id -g) .
