@@ -1,0 +1,3 @@
+[submodule "vendor/sentry"]
+	path = vendor/sentry
+	url = https://github.com/getsentry/self-hosted.git
