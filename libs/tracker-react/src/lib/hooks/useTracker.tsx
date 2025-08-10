@@ -1,10 +1,17 @@
+import { EventMap, EventName, tracker as _tracker } from '@velo/tracker';
 import { useContext, useMemo } from 'react';
+
+import { ContextualData } from '../TrackerContext/ContextualData';
 import { TrackerContext } from '../TrackerContext/TrackerContext';
-import { tracker as _tracker, EventMap, EventName } from '@velo/tracker';
+import { noop } from '@velo/helpers';
 
 export function useTracker({ consent }: { consent: boolean }) {
-  const { context, addContext, deleteContext, clearContext } =
-    useContext(TrackerContext);
+  const {
+    contextualDataRef: context,
+    addContextualData: addContext,
+    deleteContextualData: deleteContext,
+    clearContextualData: clearContext,
+  } = useContext(TrackerContext);
 
   const tracker = useMemo(
     () => ({
@@ -18,17 +25,20 @@ export function useTracker({ consent }: { consent: boolean }) {
         eventName: T,
         eventDataOrFn:
           | EventMap[T]
-          | ((context: Record<string, unknown>) => EventMap[T])
+          | ((contextualData: ContextualData) => EventMap[T])
       ) => {
         if (typeof eventDataOrFn === 'function') {
           const fn = eventDataOrFn;
 
           try {
-            _tracker.emit(eventName, fn(Object.freeze(context)));
+            return _tracker.emit(
+              eventName,
+              fn(Object.freeze(structuredClone(context.current)))
+            );
           } catch (err) {
             console.error('Failed to track', eventName, err);
           }
-          return;
+          return noop;
         }
 
         const eventData = eventDataOrFn;

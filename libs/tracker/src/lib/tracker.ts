@@ -22,13 +22,23 @@ function track<T extends EventName>(
 }
 
 async function emit<T extends EventName>(eventName: T, eventData: EventMap[T]) {
-  for (const listener of listeners) {
-    if (listener.eventName !== eventName) {
-      continue;
-    }
+  const schedule =
+    typeof (globalThis as any).requestIdleCallback === 'function'
+      ? (cb: () => void) =>
+          new Promise((resolve) =>
+            (globalThis as any).requestIdleCallback(() => resolve(cb()))
+          )
+      : (cb: () => void) =>
+          new Promise((resolve) => setTimeout(() => resolve(cb()), 0));
 
-    await listener.fn(eventData);
-  }
+  await schedule(async () => {
+    for (const listener of listeners) {
+      if (listener.eventName !== eventName) continue;
+      await listener.fn(eventData);
+    }
+  });
+
+  return { eventName, eventData };
 }
 
 export const tracker = {

@@ -5,10 +5,10 @@ import {
   Scripts,
   createRootRoute,
 } from '@tanstack/react-router';
+import { PlausibleScript, TrackerProvider } from '@velo/tracker-react';
 
 import { I18nProvider } from '@velo/i18n-react';
 import { LanguageSelect } from '@velo/storefront-ui';
-import { PlausibleScript } from '@velo/tracker-react';
 import type { ReactNode } from 'react';
 import { env } from '../env.js';
 
@@ -37,8 +37,10 @@ function RootComponent() {
   return (
     <RootDocument>
       <I18nProvider currency={currency} language={language}>
-        <LanguageSelect />
-        <Outlet />
+        <TrackerProvider>
+          <LanguageSelect />
+          <Outlet />
+        </TrackerProvider>
       </I18nProvider>
     </RootDocument>
   );
@@ -55,8 +57,9 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
         <Scripts />
 
         <PlausibleScript
-          src={env.optional('PLAUSIBLE_SRC')}
-          dataDomain={env.optional('PLAUSIBLE_DATA_DOMAIN')}
+          hasConsent={true}
+          src={env.optional('VITE_PLAUSIBLE_SRC')}
+          dataDomain={env.optional('VITE_PLAUSIBLE_DATA_DOMAIN')}
         />
       </body>
     </html>

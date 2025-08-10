@@ -1,6 +1,9 @@
+import { ContextualData } from './ContextualData';
+import { RefObject } from 'react';
+
 export type TrackerContextValue = {
-  context: Record<string, unknown>;
-  addContext: (context: object) => void;
-  deleteContext: (key: string) => void;
-  clearContext: () => void;
+  contextualDataRef: RefObject<ContextualData>;
+  addContextualData: (key: string, data: ContextualData[string]) => void;
+  deleteContextualData: (key: string) => void;
+  clearContextualData: () => void;
 };

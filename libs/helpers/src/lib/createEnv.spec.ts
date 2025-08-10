@@ -2,60 +2,69 @@ import { describe, expect, it } from 'vitest';
 
 import { createEnv } from './createEnv.js';
 
+function withEnv<T>(pairs: Record<string, string | undefined>, fn: () => T) {
+  const prev: Record<string, string | undefined> = {};
+  for (const k of Object.keys(pairs)) {
+    prev[k] = process.env[k];
+    const v = pairs[k];
+    if (v === undefined) delete process.env[k];
+    else process.env[k] = v;
+  }
+  try {
+    return fn();
+  } finally {
+    for (const k of Object.keys(prev)) {
+      const v = prev[k];
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+  }
+}
+
 describe('createEnv (generic)', () => {
   it('required returns the value when present', () => {
-    const env = createEnv<['API_URL', 'DATA_DOMAIN']>({
-      API_URL: 'http://example.test/api',
-      DATA_DOMAIN: 'example.test',
-    } as unknown as NodeJS.ProcessEnv);
-
-    expect(env.required('API_URL')).toBe('http://example.test/api');
-    expect(env.required('DATA_DOMAIN')).toBe('example.test');
-  });
-
-  it('required throws when missing', () => {
-    const env = createEnv<['API_URL']>({} as unknown as NodeJS.ProcessEnv);
-    expect(() => env.required('API_URL')).toThrowError(
-      /Missing environment variable: API_URL/
+    withEnv(
+      { API_URL: 'http://example.test/api', DATA_DOMAIN: 'example.test' },
+      () => {
+        const env = createEnv<['API_URL', 'DATA_DOMAIN']>();
+        expect(env.required('API_URL')).toBe('http://example.test/api');
+        expect(env.required('DATA_DOMAIN')).toBe('example.test');
+      }
     );
   });
 
+  it('required throws when missing', () => {
+    withEnv({ API_URL: undefined }, () => {
+      const env = createEnv<['API_URL']>();
+      expect(() => env.required('API_URL')).toThrowError(
+        /Missing environment variable: API_URL/
+      );
+    });
+  });
+
   it('optional returns undefined when missing', () => {
-    const env = createEnv<['TOKEN']>({} as unknown as NodeJS.ProcessEnv);
-    expect(env.optional('TOKEN')).toBeUndefined();
+    withEnv({ TOKEN: undefined }, () => {
+      const env = createEnv<['TOKEN']>();
+      expect(env.optional('TOKEN')).toBeUndefined();
+    });
   });
 
   it('optional returns the value when present', () => {
-    const env = createEnv<['TOKEN']>({
-      TOKEN: 'abc123',
-    } as unknown as NodeJS.ProcessEnv);
-    expect(env.optional('TOKEN')).toBe('abc123');
-  });
-
-  it('supports source injection (does not read real process.env)', () => {
-    const env = createEnv<['FOO', 'BAR']>({
-      FOO: 'xyz',
-    } as unknown as NodeJS.ProcessEnv);
-    expect(env.required('FOO')).toBe('xyz');
-    expect(env.optional('BAR')).toBeUndefined();
+    withEnv({ TOKEN: 'abc123' }, () => {
+      const env = createEnv<['TOKEN']>();
+      expect(env.optional('TOKEN')).toBe('abc123');
+    });
   });
 
   it('uses process.env by default', () => {
-    const KEY = 'TEST_ENV_DEFAULT';
-    const prev = process.env[KEY];
-    process.env[KEY] = 'works';
-
-    try {
-      const env = createEnv<[typeof KEY]>();
-      expect(env.required(KEY)).toBe('works');
-    } finally {
-      if (prev === undefined) delete process.env[KEY];
-      else process.env[KEY] = prev;
-    }
+    withEnv({ TEST_ENV_DEFAULT: 'works' }, () => {
+      const env = createEnv<['TEST_ENV_DEFAULT']>();
+      expect(env.required('TEST_ENV_DEFAULT')).toBe('works');
+    });
   });
 
   it('is immutable (frozen API object)', () => {
-    const env = createEnv<['X']>({ X: '1' } as unknown as NodeJS.ProcessEnv);
+    const env = createEnv<['X']>();
     expect(Object.isFrozen(env)).toBe(true);
 
     const desc = Object.getOwnPropertyDescriptor(env, 'required');

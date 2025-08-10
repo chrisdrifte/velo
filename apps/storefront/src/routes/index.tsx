@@ -2,8 +2,8 @@ import { Render } from '@measured/puck';
 import { createFileRoute } from '@tanstack/react-router';
 import { i18n } from '@velo/i18n';
 import { puckConfig } from '@velo/puck-config';
-import { useTracker } from '@velo/tracker-react';
 import { useEffect } from 'react';
+import { useTracker } from '@velo/tracker-react';
 
 export const Route = createFileRoute('/')({
   component: Home,
@@ -31,12 +31,12 @@ function Home() {
   const tracker = useTracker({ consent: true });
 
   useEffect(() => {
-    tracker.addContext({ url: window.location.href });
+    tracker.addContext('page', { url: window.location.href });
   }, [tracker]);
 
   useEffect(() => {
     tracker.emit('pageView', (context) => ({
-      url: context.url as string,
+      url: context.page.url as string,
     }));
   }, [tracker]);
 
@@ -44,12 +44,15 @@ function Home() {
     <>
       <Render config={puckConfig} data={state.cms} />
       <button
+        type="button"
         onClick={() =>
           tracker
-            .emit('pageView', { url: window.location.href })
-            .then(() => window.location.reload())
+            .emit('productClick', { id: '1' })
+            .then((event) => console.log('Product was clicked', event))
         }
-      />
+      >
+        Product click
+      </button>
     </>
   );
 }

@@ -33,7 +33,7 @@ export function PlausibleScript({
       `script[src="${src}"][data-domain="${dataDomain}"]`
     );
 
-    if (!isMounted) {
+    if (isMounted) {
       return;
     }
 
@@ -42,7 +42,7 @@ export function PlausibleScript({
     script.src = src;
     script.setAttribute('data-domain', dataDomain);
     script.setAttribute('data-injected-by', PlausibleScript.name);
-    document.body.appendChild(script);
+    document.head.appendChild(script);
 
     const setup = async () => {
       const { plausibleEvents } = await import('./plausibleEvents.js');

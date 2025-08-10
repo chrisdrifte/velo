@@ -1,28 +1,28 @@
-import { useRef } from 'react';
 import { TrackerContext } from './TrackerContext';
+import { useRef } from 'react';
 
 export function TrackerProvider({ children }: React.PropsWithChildren) {
-  const context = useRef<Record<string, unknown>>({});
+  const contextualDataRef = useRef<Record<string, Record<string, string>>>({});
 
-  const addContext = (additionalContext: object) => {
-    Object.assign(context, additionalContext);
+  const addContextualData = (key: string, additionalContext: object) => {
+    Object.assign(contextualDataRef.current, { [key]: additionalContext });
   };
 
-  const deleteContext = (key: string) => {
-    Object.assign(context, { [key]: undefined });
+  const deleteContextualData = (key: string) => {
+    Object.assign(contextualDataRef.current, { [key]: undefined });
   };
 
-  const clearContext = () => {
-    context.current = {};
+  const clearContextualData = () => {
+    contextualDataRef.current = {};
   };
 
   return (
     <TrackerContext.Provider
       value={{
-        context: structuredClone(context.current),
-        addContext,
-        deleteContext,
-        clearContext,
+        contextualDataRef,
+        addContextualData,
+        deleteContextualData,
+        clearContextualData,
       }}
     >
       {children}

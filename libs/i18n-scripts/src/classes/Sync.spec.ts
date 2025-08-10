@@ -241,7 +241,6 @@ describe('Sync', () => {
       ]);
 
       (fileExists as Mock).mockImplementation((filePath) => {
-        console.log('Does it exist', filePath);
         switch (filePath) {
           case `${ROOT_DIR}/ui/Button1/Button.tsx`:
             return true;

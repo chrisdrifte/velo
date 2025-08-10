@@ -1,3 +1,4 @@
 import { createEnv } from '@velo/helpers';
 
-export const env = createEnv<['PLAUSIBLE_SRC', 'PLAUSIBLE_DATA_DOMAIN']>();
+export const env =
+  createEnv<['VITE_PLAUSIBLE_SRC', 'VITE_PLAUSIBLE_DATA_DOMAIN']>();
