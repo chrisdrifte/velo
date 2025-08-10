@@ -251,6 +251,8 @@ services:
         BASE_PATH: /scripts
     environment:
       NX_DAEMON: "false"
+      CHOKIDAR_USEPOLLING: "1"
+      CHOKIDAR_INTERVAL: "200"
       BASE_PATH: /scripts
       PLAUSIBLE_SRC: "http://localhost:9999/js/script.file-downloads.outbound-links.pageview-props.revenue.tagged-events.js"
     volumes:

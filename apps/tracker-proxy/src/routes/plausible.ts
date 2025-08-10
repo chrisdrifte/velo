@@ -75,7 +75,8 @@ export function registerPlausibleRoutes(app: Express, basePath: string) {
 
       res.setHeader('content-type', 'application/javascript; charset=utf-8');
       res.status(200).send(rewritten);
-    } catch {
+    } catch (err) {
+      console.error(err);
       res.setHeader('content-type', 'application/javascript; charset=utf-8');
       res.status(502).send('console.error("Could not fetch target script")');
     }
