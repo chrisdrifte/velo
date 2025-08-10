@@ -194,6 +194,23 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+        
+  db-migrate:
+    build:
+      context: .
+      dockerfile: ./apps/db/Dockerfile
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: velo
+      POSTGRES_PASSWORD: velo
+      POSTGRES_DB: velo
+    labels:
+      - "traefik.enable=false"
+    networks:
+      - internal
+    depends_on:
+      - postgres
 
   pim:
     build:

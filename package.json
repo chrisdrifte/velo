@@ -6,6 +6,7 @@
     "prepare": "husky",
     "init": "chmod +x ./scripts/* && ./scripts/init.sh",
     "start": "docker compose -f compose.yaml up --build",
+    "restart": "npm run stop && npm run start",
     "stop": "docker compose -f compose.dev.yaml down && docker compose -f compose.yaml down",
     "dev": "chmod +x ./scripts/* && scripts/dev.sh",
     "dev:build": "chmod +x ./scripts/* && BUILD_FLAG=--build && scripts/dev.sh",

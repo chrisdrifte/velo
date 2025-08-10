@@ -30,7 +30,7 @@ wait_healthy postgres || true
 
 # apis
 sleep 1
-dc up -d ${BUILD_FLAG} cms-api
+dc up -d ${BUILD_FLAG} db-migrate cms-api
 
 # frontends
 sleep 1
