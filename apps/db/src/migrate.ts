@@ -1,6 +1,7 @@
-import { Client } from 'pg';
 import * as fs from 'fs';
 import * as path from 'path';
+
+import { Client } from 'pg';
 
 async function migrate() {
   const client = new Client({
@@ -44,7 +45,7 @@ async function migrate() {
     );
 
     if (alreadyApplied.rowCount) {
-      console.log(`✅ Skipping already applied migration: ${file}`);
+      console.info(`✅ Skipping already applied migration: ${file}`);
       version++;
       continue;
     }
@@ -56,27 +57,27 @@ async function migrate() {
   }
 
   if (pendingMigrations.length === 0) {
-    console.log('✅ No new migrations to apply.');
+    console.info('✅ No new migrations to apply.');
     await client.end();
     return;
   }
 
-  console.log('🚀 Applying all pending migrations in a single transaction...');
+  console.info('🚀 Applying all pending migrations in a single transaction...');
   try {
     await client.query('BEGIN');
 
     for (const migration of pendingMigrations) {
-      console.log(`⏳ Applying: ${migration.filename}`);
+      console.info(`⏳ Applying: ${migration.filename}`);
       await client.query(migration.sql);
       await client.query(
         `INSERT INTO migrate (versionId, filename) VALUES ($1, $2)`,
         [migration.versionId, migration.filename]
       );
-      console.log(`✅ Applied: ${migration.filename}`);
+      console.info(`✅ Applied: ${migration.filename}`);
     }
 
     await client.query('COMMIT');
-    console.log('🎉 All migrations applied successfully.');
+    console.info('🎉 All migrations applied successfully.');
   } catch (err) {
     await client.query('ROLLBACK');
     console.error('❌ Migration failed. All changes rolled back.', err);

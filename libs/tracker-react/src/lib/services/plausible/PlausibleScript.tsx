@@ -48,8 +48,8 @@ export function PlausibleScript({
     script.setAttribute('data-setup', 'true');
 
     if (process.env.NODE_ENV === 'development') {
-      console.log(
-        'plausible tracking is set up - but does not support hot reload. Refresh the page to see your changes reflected.'
+      console.info(
+        'plausible tracking is set up - but does not support hot reload. Refresh the page to see changes to plausible events.'
       );
     }
   }, [src, dataDomain]);

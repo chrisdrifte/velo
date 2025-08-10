@@ -45,11 +45,7 @@ function Home() {
       <Render config={puckConfig} data={state.cms} />
       <button
         type="button"
-        onClick={() =>
-          tracker
-            .emit('productClick', { id: '1' })
-            .then((event) => console.log('Product was clicked', event))
-        }
+        onClick={() => tracker.emit('productClick', { id: '1' })}
       >
         Product click
       </button>
