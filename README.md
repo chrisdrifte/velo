@@ -5,7 +5,7 @@ maintainability.
 
 # Requirements
 
-- Node v24
+- Node v20
 - Docker v28
 
 # Installation

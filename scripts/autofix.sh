@@ -1,8 +1,7 @@
 #!/bin/bash
 set -e
 
-# Require Node.js v24 and Docker v28
-REQUIRED_NODE_MAJOR=24
+REQUIRED_NODE_MAJOR=20
 REQUIRED_DOCKER_MAJOR=28
 
 # Extract actual versions

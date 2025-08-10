@@ -1,4 +1,4 @@
-ARG IMAGE="24-alpine"
+ARG IMAGE="20-alpine"
 
 FROM node:${IMAGE} AS deps
 
@@ -21,7 +21,7 @@ ENV BASE_PATH=$BASE_PATH
 
 RUN NX_DAEMON=false BASE_PATH=$BASE_PATH nx build tracker-proxy --configuration=production --no-cloud --skip-nx-cache
 
-FROM node:24-alpine
+FROM node:20-alpine
 
 RUN apk add --no-cache curl
 
