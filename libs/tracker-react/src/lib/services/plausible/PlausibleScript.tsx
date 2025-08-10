@@ -11,11 +11,6 @@ export function PlausibleScript({
   src,
   dataDomain,
 }: PlausibleScriptProps) {
-  /**
-   * ```html
-   * <script defer data-domain="localhost" src="http://localhost:9999/js/script.file-downloads.outbound-links.pageview-props.revenue.tagged-events.js"></script>
-   * ```
-   */
   useEffect(() => {
     if (typeof window === 'undefined') {
       return;
@@ -29,20 +24,18 @@ export function PlausibleScript({
       return;
     }
 
-    const isMounted = !!document.querySelector(
+    // only set up if the script already exists (eg. was injected by server render)
+    const script: HTMLScriptElement | null = document.querySelector(
       `script[src="${src}"][data-domain="${dataDomain}"]`
     );
 
-    if (isMounted) {
+    if (!script) {
       return;
     }
 
-    const script = document.createElement('script');
-    script.defer = true;
-    script.src = src;
-    script.setAttribute('data-domain', dataDomain);
-    script.setAttribute('data-injected-by', PlausibleScript.name);
-    document.head.appendChild(script);
+    if (script.dataset.setup) {
+      return;
+    }
 
     const setup = async () => {
       const { plausibleEvents } = await import('./plausibleEvents.js');
@@ -50,7 +43,10 @@ export function PlausibleScript({
     };
 
     setup();
+
+    // ensure the set up happens only one time for the life of the script
+    script.setAttribute('data-setup', 'true');
   }, [src, dataDomain]);
 
-  return null;
+  return <script defer data-domain={dataDomain} src={src} />;
 }
