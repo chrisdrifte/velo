@@ -89,7 +89,7 @@ services:
     environment:
       - TMPDIR=/var/lib/plausible/tmp
       # required: https://github.com/plausible/community-edition/wiki/configuration#required
-      - BASE_URL=http://localhost:9999
+      - BASE_URL=http://plausible.shopvelo.io:9999
       - SECRET_KEY_BASE=6TPDl1lUGyYu/5qiozxJ22IN6cSrFIZLE3l9xkwwRftOfHcId9JuSXLaDQtDwTjG
       # optional: https://github.com/plausible/community-edition/wiki/configuration#optional
       # registration: https://github.com/plausible/community-edition/wiki/configuration#registration
@@ -241,45 +241,11 @@ services:
     networks:
       - traefik
 
-  tracker-proxy:
-    build:
-      context: .
-      dockerfile: ./apps/tracker-proxy/Dockerfile.dev
-      args:
-        BASE_PATH: /scripts
-    environment:
-      NX_DAEMON: "false"
-      CHOKIDAR_USEPOLLING: "1"
-      CHOKIDAR_INTERVAL: "200"
-      BASE_PATH: /scripts
-      PLAUSIBLE_SRC: "http://localhost:9999/js/script.file-downloads.outbound-links.pageview-props.revenue.tagged-events.js"
-    volumes:
-      - .:/app
-      - /app/node_modules
-      - /app/dist
-      - nx-tracker-proxy:/app/.nx
-    command: >
-      sh -lc 'mkdir -p /app/.nx &&
-              chown -R 1000:1000 /app/.nx &&
-              exec npx nx serve tracker-proxy --watch'
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.tracker-proxy.rule=Path(`/scripts`) || PathPrefix(`/scripts/`)"
-      - "traefik.http.routers.tracker-proxy.entrypoints=web"
-      - "traefik.http.routers.tracker-proxy.priority=5"
-      - "traefik.http.services.tracker-proxy.loadbalancer.server.port=3000"
-    networks:
-      - traefik
-    depends_on:
-      plausible:
-        condition: service_started
-
 volumes:
   nx-cms:
   nx-cms-api:
   nx-pim:
   nx-storefront:
-  nx-tracker-proxy:
   postgres-data:
   plausible-db-data:
   plausible-event-data:

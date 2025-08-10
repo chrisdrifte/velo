@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const host = process.env.HOST ?? 'localhost';
+const host = process.env.HOST ?? 'dev.shopvelo.io';
 const port = process.env.PORT ?? '3000';
 const basePath = process.env.BASE_PATH ?? '/cms-api';
 axios.defaults.baseURL = `http://${host}:${port}${basePath}`;

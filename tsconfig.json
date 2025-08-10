@@ -59,12 +59,6 @@
     },
     {
       "path": "./libs/tracker-react"
-    },
-    {
-      "path": "./apps/tracker-proxy-e2e"
-    },
-    {
-      "path": "./apps/tracker-proxy"
     }
   ],
   "ts-node": {

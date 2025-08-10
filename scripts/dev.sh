@@ -44,6 +44,6 @@ wait_healthy plausible_events_db || true
 
 # services
 sleep 1
-dc up -d ${BUILD_FLAG} plausible tracker-proxy
+dc up -d ${BUILD_FLAG} plausible
 
 dc logs -f

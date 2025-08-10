@@ -10,11 +10,11 @@ export default defineConfig(() => ({
   cacheDir: '../../node_modules/.vite/apps/storefront',
   server: {
     port: 3000,
-    host: 'localhost',
+    host: 'dev.shopvelo.io',
   },
   preview: {
     port: 3000,
-    host: 'localhost',
+    host: 'dev.shopvelo.io',
   },
   plugins: [
     nxViteTsPaths(),

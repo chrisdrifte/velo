@@ -18,7 +18,7 @@ npm ci
 npm run init
 ```
 
-Then navigate to [`http://localhost:3000`](http://localhost:3000).
+Then navigate to [`http://dev.shopvelo.io:3000`](http://dev.shopvelo.io:3000).
 
 > [!TIP]
 > You can check the status of your services with `npm run healthcheck`
@@ -53,7 +53,7 @@ The platform consists of a variety of [apps](./apps).
 
 ### [Storefront](./apps/storefront)
 
-- http://localhost:3000/
+- http://dev.shopvelo.io:3000/
 
 The webshop, in which users can discover products and make purchases. It
 supports localization (language and currency), feature flags, and dynamic
@@ -63,15 +63,15 @@ The homepage, SRP, PLP, PDP, and other similar pages are all part of this app.
 
 ### [Account](./apps/account)
 
-- http://localhost:3000/account/
+- http://dev.shopvelo.io:3000/account/
 
 The account interface, in which authenticated users can view past orders and
 modify current ones, as well as update their customer details.
 
 ### [CMS](./apps/cms/)
 
-- http://localhost:3000/cms/
-- http://localhost:3000/cms-api/
+- http://dev.shopvelo.io:3000/cms/
+- http://dev.shopvelo.io:3000/cms-api/
 
 Webshop content is managed via the CMS, including pages, images, menus, and so
 on. Content managers can build pages via a drag and drop interface with a live
@@ -79,7 +79,7 @@ preview, as well as view metrics for the currently published page.
 
 ### [PIM](./apps/pim)
 
-- http://localhost:3000/pim/
+- http://dev.shopvelo.io:3000/pim/
 
 Product information is managed via the PIM, including product data, images,
 and prices.
@@ -100,7 +100,7 @@ All core integrations will be open source and self-hosted, including:
 
 ### [Traefik](./apps/cms/)
 
-- http://localhost:8080/
+- http://dev.shopvelo.io:8080/
 
 # Tech stack
 
