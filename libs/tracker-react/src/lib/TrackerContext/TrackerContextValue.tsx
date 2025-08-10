@@ -1,4 +1,4 @@
-import { ContextualData } from './ContextualData';
+import { ContextualData } from '@velo/tracker';
 import { RefObject } from 'react';
 
 export type TrackerContextValue = {

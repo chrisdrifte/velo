@@ -35,9 +35,9 @@ function Home() {
   }, [tracker]);
 
   useEffect(() => {
-    tracker.emit('pageView', (context) => ({
-      url: context.page.url as string,
-    }));
+    tracker.emit('pageView', {
+      url: window.location.href,
+    });
   }, [tracker]);
 
   return (

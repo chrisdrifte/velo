@@ -1,17 +1,20 @@
+import { ContextualData } from './types/ContextualData.js';
 import { EventMap } from './types/EventMap.js';
 import { EventName } from './types/EventName.js';
 
 type Listener<T extends EventName> = {
   eventName: T;
-  fn: (eventData: EventMap[T]) => void | Promise<void>;
+  fn: ListenerFn<T>;
 };
+
+type ListenerFn<T extends EventName> = (
+  eventData: EventMap[T],
+  contextualData: ContextualData
+) => void | Promise<void>;
 
 const listeners = new Set<Listener<EventName>>([]);
 
-function track<T extends EventName>(
-  eventName: T,
-  fn: (eventData: EventMap[T]) => void | Promise<void>
-) {
+function track<T extends EventName>(eventName: T, fn: ListenerFn<T>) {
   const listener = { eventName, fn } as Listener<EventName>;
 
   listeners.add(listener);
@@ -21,7 +24,11 @@ function track<T extends EventName>(
   };
 }
 
-async function emit<T extends EventName>(eventName: T, eventData: EventMap[T]) {
+async function emit<T extends EventName>(
+  eventName: T,
+  eventData: EventMap[T],
+  contextualData: ContextualData
+) {
   const schedule =
     typeof (globalThis as any).requestIdleCallback === 'function'
       ? (cb: () => void) =>
@@ -34,7 +41,7 @@ async function emit<T extends EventName>(eventName: T, eventData: EventMap[T]) {
   await schedule(async () => {
     for (const listener of listeners) {
       if (listener.eventName !== eventName) continue;
-      await listener.fn(eventData);
+      await listener.fn(eventData, contextualData);
     }
   });
 

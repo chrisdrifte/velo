@@ -1,9 +1,12 @@
-import { EventMap, EventName, tracker as _tracker } from '@velo/tracker';
+import {
+  ContextualData,
+  EventMap,
+  EventName,
+  tracker as _tracker,
+} from '@velo/tracker';
 import { useContext, useMemo } from 'react';
 
-import { ContextualData } from '../TrackerContext/ContextualData';
 import { TrackerContext } from '../TrackerContext/TrackerContext';
-import { noop } from '@velo/helpers';
 
 export function useTracker({ consent }: { consent: boolean }) {
   const {
@@ -23,26 +26,14 @@ export function useTracker({ consent }: { consent: boolean }) {
 
       emit: async <T extends EventName>(
         eventName: T,
-        eventDataOrFn:
-          | EventMap[T]
-          | ((contextualData: ContextualData) => EventMap[T])
+        eventDataOrFn: EventMap[T]
       ) => {
-        if (typeof eventDataOrFn === 'function') {
-          const fn = eventDataOrFn;
-
-          try {
-            return _tracker.emit(
-              eventName,
-              fn(Object.freeze(structuredClone(context.current)))
-            );
-          } catch (err) {
-            console.error('Failed to track', eventName, err);
-          }
-          return noop;
-        }
-
         const eventData = eventDataOrFn;
-        return _tracker.emit(eventName, eventData);
+        const contextualData: ContextualData = Object.freeze(
+          structuredClone(context.current)
+        );
+
+        return _tracker.emit(eventName, eventData, contextualData);
       },
     }),
     [addContext, clearContext, context, deleteContext]
