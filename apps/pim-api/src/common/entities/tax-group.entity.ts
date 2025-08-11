@@ -1,4 +1,3 @@
-// src/common/entities/tax-group.entity.ts
 import {
   Column,
   Entity,
@@ -11,7 +10,6 @@ import {
 
 import { ShippingZone } from './shipping-zone.entity';
 
-// numeric(6,4) <-> number
 const numericToNumber = {
   to: (value?: number | null) => value,
   from: (value?: string | null) => (value == null ? null : Number(value)),

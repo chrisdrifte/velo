@@ -28,7 +28,7 @@ DO $$ BEGIN
   END IF;
 END $$;
 
--- Shipping shipping_zones
+-- Shipping zones
 CREATE TABLE IF NOT EXISTS pim_shipping_zones (
   shipping_zone VARCHAR(5) PRIMARY KEY,
   name TEXT NOT NULL
@@ -112,15 +112,56 @@ FOR EACH ROW EXECUTE FUNCTION update_updated_at();
 CREATE INDEX IF NOT EXISTS idx_pim_product_groups_data_gin
   ON pim_product_groups USING GIN (data jsonb_path_ops);
 
--- Group membership
+-- Group membership (with denormalized group_type)
 CREATE TABLE IF NOT EXISTS pim_product_group_items (
   group_id   UUID NOT NULL,
   product_id UUID NOT NULL,
+  group_type pim_product_type, -- maintained via triggers below
   PRIMARY KEY (group_id, product_id),
   FOREIGN KEY (group_id)  REFERENCES pim_product_groups(id) ON DELETE CASCADE,
   FOREIGN KEY (product_id) REFERENCES pim_products(id)      ON DELETE CASCADE
 );
 CREATE INDEX IF NOT EXISTS idx_group_items_by_product ON pim_product_group_items(product_id);
+
+-- Maintain group_type on insert/update of membership
+CREATE OR REPLACE FUNCTION pim_group_items_set_type()
+RETURNS TRIGGER AS $$
+BEGIN
+  IF NEW.group_id IS NULL THEN
+    RETURN NEW;
+  END IF;
+  SELECT type INTO NEW.group_type FROM pim_product_groups WHERE id = NEW.group_id;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS pim_group_items_biud_set_type ON pim_product_group_items;
+CREATE TRIGGER pim_group_items_biud_set_type
+BEFORE INSERT OR UPDATE ON pim_product_group_items
+FOR EACH ROW EXECUTE FUNCTION pim_group_items_set_type();
+
+-- Keep items’ group_type in sync if a group’s type ever changes
+CREATE OR REPLACE FUNCTION pim_product_groups_after_update_items_type()
+RETURNS TRIGGER AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' AND NEW.type IS DISTINCT FROM OLD.type THEN
+    UPDATE pim_product_group_items
+       SET group_type = NEW.type
+     WHERE group_id = NEW.id;
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS pim_product_groups_after_update_items_type ON pim_product_groups;
+CREATE TRIGGER pim_product_groups_after_update_items_type
+AFTER UPDATE OF type ON pim_product_groups
+FOR EACH ROW EXECUTE FUNCTION pim_product_groups_after_update_items_type();
+
+-- Enforce: at most one VARIANT group per product
+CREATE UNIQUE INDEX IF NOT EXISTS uq_variant_membership_once
+  ON pim_product_group_items (product_id)
+  WHERE group_type = 'variant';
 
 -- Products → Sellables (always)
 CREATE OR REPLACE FUNCTION pim_products_after_change_sellable()
@@ -201,7 +242,7 @@ CREATE TABLE pim_prices (
   id            SERIAL PRIMARY KEY,
   sellable_id   UUID NOT NULL,
   sellable_type pim_sellable_type NOT NULL,
-  shipping_zone          VARCHAR(5) NOT NULL,
+  shipping_zone VARCHAR(5) NOT NULL,
   price         INTEGER NOT NULL,             -- minor units (e.g., cents)
   currency      CHAR(3) NOT NULL,
   price_type    pim_price_type NOT NULL,
@@ -236,7 +277,7 @@ CREATE TABLE IF NOT EXISTS pim_availability (
   id            SERIAL PRIMARY KEY,
   sellable_id   UUID NOT NULL,
   sellable_type pim_sellable_type NOT NULL,
-  shipping_zone          VARCHAR(5) NOT NULL,
+  shipping_zone VARCHAR(5) NOT NULL,
   type          pim_availability_type NOT NULL,
   quantity      INTEGER NOT NULL,
   shipping_min  INTEGER NOT NULL,

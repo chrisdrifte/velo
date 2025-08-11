@@ -20,7 +20,6 @@ export class Product {
   @Column({ type: 'text' })
   name!: string;
 
-  // Keep structure flexible. DB column is NOT NULL, so provide a PG default.
   @Column({ type: 'jsonb', default: () => "'{}'::jsonb" })
   data!: unknown;
 
@@ -35,7 +34,6 @@ export class Product {
   })
   createdAt!: Date;
 
-  // Let the DB trigger set this; we don’t auto-touch it from TypeORM.
   @Column({
     name: 'updated_at',
     type: 'timestamptz',
