@@ -6,6 +6,7 @@ import { ProductsModule } from '../products/products.module';
 import { SentryGlobalFilter } from '@sentry/nestjs/setup';
 import { SentryModule } from '@sentry/nestjs/setup';
 import { ShippingZonesModule } from '../shipping-zones/shipping-zones.module';
+import { TaxGroupsModule } from '../tax-groups/tax-groups.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 @Module({
@@ -23,6 +24,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
     }),
     ProductsModule,
     ShippingZonesModule,
+    TaxGroupsModule,
   ],
   controllers: [AppController],
   providers: [
