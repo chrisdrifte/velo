@@ -73,11 +73,21 @@ export class ProductsController {
             type: 'string',
             example: 'Veloci Comet 700c Carbon Road Bike — Size 54',
           },
+          ean: {
+            oneOf: [
+              { type: 'string', example: '5901234123457' },
+              { type: 'null' },
+            ],
+            description: 'Optional EAN (may be null).',
+          },
         },
+        required: ['id', 'name'],
+        additionalProperties: false,
       },
     },
   })
   getProducts() {
+    // Service returns { id, name, ean | null }[]
     return this.productsService.findAllSummaries();
   }
 

@@ -1,3 +1,4 @@
+// src/pim/products.service.ts
 import {
   BadRequestException,
   ConflictException,
@@ -7,22 +8,13 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
+import { ViewProductDto } from './dto/view-product.dto';
 import { Product } from '../common/entities/products.entity';
 import {
   PG_UNIQUE_VIOLATION,
   PG_FOREIGN_KEY_VIOLATION,
 } from '../common/config/pg.constants';
-
-type ViewProduct = {
-  id: string;
-  ean: string | null;
-  name: string;
-  data: Record<string, unknown>;
-  taxGroupId: number;
-  createdAt: Date;
-  updatedAt: Date | null;
-  publishedAt: Date;
-};
+import { toDto } from '../common/utils/toDto';
 
 @Injectable()
 export class ProductsService {
@@ -31,8 +23,9 @@ export class ProductsService {
     private readonly productsRepository: Repository<Product>
   ) {}
 
-  private toView(entity: Product): ViewProduct {
-    return {
+  private toViewDto(entity: Product): ViewProductDto {
+    // Map relation -> FK id; keep data schema-agnostic
+    const view = {
       id: entity.id,
       ean: entity.ean ?? null,
       name: entity.name,
@@ -42,23 +35,28 @@ export class ProductsService {
       updatedAt: entity.updatedAt ?? null,
       publishedAt: entity.publishedAt,
     };
+    return toDto(ViewProductDto, view);
   }
 
-  async createProduct(dto: CreateProductDto): Promise<ViewProduct> {
+  async createProduct(dto: CreateProductDto): Promise<ViewProductDto> {
     const entity = this.productsRepository.create({
       ean: dto.ean ?? null,
       name: dto.name,
       data: dto.data ?? {},
+      // relation assignment by id
       taxGroup: { id: dto.taxGroupId } as any,
     });
 
     try {
       const saved = await this.productsRepository.save(entity);
-      const withRel = await this.productsRepository.findOne({
-        where: { id: saved.id },
-        relations: ['taxGroup'],
-      });
-      return this.toView(withRel ?? saved);
+      // ensure relation is loaded for mapping
+      const withRel = saved.taxGroup?.id
+        ? saved
+        : await this.productsRepository.findOne({
+            where: { id: saved.id },
+            relations: ['taxGroup'],
+          });
+      return this.toViewDto(withRel ?? saved);
     } catch (err: any) {
       if (
         err?.code === PG_UNIQUE_VIOLATION &&
@@ -87,26 +85,26 @@ export class ProductsService {
     }) as any;
   }
 
-  async findOneById(id: string): Promise<ViewProduct | null> {
+  async findOneById(id: string): Promise<ViewProductDto | null> {
     const product = await this.productsRepository.findOne({
       where: { id },
       relations: ['taxGroup'],
     });
-    return product ? this.toView(product) : null;
+    return product ? this.toViewDto(product) : null;
   }
 
-  async findOneByEan(ean: string): Promise<ViewProduct | null> {
+  async findOneByEan(ean: string): Promise<ViewProductDto | null> {
     const product = await this.productsRepository.findOne({
       where: { ean },
       relations: ['taxGroup'],
     });
-    return product ? this.toView(product) : null;
+    return product ? this.toViewDto(product) : null;
   }
 
   async updateProduct(
     id: string,
     dto: UpdateProductDto
-  ): Promise<ViewProduct | null> {
+  ): Promise<ViewProductDto | null> {
     const entity = await this.productsRepository.findOne({
       where: { id },
       relations: ['taxGroup'],
@@ -129,9 +127,9 @@ export class ProductsService {
           where: { id: saved.id },
           relations: ['taxGroup'],
         });
-        return reloaded ? this.toView(reloaded) : null;
+        return reloaded ? this.toViewDto(reloaded) : null;
       }
-      return this.toView(saved);
+      return this.toViewDto(saved);
     } catch (err: any) {
       if (
         err?.code === PG_UNIQUE_VIOLATION &&

@@ -18,8 +18,8 @@ const genEan13 = () => {
   return n.slice(0, 13);
 };
 
-describe('pim-api e2e', () => {
-  describe('products → create & read (happy path)', () => {
+describe('products', () => {
+  describe('create & read (happy path)', () => {
     const ean = genEan13();
     const body = {
       ean,
@@ -86,8 +86,7 @@ describe('pim-api e2e', () => {
       });
     });
 
-    // keep this id for some PATCH negatives later
-    describe('products → negative tests', () => {
+    describe('negative tests', () => {
       it.each([
         ['missing name', { data: {}, taxGroupId: TAX_GROUP_ID }],
         ['missing taxGroupId', { name: 'Road Helmet', data: {} }],

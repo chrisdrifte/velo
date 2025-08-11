@@ -5,6 +5,7 @@ import { Module } from '@nestjs/common';
 import { ProductsModule } from '../products/products.module';
 import { SentryGlobalFilter } from '@sentry/nestjs/setup';
 import { SentryModule } from '@sentry/nestjs/setup';
+import { ShippingZonesModule } from '../shipping-zones/shipping-zones.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 @Module({
@@ -21,6 +22,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       synchronize: false,
     }),
     ProductsModule,
+    ShippingZonesModule,
   ],
   controllers: [AppController],
   providers: [
