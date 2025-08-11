@@ -2,6 +2,7 @@ import { APP_FILTER } from '@nestjs/core';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { Module } from '@nestjs/common';
+import { ProductsModule } from '../products/products.module';
 import { SentryGlobalFilter } from '@sentry/nestjs/setup';
 import { SentryModule } from '@sentry/nestjs/setup';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -17,8 +18,9 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       password: process.env.POSTGRES_PASSWORD,
       database: process.env.POSTGRES_DB,
       autoLoadEntities: true,
-      synchronize: process.env.NODE_ENV === 'development',
+      synchronize: false,
     }),
+    ProductsModule,
   ],
   controllers: [AppController],
   providers: [

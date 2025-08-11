@@ -38,7 +38,7 @@ VALUES
   ('GB', 'Standard Rate', 20.00);
 
 -- Products
-CREATE TYPE product_type AS ENUM ('product', 'variant', 'bundle');
+CREATE TYPE product_type AS ENUM ('product', 'variant');
 
 CREATE TABLE IF NOT EXISTS pim_products (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),  
@@ -49,7 +49,7 @@ CREATE TABLE IF NOT EXISTS pim_products (
   parent_product_id UUID,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP,
-  published TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  published_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (parent_product_id) REFERENCES pim_products(id) ON DELETE CASCADE
 );
 
@@ -58,16 +58,16 @@ BEFORE UPDATE ON pim_products
 FOR EACH ROW
 EXECUTE FUNCTION update_updated_at();
 
-CREATE INDEX idx_pim_products ON pim_products(ean, published);
+CREATE INDEX idx_pim_products ON pim_products(ean, published_at);
 
 WITH inserted_tshirt AS (
-  INSERT INTO pim_products (type, ean, name, data, created_at, updated_at, published)
+  INSERT INTO pim_products (type, ean, name, data, created_at, updated_at, published_at)
   VALUES 
     ('product', '1234567890123', 'T-shirt', '{"color": "red", "size": ["S", "M", "L"]}', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
   RETURNING id
 )
 
-INSERT INTO pim_products (type, ean, name, data, parent_product_id, created_at, updated_at, published)
+INSERT INTO pim_products (type, ean, name, data, parent_product_id, created_at, updated_at, published_at)
 SELECT 
   'variant', 
   '1234567890124', 
@@ -106,13 +106,13 @@ CREATE TABLE IF NOT EXISTS pim_product_prices (
   price INTEGER NOT NULL,
   currency CHAR(3) NOT NULL,
   price_type product_price_type NOT NULL,                     
-  published TIMESTAMP NOT NULL,
+  published_at TIMESTAMP NOT NULL,
   FOREIGN KEY (product_id) REFERENCES pim_products(id),
   FOREIGN KEY (zone) REFERENCES pim_shipping_zones(zone),
   FOREIGN KEY (tax_group_id) REFERENCES pim_tax_groups(id)
 );
 
-CREATE INDEX idx_pim_product_prices ON pim_product_prices(product_id, zone, published);
+CREATE INDEX idx_pim_product_prices ON pim_product_prices(product_id, zone, published_at);
 
 WITH inserted_tshirt AS (
   SELECT id FROM pim_products WHERE ean = '1234567890123' LIMIT 1
@@ -120,7 +120,7 @@ WITH inserted_tshirt AS (
 inserted_variant AS (
   SELECT id FROM pim_products WHERE ean = '1234567890124' LIMIT 1
 )
-INSERT INTO pim_product_prices (product_id, zone, tax_group_id, price, currency, price_type, published)
+INSERT INTO pim_product_prices (product_id, zone, tax_group_id, price, currency, price_type, published_at)
 SELECT 
   id, 'ES', 1, 1500, 'EUR', 'rrp'::product_price_type, CURRENT_TIMESTAMP  -- RRP for T-shirt
 FROM inserted_tshirt
@@ -141,13 +141,13 @@ CREATE TABLE IF NOT EXISTS pim_product_availability (
   quantity INTEGER NOT NULL,
   shipping_min INTEGER NOT NULL,                    
   shipping_max INTEGER NOT NULL,
-  published TIMESTAMP NOT NULL,
+  published_at TIMESTAMP NOT NULL,
   FOREIGN KEY (product_id) REFERENCES pim_products(id),
   FOREIGN KEY (zone) REFERENCES pim_shipping_zones(zone),
   CONSTRAINT check_shipping_min_max CHECK (shipping_min <= shipping_max)
 );
 
-CREATE INDEX idx_pim_product_availability ON pim_product_availability(product_id, zone, published);
+CREATE INDEX idx_pim_product_availability ON pim_product_availability(product_id, zone, published_at);
 
 WITH inserted_tshirt AS (
   SELECT id FROM pim_products WHERE ean = '1234567890123' LIMIT 1
@@ -155,7 +155,7 @@ WITH inserted_tshirt AS (
 inserted_variant AS (
   SELECT id FROM pim_products WHERE ean = '1234567890124' LIMIT 1
 )
-INSERT INTO pim_product_availability (product_id, zone, type, quantity, shipping_min, shipping_max, published)
+INSERT INTO pim_product_availability (product_id, zone, type, quantity, shipping_min, shipping_max, published_at)
 SELECT 
   id, 'ES', 'in-stock'::product_availability_type, 100, 1, 50, CURRENT_TIMESTAMP
 FROM inserted_tshirt
