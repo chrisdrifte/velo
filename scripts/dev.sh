@@ -1,4 +1,5 @@
-#!/usr/bin/env bash
+#!/bin/bash
+
 set -euo pipefail
 
 COMPOSE_FILE="${COMPOSE_FILE:-compose.dev.yaml}"
@@ -45,5 +46,6 @@ wait_healthy plausible_events_db || true
 # services
 sleep 1
 dc up -d ${BUILD_FLAG} plausible
+
 
 dc logs -f
