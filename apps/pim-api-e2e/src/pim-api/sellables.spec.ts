@@ -14,9 +14,9 @@ describe('sellables', () => {
   // We'll create one product and one bundle-group to guarantee both types exist
   let PROD_ID: string;
   let PROD_EAN: string;
-  let PROD_NAME = 'E2E Product — Sellables';
+  const PROD_NAME = 'E2E Product — Sellables';
   let BUNDLE_ID: string;
-  let BUNDLE_NAME = 'E2E Bundle — Sellables';
+  const BUNDLE_NAME = 'E2E Bundle — Sellables';
 
   beforeAll(async () => {
     // create a product (sellable created by trigger)
