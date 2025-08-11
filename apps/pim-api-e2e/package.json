@@ -1,0 +1,29 @@
+{
+  "name": "@velo/pim-api-e2e",
+  "version": "0.0.1",
+  "private": true,
+  "nx": {
+    "implicitDependencies": [
+      "@velo/pim-api"
+    ],
+    "targets": {
+      "test": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "echo 'run nx e2e pim-api-e2e instead'"
+        }
+      },
+      "e2e": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "vitest run --config vitest.config.ts",
+          "cwd": "apps/pim-api-e2e"
+        },
+        "dependsOn": [
+          "@velo/pim-api:build",
+          "@velo/pim-api:serve"
+        ]
+      }
+    }
+  }
+}
