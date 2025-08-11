@@ -13,6 +13,10 @@ import { PG_UNIQUE_VIOLATION } from '../common/config/pg.constants';
 import { toDto } from '../common/utils/toDto';
 import { toDtoArray } from '../common/utils/toDtoArray';
 
+type PgErrorLike = { code?: string; driverError?: { code?: string } };
+const getPgCode = (err: unknown): string | undefined =>
+  (err as PgErrorLike)?.code ?? (err as PgErrorLike)?.driverError?.code;
+
 @Injectable()
 export class ShippingZonesService {
   constructor(
@@ -38,11 +42,9 @@ export class ShippingZonesService {
         where: { shipping_zone: dto.shipping_zone },
       });
       return this.toView(created);
-    } catch (err: any) {
-      if (
-        err?.code === PG_UNIQUE_VIOLATION ||
-        err?.driverError?.code === PG_UNIQUE_VIOLATION
-      ) {
+    } catch (err: unknown) {
+      const code = getPgCode(err);
+      if (code === PG_UNIQUE_VIOLATION) {
         throw new ConflictException(
           `Shipping zone '${dto.shipping_zone}' already exists.`
         );
@@ -76,11 +78,9 @@ export class ShippingZonesService {
     try {
       const saved = await this.repo.save(row);
       return this.toView(saved);
-    } catch (err: any) {
-      if (
-        err?.code === PG_UNIQUE_VIOLATION ||
-        err?.driverError?.code === PG_UNIQUE_VIOLATION
-      ) {
+    } catch (err: unknown) {
+      const code = getPgCode(err);
+      if (code === PG_UNIQUE_VIOLATION) {
         throw new BadRequestException('Unique constraint violated.');
       }
       throw err;

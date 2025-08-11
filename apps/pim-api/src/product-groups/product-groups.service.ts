@@ -23,6 +23,7 @@ import { ProductGroup } from '../common/entities/product-group.entity';
 import { PimProductType } from '../common/enums/PimProductType';
 
 type GroupSummary = { id: string; type: PimProductType; name: string };
+type PgErrorLike = { code?: string; driverError?: { code?: string } };
 
 @Injectable()
 export class ProductGroupsService {
@@ -40,7 +41,7 @@ export class ProductGroupsService {
       id: entity.id,
       type: entity.type,
       name: entity.name,
-      data: (entity as any).data ?? {},
+      data: entity.data as Record<string, unknown>,
       createdAt: entity.createdAt,
       updatedAt: entity.updatedAt ?? null,
       publishedAt: entity.publishedAt,
@@ -54,8 +55,8 @@ export class ProductGroupsService {
       data: (dto.data ?? {}) as unknown,
     };
 
-    const entity = this.groupsRepo.create(draft); // -> ProductGroup (not array)
-    const saved = await this.groupsRepo.save(entity); // -> ProductGroup
+    const entity = this.groupsRepo.create(draft);
+    const saved = await this.groupsRepo.save(entity);
     return this.toView(saved);
   }
 
@@ -64,7 +65,7 @@ export class ProductGroupsService {
       select: ['id', 'type', 'name'],
       order: { createdAt: 'ASC' },
     });
-    return rows as GroupSummary[];
+    return rows.map((r) => ({ id: r.id, type: r.type, name: r.name }));
   }
 
   async findOneById(id: string): Promise<ViewProductGroupDto | null> {
@@ -80,14 +81,18 @@ export class ProductGroupsService {
     if (!group) return null;
 
     if (dto.name !== undefined) group.name = dto.name;
-    if (dto.data !== undefined) (group as any).data = dto.data;
+    if (dto.data !== undefined) {
+      (group as unknown as { data?: unknown }).data = dto.data;
+    }
     if (dto.type !== undefined) group.type = dto.type;
 
     try {
       const saved = await this.groupsRepo.save(group);
       return this.toView(saved);
-    } catch (err: any) {
-      if (err?.code === PG_UNIQUE_VIOLATION) {
+    } catch (err: unknown) {
+      const code =
+        (err as PgErrorLike)?.code ?? (err as PgErrorLike)?.driverError?.code;
+      if (code === PG_UNIQUE_VIOLATION) {
         throw new ConflictException(
           'One or more products already belong to a different variant group.'
         );
@@ -100,35 +105,32 @@ export class ProductGroupsService {
     groupId: string,
     { productId }: AddGroupItemDto
   ): Promise<{ added: boolean }> {
-    const existing = await this.itemsRepo.findOne({
-      where: {
-        group: { id: groupId } as any,
-        product: { id: productId } as any,
-      },
-      relations: [],
-    });
+    // Check existence with QueryBuilder to avoid awkward nested where typing
+    const existing = await this.itemsRepo
+      .createQueryBuilder('i')
+      .where('i.group_id = :groupId AND i.product_id = :productId', {
+        groupId,
+        productId,
+      })
+      .getOne();
     if (existing) return { added: false };
 
     try {
       const item = this.itemsRepo.create({
-        group: { id: groupId } as any,
-        product: { id: productId } as any,
-      } as any);
+        group: { id: groupId } as ProductGroup,
+        product: { id: productId } as Product,
+      });
       await this.itemsRepo.save(item);
       return { added: true };
-    } catch (err: any) {
-      if (
-        err?.code === PG_FOREIGN_KEY_VIOLATION ||
-        err?.driverError?.code === PG_FOREIGN_KEY_VIOLATION
-      ) {
+    } catch (err: unknown) {
+      const code =
+        (err as PgErrorLike)?.code ?? (err as PgErrorLike)?.driverError?.code;
+      if (code === PG_FOREIGN_KEY_VIOLATION) {
         throw new BadRequestException(
           'Invalid groupId or productId: related record does not exist.'
         );
       }
-      if (
-        err?.code === PG_UNIQUE_VIOLATION ||
-        err?.driverError?.code === PG_UNIQUE_VIOLATION
-      ) {
+      if (code === PG_UNIQUE_VIOLATION) {
         throw new ConflictException(
           'Product already belongs to another variant group.'
         );
@@ -141,21 +143,28 @@ export class ProductGroupsService {
     groupId: string,
     productId: string
   ): Promise<{ removed: boolean }> {
-    const res = await this.itemsRepo.delete({
-      group: { id: groupId } as any,
-      product: { id: productId } as any,
-    } as any);
+    const res = await this.itemsRepo
+      .createQueryBuilder()
+      .delete()
+      .from(ProductGroupItem)
+      .where('group_id = :groupId AND product_id = :productId', {
+        groupId,
+        productId,
+      })
+      .execute();
+
     return { removed: (res.affected ?? 0) > 0 };
   }
 
   async listItems(
     groupId: string
   ): Promise<Array<{ id: string; ean: string | null; name: string }>> {
-    const items = await this.itemsRepo.find({
-      where: { group: { id: groupId } as any },
-      relations: ['product'],
-      order: { product: { createdAt: 'ASC' } as any },
-    });
+    const items = await this.itemsRepo
+      .createQueryBuilder('i')
+      .leftJoinAndSelect('i.product', 'p')
+      .where('i.group_id = :groupId', { groupId })
+      .orderBy('p.created_at', 'ASC')
+      .getMany();
 
     return items.map((it) => ({
       id: it.product.id,

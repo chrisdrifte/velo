@@ -1,17 +1,20 @@
-// src/pim/tax-groups.service.ts
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DeepPartial, Repository } from 'typeorm';
 
 import { TaxGroup } from '../common/entities/tax-group.entity';
 import { CreateTaxGroupDto } from './dto/create-tax-group.dto';
 import { UpdateTaxGroupDto } from './dto/update-tax-group.dto';
 import { ViewTaxGroupDto } from './dto/view-tax-group.dto';
 import { toDto } from '../common/utils/toDto';
-import { PG_FOREIGN_KEY_VIOLATION } from '../common/config/pg.constants';
+import {
+  PG_FOREIGN_KEY_VIOLATION,
+  PG_NOT_NULL_VIOLATION,
+} from '../common/config/pg.constants';
+import { ShippingZone } from '../common/entities/shipping-zone.entity';
 
-// optional: if you want to treat NOT NULL as a 400 too
-const PG_NOT_NULL_VIOLATION = '23502';
+type PgErrorLike = { code?: string; driverError?: { code?: string } };
+type MaybeZones = Partial<{ shippingZoneCode: string; shipping_zone: string }>;
 
 @Injectable()
 export class TaxGroupsService {
@@ -21,16 +24,15 @@ export class TaxGroupsService {
   ) {}
 
   private toView(row: TaxGroup): ViewTaxGroupDto {
-    // PG numeric comes back as string by default
-    const rate =
-      typeof (row as any).rate === 'string'
-        ? Number((row as any).rate)
-        : (row as any).rate;
+    // PG numeric often arrives as string; coerce defensively.
+    const rate = Number((row as unknown as { rate: unknown }).rate);
+
+    const z = row as unknown as MaybeZones;
+    const zoneCode = z.shippingZoneCode ?? z.shipping_zone ?? '';
 
     return toDto(ViewTaxGroupDto, {
       id: row.id,
-      shipping_zone:
-        (row as any).shippingZoneCode ?? (row as any).shipping_zone, // be tolerant
+      shipping_zone: zoneCode,
       name: row.name,
       rate,
     });
@@ -38,9 +40,12 @@ export class TaxGroupsService {
 
   async create(dto: CreateTaxGroupDto): Promise<ViewTaxGroupDto> {
     const entity = this.repo.create({
-      // set BOTH the FK column and the relation; this works regardless of how the entity is defined
       shippingZoneCode: dto.shipping_zone,
-      shippingZone: { shipping_zone: dto.shipping_zone } as any,
+      // set relation by PK without using `any`
+      shippingZone: { shipping_zone: dto.shipping_zone } as Pick<
+        ShippingZone,
+        'shipping_zone'
+      > as ShippingZone,
       name: dto.name,
       rate: dto.rate,
     });
@@ -48,8 +53,9 @@ export class TaxGroupsService {
     try {
       const saved = await this.repo.save(entity);
       return this.toView(saved);
-    } catch (err: any) {
-      const code = err?.code ?? err?.driverError?.code;
+    } catch (err: unknown) {
+      const code =
+        (err as PgErrorLike).code ?? (err as PgErrorLike).driverError?.code;
       if (code === PG_FOREIGN_KEY_VIOLATION) {
         throw new BadRequestException(
           `Invalid shipping_zone '${dto.shipping_zone}': zone does not exist.`
@@ -76,27 +82,37 @@ export class TaxGroupsService {
     id: number,
     dto: UpdateTaxGroupDto
   ): Promise<ViewTaxGroupDto | null> {
-    const row = await this.repo.findOne({ where: { id } });
-    if (!row) return null;
+    const exists = await this.repo.exist({ where: { id } });
+    if (!exists) return null;
 
-    if ('shipping_zone' in dto && dto.shipping_zone !== undefined) {
-      (row as any).shippingZoneCode = dto.shipping_zone;
-      (row as any).shippingZone = { shipping_zone: dto.shipping_zone } as any;
-    }
-    if ('name' in dto && dto.name !== undefined) row.name = dto.name;
-    if ('rate' in dto && dto.rate !== undefined) (row as any).rate = dto.rate;
+    const patch: DeepPartial<TaxGroup> = {
+      id,
+      ...(dto.shipping_zone !== undefined && {
+        shippingZoneCode: dto.shipping_zone,
+        // keep relation consistent
+        shippingZone: { shipping_zone: dto.shipping_zone } as Pick<
+          ShippingZone,
+          'shipping_zone'
+        > as ShippingZone,
+      }),
+      ...(dto.name !== undefined && { name: dto.name }),
+      ...(dto.rate !== undefined && { rate: dto.rate }),
+    };
 
     try {
-      const saved = await this.repo.save(row);
+      const saved = await this.repo.save(patch);
       return this.toView(saved);
-    } catch (err: any) {
-      const code = err?.code ?? err?.driverError?.code;
+    } catch (err) {
+      const code =
+        (err as { code?: string; driverError?: { code?: string } }).code ??
+        (err as { code?: string; driverError?: { code?: string } }).driverError
+          ?.code;
       if (code === PG_FOREIGN_KEY_VIOLATION) {
         throw new BadRequestException(
-          `Invalid shipping_zone: zone does not exist.`
+          'Invalid shipping_zone: zone does not exist.'
         );
       }
-      if (code === PG_NOT_NULL_VIOLATION) {
+      if (code === '23502') {
         throw new BadRequestException('Missing required fields.');
       }
       throw err;

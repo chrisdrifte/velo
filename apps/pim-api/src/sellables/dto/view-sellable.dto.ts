@@ -4,7 +4,7 @@ import type { SellableType } from '../../common/enums/SellableType';
 
 export class ProductSummaryDto {
   @ApiProperty({ enum: ['product'] })
-  type: 'product' = 'product';
+  type: 'product' = 'product' as const;
 
   @ApiProperty() name!: string;
   @ApiProperty({ nullable: true }) ean!: string | null;
@@ -12,7 +12,7 @@ export class ProductSummaryDto {
 
 export class BundleSummaryDto {
   @ApiProperty({ enum: ['bundle'] })
-  type: 'bundle' = 'bundle';
+  type: 'bundle' = 'bundle' as const;
 
   @ApiProperty() name!: string;
   @ApiProperty() itemCount!: number;

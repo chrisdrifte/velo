@@ -1,4 +1,3 @@
-// src/pim/tax-groups.controller.ts
 import {
   Body,
   Controller,
@@ -59,11 +58,9 @@ export class TaxGroupsController {
   @Get()
   @ApiOkResponse({
     description: 'List of tax groups',
-    schema: {
-      type: 'array',
-      items: { $ref: getRef(ViewTaxGroupDto) },
-    },
-  } as any)
+    type: ViewTaxGroupDto,
+    isArray: true,
+  })
   findAll(): Promise<ViewTaxGroupDto[]> {
     return this.service.findAll();
   }
@@ -96,10 +93,7 @@ export class TaxGroupsController {
     required: true,
     type: UpdateTaxGroupDto,
     examples: {
-      rename: {
-        summary: 'Rename',
-        value: { name: 'EU Reduced 10%' },
-      },
+      rename: { summary: 'Rename', value: { name: 'EU Reduced 10%' } },
       changeZoneAndRate: {
         summary: 'Change shipping_zone and rate',
         value: { shipping_zone: 'EU', rate: 0.2 },
@@ -120,9 +114,4 @@ export class TaxGroupsController {
     if (!row) throw new NotFoundException(`Tax group with id ${id} not found`);
     return row;
   }
-}
-
-// Helper to keep Swagger refs tidy without circular import headaches
-function getRef(cls: any) {
-  return `#/components/schemas/${cls.name}`;
 }

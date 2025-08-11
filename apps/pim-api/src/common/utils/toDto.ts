@@ -1,4 +1,12 @@
 import { ClassConstructor, plainToInstance } from 'class-transformer';
 
-export const toDto = <T, V>(cls: ClassConstructor<T>, value: V): T =>
-  plainToInstance(cls, value as any, { enableImplicitConversion: true });
+export function toDto<T>(cls: ClassConstructor<T>, value: object): T;
+export function toDto<T>(
+  cls: ClassConstructor<T>,
+  value: readonly object[]
+): T[];
+export function toDto<T>(cls: ClassConstructor<T>, value: unknown): T | T[] {
+  return plainToInstance(cls, value as object | object[], {
+    enableImplicitConversion: true,
+  });
+}
