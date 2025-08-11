@@ -1,5 +1,7 @@
 import { ClassConstructor } from 'class-transformer';
 import { toDto } from './toDto';
 
-export const toDtoArray = <T, V>(cls: ClassConstructor<T>, values: V[]): T[] =>
-  values.map((v) => toDto(cls, v));
+export const toDtoArray = <T, V extends object>(
+  cls: ClassConstructor<T>,
+  values: ReadonlyArray<V>
+): T[] => toDto(cls, values);

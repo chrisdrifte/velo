@@ -14,7 +14,6 @@ import {
 import { ShippingZone } from '../common/entities/shipping-zone.entity';
 
 type PgErrorLike = { code?: string; driverError?: { code?: string } };
-type MaybeZones = Partial<{ shippingZoneCode: string; shipping_zone: string }>;
 
 @Injectable()
 export class TaxGroupsService {
@@ -27,8 +26,12 @@ export class TaxGroupsService {
     // PG numeric often arrives as string; coerce defensively.
     const rate = Number((row as unknown as { rate: unknown }).rate);
 
-    const z = row as unknown as MaybeZones;
-    const zoneCode = z.shippingZoneCode ?? z.shipping_zone ?? '';
+    const zoneCode =
+      (row as unknown as { shippingZoneCode?: string }).shippingZoneCode ??
+      (row as unknown as { shipping_zone?: string }).shipping_zone ??
+      (row as unknown as { shippingZone?: { shipping_zone?: string } })
+        .shippingZone?.shipping_zone ??
+      '';
 
     return toDto(ViewTaxGroupDto, {
       id: row.id,
@@ -89,7 +92,6 @@ export class TaxGroupsService {
       id,
       ...(dto.shipping_zone !== undefined && {
         shippingZoneCode: dto.shipping_zone,
-        // keep relation consistent
         shippingZone: { shipping_zone: dto.shipping_zone } as Pick<
           ShippingZone,
           'shipping_zone'
@@ -100,8 +102,9 @@ export class TaxGroupsService {
     };
 
     try {
-      const saved = await this.repo.save(patch);
-      return this.toView(saved);
+      await this.repo.save(patch); // don’t trust the returned partial
+      const fresh = await this.repo.findOne({ where: { id } });
+      return fresh ? this.toView(fresh) : null;
     } catch (err) {
       const code =
         (err as { code?: string; driverError?: { code?: string } }).code ??
