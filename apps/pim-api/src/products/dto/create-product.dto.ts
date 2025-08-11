@@ -1,39 +1,63 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsDefined,
-  IsEnum,
+  IsInt,
   IsObject,
+  IsOptional,
   IsString,
-  IsUUID,
-  ValidateIf,
+  Matches,
+  MaxLength,
+  Min,
 } from 'class-validator';
-
-import { IsAbsent } from '../../common/validators/is-absent.validator';
-import { ProductType } from '../product-type.enum';
-import { Type as TransformType } from 'class-transformer';
+import {
+  Type as TransformType,
+  Transform as TransformValue,
+} from 'class-transformer';
 
 export class CreateProductDto {
-  @IsEnum(ProductType)
-  type!: ProductType;
+  @ApiPropertyOptional({
+    description:
+      'Optional EAN-8 / EAN-12 / EAN-13. Spaces and dashes are stripped before validation.',
+    example: '8712345678901',
+    pattern: '^(?:[0-9]{8}|[0-9]{12}|[0-9]{13})$',
+  })
+  @IsOptional()
+  @TransformValue(({ value }) =>
+    typeof value === 'string' ? value.replace(/\s|-/g, '') : value
+  )
+  @Matches(/^(?:[0-9]{8}|[0-9]{12}|[0-9]{13})$/, {
+    message: 'ean must be 8, 12, or 13 digits',
+  })
+  ean?: string;
 
+  @ApiProperty({
+    description: 'Public name of the product.',
+    example: 'Veloci Comet 700c Carbon Road Bike — Size 54',
+    maxLength: 1024,
+  })
   @IsString()
-  ean!: string;
-
-  @IsString()
+  @MaxLength(1024)
   name!: string;
 
+  @ApiProperty({
+    description: 'Arbitrary JSON object. No enforced schema.',
+    type: 'object',
+    example: {},
+    additionalProperties: true,
+  })
   @IsDefined()
   @IsObject()
   @TransformType(() => Object)
-  data!: object;
+  data!: Record<string, unknown>;
 
-  @ValidateIf((o) => o.type === ProductType.Variant)
-  @IsDefined({
-    message: 'parentProductId is required for ProductType.Variant',
+  @ApiProperty({
+    description:
+      'Foreign key to the tax group (pim_tax_groups.id). Determines VAT/IVA for pricing.',
+    example: 3,
+    minimum: 1,
   })
-  @IsUUID('4', { message: 'parentProductId must be a valid UUID' })
-  @ValidateIf((o) => o.type === ProductType.Product)
-  @IsAbsent({
-    message: 'parentProductId is not valid for ProductType.Product',
-  })
-  parentProductId?: string;
+  @IsInt()
+  @Min(1)
+  @TransformType(() => Number)
+  taxGroupId!: number;
 }

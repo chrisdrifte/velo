@@ -1,114 +1,153 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Product } from './products.entity';
-import { ProductType } from './product-type.enum';
+import { CreateProductDto } from './dto/create-product.dto';
+import { UpdateProductDto } from './dto/update-product.dto';
+import { Product } from '../common/entities/products.entity';
+import {
+  PG_UNIQUE_VIOLATION,
+  PG_FOREIGN_KEY_VIOLATION,
+} from '../common/config/pg.constants';
+
+type ViewProduct = {
+  id: string;
+  ean: string | null;
+  name: string;
+  data: Record<string, unknown>;
+  taxGroupId: number;
+  createdAt: Date;
+  updatedAt: Date | null;
+  publishedAt: Date;
+};
 
 @Injectable()
 export class ProductsService {
   constructor(
     @InjectRepository(Product)
-    private productsRepository: Repository<Product>
+    private readonly productsRepository: Repository<Product>
   ) {}
 
-  // Overloads
-  createProduct(
-    type: ProductType.Product,
-    ean: string,
-    name: string,
-    data: object
-  ): Promise<Product>;
+  private toView(entity: Product): ViewProduct {
+    return {
+      id: entity.id,
+      ean: entity.ean ?? null,
+      name: entity.name,
+      data: (entity as any).data ?? {},
+      taxGroupId: entity.taxGroup?.id as number,
+      createdAt: entity.createdAt,
+      updatedAt: entity.updatedAt ?? null,
+      publishedAt: entity.publishedAt,
+    };
+  }
 
-  createProduct(
-    type: ProductType.Variant,
-    ean: string,
-    name: string,
-    data: object,
-    parentProductId: string
-  ): Promise<Product>;
+  async createProduct(dto: CreateProductDto): Promise<ViewProduct> {
+    const entity = this.productsRepository.create({
+      ean: dto.ean ?? null,
+      name: dto.name,
+      data: dto.data ?? {},
+      taxGroup: { id: dto.taxGroupId } as any,
+    });
 
-  // Implementation
-  async createProduct(
-    type: ProductType,
-    ean: string,
-    name: string,
-    data: object,
-    parentProductId?: string
-  ): Promise<Product> {
-    if (type === ProductType.Product) {
-      const entity = this.productsRepository.create({
-        type,
-        ean,
-        name,
-        data,
+    try {
+      const saved = await this.productsRepository.save(entity);
+      const withRel = await this.productsRepository.findOne({
+        where: { id: saved.id },
+        relations: ['taxGroup'],
       });
-      return this.productsRepository.save(entity);
-    }
-
-    if (type === ProductType.Variant) {
-      if (!parentProductId) {
+      return this.toView(withRel ?? saved);
+    } catch (err: any) {
+      if (
+        err?.code === PG_UNIQUE_VIOLATION &&
+        String(err.detail || '').includes('ean')
+      ) {
+        throw new ConflictException('A product with this EAN already exists.');
+      }
+      if (
+        err?.code === PG_FOREIGN_KEY_VIOLATION &&
+        String(err.detail || '').includes('pim_tax_groups')
+      ) {
         throw new BadRequestException(
-          'parentProductId is required for variant/bundle products'
+          'Invalid taxGroupId: tax group does not exist.'
         );
       }
-
-      const entity = this.productsRepository.create({
-        type,
-        ean,
-        name,
-        data,
-        parentProduct: { id: parentProductId } as Product,
-      });
-
-      return this.productsRepository.save(entity);
+      throw err;
     }
-
-    // Exhaustiveness guard
-    throw new BadRequestException('Unsupported product type');
   }
 
   async findAllSummaries(): Promise<
-    { id: string; name: string; type: ProductType; ean: string }[]
+    Array<{ id: string; name: string; ean: string | null }>
   > {
     return this.productsRepository.find({
-      select: ['id', 'name', 'type', 'ean'],
+      select: ['id', 'ean', 'name'],
       order: { createdAt: 'ASC' },
-    });
+    }) as any;
   }
 
-  async findOneById(id: string): Promise<Product | null> {
-    return this.productsRepository.findOne({
+  async findOneById(id: string): Promise<ViewProduct | null> {
+    const product = await this.productsRepository.findOne({
       where: { id },
-      select: [
-        'id',
-        'type',
-        'ean',
-        'name',
-        'data',
-        'createdAt',
-        'updatedAt',
-        'publishedAt',
-      ],
-      relations: {
-        parentProduct: true,
-      },
+      relations: ['taxGroup'],
     });
+    return product ? this.toView(product) : null;
   }
 
-  async findOneByEan(ean: string): Promise<Product | null> {
-    return this.productsRepository.findOne({
+  async findOneByEan(ean: string): Promise<ViewProduct | null> {
+    const product = await this.productsRepository.findOne({
       where: { ean },
-      select: [
-        'id',
-        'type',
-        'ean',
-        'name',
-        'data',
-        'createdAt',
-        'updatedAt',
-        'publishedAt',
-      ],
-      relations: { parentProduct: true },
+      relations: ['taxGroup'],
     });
+    return product ? this.toView(product) : null;
+  }
+
+  async updateProduct(
+    id: string,
+    dto: UpdateProductDto
+  ): Promise<ViewProduct | null> {
+    const entity = await this.productsRepository.findOne({
+      where: { id },
+      relations: ['taxGroup'],
+    });
+    if (!entity) return null;
+
+    if ('name' in dto && dto.name !== undefined) entity.name = dto.name;
+    if ('ean' in dto) entity.ean = dto.ean ?? null;
+    if ('data' in dto && dto.data !== undefined) {
+      (entity as any).data = dto.data as any;
+    }
+    if ('taxGroupId' in dto && dto.taxGroupId !== undefined) {
+      entity.taxGroup = { id: dto.taxGroupId } as any;
+    }
+
+    try {
+      const saved = await this.productsRepository.save(entity);
+      if (!saved.taxGroup?.id) {
+        const reloaded = await this.productsRepository.findOne({
+          where: { id: saved.id },
+          relations: ['taxGroup'],
+        });
+        return reloaded ? this.toView(reloaded) : null;
+      }
+      return this.toView(saved);
+    } catch (err: any) {
+      if (
+        err?.code === PG_UNIQUE_VIOLATION &&
+        String(err.detail || '').includes('ean')
+      ) {
+        throw new ConflictException('A product with this EAN already exists.');
+      }
+      if (
+        err?.code === PG_FOREIGN_KEY_VIOLATION &&
+        String(err.detail || '').includes('pim_tax_groups')
+      ) {
+        throw new BadRequestException(
+          'Invalid taxGroupId: tax group does not exist.'
+        );
+      }
+      throw err;
+    }
   }
 }

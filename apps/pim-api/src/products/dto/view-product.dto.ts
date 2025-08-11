@@ -1,67 +1,65 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { ProductType } from '../product-type.enum';
-
 export class ViewProductDto {
   @ApiProperty({
+    description: 'Unique product identifier (UUID).',
     example: 'd290f1ee-6c54-4b01-90e6-d701748f0851',
-    description: 'Unique product identifier (UUID)',
     format: 'uuid',
+    readOnly: true,
   })
   id!: string;
 
-  @ApiProperty({
-    enum: ProductType,
-    enumName: 'ProductType',
-    example: ProductType.Product,
-    description: `Type of the product:
-    - Product: Basic product
-    - Variant: Variant of a basic product`,
-  })
-  type!: ProductType;
-
   @ApiPropertyOptional({
-    example: '1234567890123',
-    description: 'EAN (European Article Number), must be unique if present',
+    description:
+      'EAN-8 / EAN-12 / EAN-13. Must be unique if present. `null` means unset.',
+    example: '8712345678901',
+    nullable: true,
   })
   ean?: string | null;
 
   @ApiProperty({
-    example: 'Untitled',
-    description: 'Display name of the product',
+    description: 'Display name of the product.',
+    example: 'Veloci Comet 700c Carbon Road Bike — Size 54',
   })
   name!: string;
 
   @ApiProperty({
+    description: 'Arbitrary JSON object. No enforced schema.',
+    type: 'object',
     example: {},
+    additionalProperties: true,
   })
-  data!: object;
-
-  @ApiPropertyOptional({
-    example: 'e0a5a73f-2a5e-4c8f-bdcb-079d8b7f5c3a',
-    description: 'UUID of the parent product (if variant)',
-    format: 'uuid',
-  })
-  parentProductId?: string | null;
+  data!: Record<string, unknown>;
 
   @ApiProperty({
+    description:
+      'Foreign key to the tax group (pim_tax_groups.id). Determines VAT/IVA.',
+    example: 3,
+  })
+  taxGroupId!: number;
+
+  @ApiProperty({
+    description: 'When the product was created (UTC).',
     example: '2025-08-11T10:15:30.000Z',
-    description: 'Date/time when the product was created (UTC)',
     format: 'date-time',
+    readOnly: true,
   })
   createdAt!: string;
 
   @ApiPropertyOptional({
+    description: 'When the product was last updated (UTC).',
     example: '2025-08-12T08:00:00.000Z',
-    description: 'Date/time when the product was last updated (UTC)',
     format: 'date-time',
+    nullable: true,
+    readOnly: true,
   })
   updatedAt?: string | null;
 
   @ApiProperty({
+    description: 'When the product was published (UTC).',
     example: '2025-08-11T10:15:30.000Z',
-    description: 'Date/time when the product was published (UTC)',
     format: 'date-time',
+    readOnly: true,
   })
   publishedAt!: string;
 }

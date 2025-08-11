@@ -1,5 +1,34 @@
 ARG IMAGE="20-alpine"
 
+FROM node:${IMAGE} AS development
+
+WORKDIR /app
+
+USER root
+RUN apk add --no-cache curl
+
+RUN chown -R node:node /app
+USER node
+
+COPY --chown=node:node package*.json nx.json tsconfig*.json ./
+
+ENV NPM_CONFIG_AUDIT=false NPM_CONFIG_FUND=false NPM_CONFIG_PROGRESS=false
+RUN npm ci
+
+ENV NODE_ENV=development \
+    NX_DAEMON=true \
+    CHOKIDAR_USEPOLLING=1 \
+    CHOKIDAR_INTERVAL=300 \
+    WATCHPACK_POLLING=true
+
+ARG BASE_PATH
+ENV VITE_BASE_PATH=$BASE_PATH
+
+EXPOSE 3000
+
+CMD ["npx", "nx", "serve", "pim-api", "--host=0.0.0.0", "--watch"]
+
+
 FROM node:${IMAGE} AS deps
 
 WORKDIR /app

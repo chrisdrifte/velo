@@ -92,6 +92,8 @@ services:
       POSTGRES_USER: velo
       POSTGRES_PASSWORD: velo
       POSTGRES_DB: velo
+      MIGRATIONS_DIR: /app/migrations     
+      TESTDATA_DIR: /app/testdata         
     labels:
       - "traefik.enable=false"
     networks:

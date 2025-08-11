@@ -19,14 +19,23 @@ ENV NODE_ENV=production
 
 RUN NX_DAEMON=false npx nx build db --no-cloud --skip-nx-cache
 
+# --- final stage ---
 FROM node:20-alpine
 
 ENV NODE_ENV=production
+WORKDIR /app
+
+COPY --from=builder /app/apps/db/dist/package.json ./package.json
+RUN npm i
 
 COPY --from=builder /app/apps/db/dist/ ./
-RUN npm i
+COPY apps/db/src/migrations ./migrations
+COPY apps/db/src/testdata ./testdata
 
 RUN apk add --no-cache bash
 COPY scripts ./scripts
 
-CMD ["/bin/sh", "-c", "./scripts/wait-for-it.sh $POSTGRES_HOST:$POSTGRES_PORT --timeout=30 --strict -- node ./migrate.js"]
+ENV MIGRATIONS_DIR=/app/migrations
+ENV TESTDATA_DIR=/app/testdata
+
+CMD ["/bin/sh", "-c", "./scripts/wait-for-it.sh $POSTGRES_HOST:$POSTGRES_PORT --timeout=30 --strict -- node ./index.js"]

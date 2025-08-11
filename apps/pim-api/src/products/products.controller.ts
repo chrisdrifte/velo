@@ -6,8 +6,10 @@ import {
   NotFoundException,
   Param,
   ParseUUIDPipe,
+  Patch,
 } from '@nestjs/common';
 import { CreateProductDto } from './dto/create-product.dto';
+import { UpdateProductDto } from './dto/update-product.dto';
 import { ProductsService } from './products.service';
 import {
   ApiBadRequestResponse,
@@ -20,7 +22,6 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { ViewProductDto } from './dto/view-product.dto';
-import { ProductType } from './product-type.enum';
 
 @ApiTags('products')
 @Controller('products')
@@ -32,23 +33,13 @@ export class ProductsController {
     required: true,
     type: CreateProductDto,
     examples: {
-      simple: {
-        summary: 'Product',
+      bike: {
+        summary: 'Road bike',
         value: {
-          type: ProductType.Product,
-          ean: '1234567890123',
-          name: 'Plain Mug',
+          ean: '8712345678901',
+          name: 'Veloci Comet 700c Carbon Road Bike — Size 54',
           data: {},
-        },
-      },
-      variant: {
-        summary: 'Variant of a product',
-        value: {
-          type: ProductType.Variant,
-          ean: '1234567890124',
-          name: 'Plain Mug – Red',
-          data: {},
-          parentProductId: '11111111-1111-1111-1111-111111111111',
+          taxGroupId: 3,
         },
       },
     },
@@ -56,29 +47,13 @@ export class ProductsController {
   @ApiCreatedResponse({ description: 'Product created', type: ViewProductDto })
   @ApiBadRequestResponse({
     description:
-      'Validation failed (e.g., invalid enum/UUID, or simple product provided parentProductId)',
+      'Validation failed (e.g., invalid EAN format, missing fields, or wrong types).',
   })
   @ApiConflictResponse({
     description: 'Duplicate EAN (unique constraint violation)',
   })
-  createProduct(
-    @Body() { type, ean, name, data, parentProductId }: CreateProductDto
-  ) {
-    switch (type) {
-      case ProductType.Product:
-        return this.productsService.createProduct(type, ean, name, data);
-
-      case ProductType.Variant:
-        if (!parentProductId) throw new Error();
-
-        return this.productsService.createProduct(
-          ProductType.Variant,
-          ean,
-          name,
-          data,
-          parentProductId
-        );
-    }
+  createProduct(@Body() body: CreateProductDto) {
+    return this.productsService.createProduct(body);
   }
 
   @Get()
@@ -94,7 +69,10 @@ export class ProductsController {
             format: 'uuid',
             example: 'e78e0c5a-1869-4d3b-9918-365c5652d3ed',
           },
-          name: { type: 'string', example: 'Plain Mug' },
+          name: {
+            type: 'string',
+            example: 'Veloci Comet 700c Carbon Road Bike — Size 54',
+          },
         },
       },
     },
@@ -116,6 +94,63 @@ export class ProductsController {
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string
   ) {
     const product = await this.productsService.findOneById(id);
+    if (!product) {
+      throw new NotFoundException(`Product with ID ${id} not found`);
+    }
+    return product;
+  }
+
+  @Patch(':id')
+  @ApiParam({
+    name: 'id',
+    description: 'Product ID (UUID v4)',
+    example: 'e78e0c5a-1869-4d3b-9918-365c5652d3ed',
+    schema: { type: 'string', format: 'uuid' },
+  })
+  @ApiBody({
+    required: true,
+    type: UpdateProductDto,
+    examples: {
+      rename: {
+        summary: 'Rename + set EAN',
+        value: {
+          name: 'Veloci Comet 700c — Team Edition',
+          ean: '5901234123457',
+        },
+      },
+      clearEan: {
+        summary: 'Clear EAN',
+        value: {
+          ean: null,
+        },
+      },
+      changeTaxGroup: {
+        summary: 'Change tax group',
+        value: {
+          taxGroupId: 4,
+        },
+      },
+      replaceData: {
+        summary: 'Replace data object',
+        value: {
+          data: {},
+        },
+      },
+    },
+  })
+  @ApiOkResponse({ description: 'Updated product', type: ViewProductDto })
+  @ApiBadRequestResponse({
+    description: 'Validation failed (e.g., invalid EAN format).',
+  })
+  @ApiConflictResponse({
+    description: 'Duplicate EAN (unique constraint violation)',
+  })
+  @ApiNotFoundResponse({ description: 'Product not found' })
+  async updateProduct(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Body() body: UpdateProductDto
+  ) {
+    const product = await this.productsService.updateProduct(id, body);
     if (!product) {
       throw new NotFoundException(`Product with ID ${id} not found`);
     }
