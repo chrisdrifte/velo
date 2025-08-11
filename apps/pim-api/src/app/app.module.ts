@@ -4,6 +4,7 @@ import { AppService } from './app.service';
 import { Module } from '@nestjs/common';
 import { ProductGroupsModule } from '../product-groups/product-groups.module';
 import { ProductsModule } from '../products/products.module';
+import { SellablesModule } from '../sellables/sellables.module';
 import { SentryGlobalFilter } from '@sentry/nestjs/setup';
 import { SentryModule } from '@sentry/nestjs/setup';
 import { ShippingZonesModule } from '../shipping-zones/shipping-zones.module';
@@ -25,6 +26,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
     }),
     ProductsModule,
     ProductGroupsModule,
+    SellablesModule,
     ShippingZonesModule,
     TaxGroupsModule,
   ],

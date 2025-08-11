@@ -11,6 +11,28 @@ const isUuidV4 = (v: string) =>
 const isIsoDatetime = (v: string) => !Number.isNaN(Date.parse(v));
 
 describe('product-groups', () => {
+  // Ensure a clean slate: P1 must not already belong to any VARIANT group
+  beforeAll(async () => {
+    try {
+      const list = await axios.get('/product-groups');
+      const groups: any[] = Array.isArray(list.data) ? list.data : [];
+      const variants = groups.filter((g) => g.type === 'variant');
+      for (const g of variants) {
+        try {
+          const items = await axios.get(`/product-groups/${g.id}/items`);
+          const exists = (items.data as any[]).some((p) => p.id === P1);
+          if (exists) {
+            await axios.delete(`/product-groups/${g.id}/items/${P1}`);
+          }
+        } catch {
+          // ignore per-group errors in cleanup
+        }
+      }
+    } catch {
+      // ignore if listing not available yet; tests will surface real issues
+    }
+  });
+
   describe('variant groups (happy path + uniqueness)', () => {
     let g1: string;
     let g2: string;
