@@ -6,6 +6,8 @@ import {
   NotFoundException,
   Param,
   ParseUUIDPipe,
+  Patch,
+  BadRequestException,
 } from '@nestjs/common';
 import { CreatePageDto } from './dto/create-page.dto';
 import { PagesService } from './pages.service';
@@ -16,6 +18,7 @@ import {
   ApiParam,
 } from '@nestjs/swagger';
 import { ViewPageDto } from './dto/view-page.dto';
+import { UpdatePageDto } from './dto/update-page.dto';
 
 @Controller('pages')
 export class PagesController {
@@ -59,15 +62,59 @@ export class PagesController {
     example: 'e78e0c5a-1869-4d3b-9918-365c5652d3ed',
     schema: { type: 'string', format: 'uuid' },
   })
-  @ApiOkResponse({
-    description: 'Found page',
-    type: ViewPageDto,
-  })
+  @ApiOkResponse({ description: 'Found page', type: ViewPageDto })
   @ApiNotFoundResponse({ description: 'Page not found' })
   async getPageById(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string
   ) {
     const page = await this.pagesService.findOneById(id);
+    if (!page) {
+      throw new NotFoundException(`Page with ID ${id} not found`);
+    }
+    return page;
+  }
+
+  @Patch(':id')
+  @ApiParam({
+    name: 'id',
+    description: 'Page ID (UUID v4)',
+    example: 'e78e0c5a-1869-4d3b-9918-365c5652d3ed',
+    schema: { type: 'string', format: 'uuid' },
+  })
+  @ApiBody({
+    required: true,
+    type: UpdatePageDto,
+    examples: {
+      rename: { summary: 'Rename page', value: { name: 'Bike Fit — FAQ' } },
+      updateContent: {
+        summary: 'Update content data',
+        value: {
+          data: {
+            content: [
+              {
+                props: { children: 'Welcome to Velo Bikes', id: 'hero' },
+                type: 'HeadingBlock',
+              },
+            ],
+            root: {},
+          },
+        },
+      },
+    },
+  })
+  @ApiOkResponse({ description: 'Updated page', type: ViewPageDto })
+  @ApiNotFoundResponse({ description: 'Page not found' })
+  async updatePage(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Body() body: UpdatePageDto
+  ): Promise<ViewPageDto> {
+    if (body.name === undefined && body.data === undefined) {
+      throw new BadRequestException(
+        'At least one of "name" or "data" must be provided.'
+      );
+    }
+
+    const page = await this.pagesService.updatePage(id, body);
     if (!page) {
       throw new NotFoundException(`Page with ID ${id} not found`);
     }
