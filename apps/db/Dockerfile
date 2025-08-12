@@ -5,7 +5,6 @@ FROM node:${IMAGE} AS deps
 WORKDIR /app
 
 COPY package*.json eslint.config.mjs nx.json tsconfig.* ./
-COPY libs ./libs
 RUN npm ci
 
 FROM node:${IMAGE} AS builder
@@ -14,6 +13,7 @@ WORKDIR /app
 
 COPY --from=deps /app .
 COPY apps ./apps
+COPY libs ./libs
 
 ENV NODE_ENV=production
 

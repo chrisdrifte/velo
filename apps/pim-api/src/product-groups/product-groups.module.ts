@@ -2,7 +2,7 @@ import { SentryGlobalFilter, SentryModule } from '@sentry/nestjs/setup';
 
 import { APP_FILTER } from '@nestjs/core';
 import { Module } from '@nestjs/common';
-import { Product } from '../common/entities/products.entity';
+import { Product } from '../common/entities/product.entity';
 import { ProductGroup } from '../common/entities/product-group.entity';
 import { ProductGroupItem } from '../common/entities/product-group-item.entity';
 import { ProductGroupsController } from './product-groups.controller';

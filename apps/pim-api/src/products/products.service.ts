@@ -8,7 +8,7 @@ import { Repository } from 'typeorm';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { ViewProductDto } from './dto/view-product.dto';
-import { Product } from '../common/entities/products.entity';
+import { Product } from '../common/entities/product.entity';
 import { TaxGroup } from '../common/entities/tax-group.entity';
 import {
   PG_UNIQUE_VIOLATION,

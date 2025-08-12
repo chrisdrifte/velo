@@ -3,37 +3,6 @@ import * as path from 'path';
 
 import { Client } from 'pg';
 
-async function tableExists(client: Client, name: string): Promise<boolean> {
-  const { rows } = await client.query<{ exists: boolean }>(
-    `SELECT to_regclass($1) IS NOT NULL AS exists`,
-    [name.includes('.') ? name : `public.${name}`]
-  );
-  return rows[0]?.exists === true;
-}
-
-async function waitForTables(
-  client: Client,
-  tables: string[],
-  timeoutMs = 30_000,
-  pollMs = 300
-) {
-  const deadline = Date.now() + timeoutMs;
-  const missing = new Set(tables);
-
-  while (Date.now() < deadline) {
-    for (const t of [...missing]) {
-      if (await tableExists(client, t)) missing.delete(t);
-    }
-    if (missing.size === 0) return;
-    await new Promise((r) => setTimeout(r, pollMs));
-  }
-  throw new Error(
-    `Schema not ready. Missing tables after ${timeoutMs}ms: ${[...missing].join(
-      ', '
-    )}`
-  );
-}
-
 export async function populateTest() {
   const client = new Client({
     host: process.env.POSTGRES_HOST,
@@ -58,13 +27,6 @@ export async function populateTest() {
   console.info(
     `ℹ️  Connected to db=${dbInfo.rows[0].db}, user=${dbInfo.rows[0].user}, schema=${dbInfo.rows[0].schema}`
   );
-
-  await waitForTables(client, [
-    'pim_shipping_zones',
-    'pim_tax_groups',
-    'pim_products',
-    'pim_sellables',
-  ]);
 
   const testDataDir = process.env.TESTDATA_DIR
     ? path.resolve(process.env.TESTDATA_DIR)

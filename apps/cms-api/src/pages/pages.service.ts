@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Page } from '../common/pages.entity';
+import { Page } from '../common/entities/page.entity';
 import { UpdatePageDto } from './dto/update-page.dto';
 import { ViewPageDto } from './dto/view-page.dto';
 import { toDto } from '../common/utils/toDto';

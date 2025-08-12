@@ -2,7 +2,7 @@ import { SentryGlobalFilter, SentryModule } from '@sentry/nestjs/setup';
 
 import { APP_FILTER } from '@nestjs/core';
 import { Module } from '@nestjs/common';
-import { Page } from '../common/pages.entity';
+import { Page } from '../common/entities/page.entity';
 import { PagesController } from './pages.controller';
 import { PagesService } from './pages.service';
 import { TypeOrmModule } from '@nestjs/typeorm';

@@ -1,6 +1,6 @@
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn } from 'typeorm';
 
-import { Product } from './products.entity';
+import { Product } from './product.entity';
 import { ProductGroup } from './product-group.entity';
 
 @Entity({ name: 'pim_product_group_items' })

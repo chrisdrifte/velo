@@ -9,7 +9,7 @@ import { Repository, SelectQueryBuilder } from 'typeorm';
 import { Sellable } from '../common/entities/sellable.entity';
 import { Price } from '../common/entities/price.entity';
 import { Availability } from '../common/entities/availability.entity';
-import { Product } from '../common/entities/products.entity';
+import { Product } from '../common/entities/product.entity';
 import { ProductGroup } from '../common/entities/product-group.entity';
 import type { SellableType } from '../common/enums/SellableType';
 import type { PriceType } from '../common/enums/PriceType';
