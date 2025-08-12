@@ -65,6 +65,12 @@
     },
     {
       "path": "./apps/pim-api"
+    },
+    {
+      "path": "./apps/storefront-api-e2e"
+    },
+    {
+      "path": "./apps/storefront-api"
     }
   ],
   "ts-node": {
