@@ -210,6 +210,11 @@ services:
       POSTGRES_USER: velo
       POSTGRES_PASSWORD: velo
       POSTGRES_DB: velo
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/dist
+      - nx-db-migrate:/app/.nx
     labels:
       - "traefik.enable=false"
     networks:
@@ -311,6 +316,7 @@ services:
 volumes:
   nx-cms:
   nx-cms-api:
+  nx-db-migrate:
   nx-pim:
   nx-pim-api:
   nx-storefront:

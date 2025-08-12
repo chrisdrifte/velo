@@ -12,7 +12,7 @@ import {
   PG_UNIQUE_VIOLATION,
 } from '../common/pg/pg.constants';
 
-import { Product } from '../common/entities/products.entity';
+import { Product } from '../common/entities/product.entity';
 
 import { CreateProductGroupDto } from './dto/create-product-group.dto';
 import { UpdateProductGroupDto } from './dto/update-product-group.dto';
