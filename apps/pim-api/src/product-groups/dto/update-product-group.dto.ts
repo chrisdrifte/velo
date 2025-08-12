@@ -7,7 +7,7 @@ import {
 } from 'class-validator';
 
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { PimProductType } from '../../common/enums/PimProductType';
+import { GroupType } from '../../common/enums/GroupType';
 import { Transform } from 'class-transformer';
 
 function isPlainObject(value: unknown): boolean {
@@ -26,11 +26,11 @@ class PlainObjectConstraint {
 export class UpdateProductGroupDto {
   @ApiPropertyOptional({
     description: `Change group type. If changed to 'bundle', a sellable will be created by trigger; if changed away from 'bundle', the sellable will be removed.`,
-    enum: PimProductType,
+    enum: GroupType,
   })
   @IsOptional()
-  @IsEnum(PimProductType)
-  type?: PimProductType;
+  @IsEnum(GroupType)
+  type?: GroupType;
 
   @ApiPropertyOptional({
     description: 'New name.',

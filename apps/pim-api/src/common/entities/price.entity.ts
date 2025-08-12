@@ -21,8 +21,6 @@ import { ShippingZone } from './shipping-zone.entity';
   p.priceType,
   p.publishedAt,
 ])
-// Keep this if you want the entity to reflect the DB index name, but note: no DESC here.
-// The DESC is handled by your SQL init file.
 @Index('idx_pim_prices_latest', (p: Price) => [
   p.sellableType,
   p.sellableId,

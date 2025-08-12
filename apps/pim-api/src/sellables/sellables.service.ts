@@ -20,15 +20,12 @@ import { CreatePriceDto } from './dto/create-price.dto';
 import {
   PG_FOREIGN_KEY_VIOLATION,
   PG_UNIQUE_VIOLATION,
-} from '../common/config/pg.constants';
+} from '../common/pg/pg.constants';
 import { CreateAvailabilityDto } from './dto/create-availability.dto';
 import { GetAvailabilityQueryDto } from './dto/get-availability.query.dto';
 import { GetPricesQueryDto } from './dto/get-prices.query.dto';
 import { ShippingZone } from '../common/entities/shipping-zone.entity';
-
-type PgErrorLike = { code?: string; driverError?: { code?: string } };
-const getPgCode = (err: unknown): string | undefined =>
-  (err as PgErrorLike)?.code ?? (err as PgErrorLike)?.driverError?.code;
+import { getPgCode } from '../common/pg/getPgCode';
 
 type RawSummaryRow = {
   s_id: string;

@@ -1,4 +1,3 @@
-// src/pim/dto/update-product.dto.ts
 import { OmitType, PartialType } from '@nestjs/mapped-types';
 import { IsObject, IsOptional, Matches, ValidateIf } from 'class-validator';
 import {

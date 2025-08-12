@@ -10,10 +10,9 @@ import { toDto } from '../common/utils/toDto';
 import {
   PG_FOREIGN_KEY_VIOLATION,
   PG_NOT_NULL_VIOLATION,
-} from '../common/config/pg.constants';
+} from '../common/pg/pg.constants';
 import { ShippingZone } from '../common/entities/shipping-zone.entity';
-
-type PgErrorLike = { code?: string; driverError?: { code?: string } };
+import { getPgCode } from '../common/pg/getPgCode';
 
 @Injectable()
 export class TaxGroupsService {
@@ -23,7 +22,6 @@ export class TaxGroupsService {
   ) {}
 
   private toView(row: TaxGroup): ViewTaxGroupDto {
-    // PG numeric often arrives as string; coerce defensively.
     const rate = Number((row as unknown as { rate: unknown }).rate);
 
     const zoneCode =
@@ -44,7 +42,6 @@ export class TaxGroupsService {
   async create(dto: CreateTaxGroupDto): Promise<ViewTaxGroupDto> {
     const entity = this.repo.create({
       shippingZoneCode: dto.shipping_zone,
-      // set relation by PK without using `any`
       shippingZone: { shipping_zone: dto.shipping_zone } as Pick<
         ShippingZone,
         'shipping_zone'
@@ -57,8 +54,8 @@ export class TaxGroupsService {
       const saved = await this.repo.save(entity);
       return this.toView(saved);
     } catch (err: unknown) {
-      const code =
-        (err as PgErrorLike).code ?? (err as PgErrorLike).driverError?.code;
+      const code = getPgCode(err);
+
       if (code === PG_FOREIGN_KEY_VIOLATION) {
         throw new BadRequestException(
           `Invalid shipping_zone '${dto.shipping_zone}': zone does not exist.`
@@ -102,14 +99,12 @@ export class TaxGroupsService {
     };
 
     try {
-      await this.repo.save(patch); // don’t trust the returned partial
+      await this.repo.save(patch);
       const fresh = await this.repo.findOne({ where: { id } });
       return fresh ? this.toView(fresh) : null;
     } catch (err) {
-      const code =
-        (err as { code?: string; driverError?: { code?: string } }).code ??
-        (err as { code?: string; driverError?: { code?: string } }).driverError
-          ?.code;
+      const code = getPgCode(err);
+
       if (code === PG_FOREIGN_KEY_VIOLATION) {
         throw new BadRequestException(
           'Invalid shipping_zone: zone does not exist.'

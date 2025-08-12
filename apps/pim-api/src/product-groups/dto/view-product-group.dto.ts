@@ -1,12 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { PimProductType } from '../../common/enums/PimProductType';
+import { GroupType } from '../../common/enums/GroupType';
 
 export class ViewProductGroupDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
 
-  @ApiProperty({ enum: PimProductType })
-  type!: PimProductType;
+  @ApiProperty({ enum: GroupType })
+  type!: GroupType;
 
   @ApiProperty()
   name!: string;

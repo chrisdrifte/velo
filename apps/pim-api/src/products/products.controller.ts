@@ -87,7 +87,6 @@ export class ProductsController {
     },
   })
   getProducts() {
-    // Service returns { id, name, ean | null }[]
     return this.productsService.findAllSummaries();
   }
 

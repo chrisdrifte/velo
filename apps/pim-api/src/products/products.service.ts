@@ -13,20 +13,10 @@ import { TaxGroup } from '../common/entities/tax-group.entity';
 import {
   PG_UNIQUE_VIOLATION,
   PG_FOREIGN_KEY_VIOLATION,
-} from '../common/config/pg.constants';
+} from '../common/pg/pg.constants';
 import { toDto } from '../common/utils/toDto';
-
-type PgErrorLike = {
-  code?: string;
-  detail?: string;
-  driverError?: { code?: string; detail?: string };
-};
-const getPgCode = (err: unknown): string | undefined =>
-  (err as PgErrorLike)?.code ?? (err as PgErrorLike)?.driverError?.code;
-const getPgDetail = (err: unknown): string =>
-  (err as PgErrorLike)?.detail ??
-  (err as PgErrorLike)?.driverError?.detail ??
-  '';
+import { getPgCode } from '../common/pg/getPgCode';
+import { getPgDetail } from '../common/pg/getPgDetail';
 
 @Injectable()
 export class ProductsService {
@@ -36,7 +26,6 @@ export class ProductsService {
   ) {}
 
   private toViewDto(entity: Product): ViewProductDto {
-    // Map relation -> FK id; keep data schema-agnostic
     const dataValue = (entity as unknown as { data?: unknown }).data ?? {};
     const taxGroupId = (entity.taxGroup as Pick<TaxGroup, 'id'> | undefined)
       ?.id as number | undefined;
@@ -46,7 +35,7 @@ export class ProductsService {
       ean: entity.ean ?? null,
       name: entity.name,
       data: dataValue,
-      taxGroupId: taxGroupId as number, // entity is loaded with relation where used
+      taxGroupId: taxGroupId as number,
       createdAt: entity.createdAt,
       updatedAt: entity.updatedAt ?? null,
       publishedAt: entity.publishedAt,
@@ -58,14 +47,12 @@ export class ProductsService {
       ean: dto.ean ?? null,
       name: dto.name,
       data: dto.data ?? {},
-      // set relation by id without `any`
       taxGroup: { id: dto.taxGroupId } as Pick<TaxGroup, 'id'> as TaxGroup,
     });
 
     try {
       const saved = await this.productsRepository.save(entity);
 
-      // ensure relation is loaded for mapping
       const withRel = saved.taxGroup?.id
         ? saved
         : await this.productsRepository.findOne({

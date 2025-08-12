@@ -7,7 +7,7 @@ import {
 } from 'class-validator';
 
 import { ApiProperty } from '@nestjs/swagger';
-import { PimProductType } from '../../common/enums/PimProductType';
+import { GroupType } from '../../common/enums/GroupType';
 import { Transform } from 'class-transformer';
 
 function isPlainObject(value: unknown): boolean {
@@ -26,11 +26,11 @@ class PlainObjectConstraint {
 export class CreateProductGroupDto {
   @ApiProperty({
     description: `Group type. 'variant' groups link sibling variations; 'bundle' groups are sellable.`,
-    enum: PimProductType,
-    example: PimProductType.VARIANT,
+    enum: GroupType,
+    example: GroupType.VARIANT,
   })
-  @IsEnum(PimProductType)
-  type!: PimProductType;
+  @IsEnum(GroupType)
+  type!: GroupType;
 
   @ApiProperty({
     description: 'Human-friendly group name.',

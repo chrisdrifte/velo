@@ -1,4 +1,3 @@
-// test/pim-api/tax-groups.spec.ts
 import axios from 'axios';
 
 const isIsoNum = (n: unknown) => typeof n === 'number' && Number.isFinite(n);

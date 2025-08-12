@@ -19,8 +19,8 @@ DO $$ BEGIN
     CREATE TYPE pim_sellable_type AS ENUM ('product', 'bundle');
   END IF;
 
-  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'pim_product_type') THEN
-    CREATE TYPE pim_product_type AS ENUM ('variant', 'bundle');
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'pim_group_type') THEN
+    CREATE TYPE pim_group_type AS ENUM ('variant', 'bundle');
   END IF;
 
   IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'pim_availability_type') THEN
@@ -96,7 +96,7 @@ FOR EACH ROW EXECUTE FUNCTION update_updated_at();
 -- Product groups
 CREATE TABLE IF NOT EXISTS pim_product_groups (
   id           UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  type         pim_product_type NOT NULL,      -- 'variant' or 'bundle'
+  type         pim_group_type NOT NULL,      -- 'variant' or 'bundle'
   name         TEXT NOT NULL,
   data         JSONB NOT NULL,
   created_at   TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -116,7 +116,7 @@ CREATE INDEX IF NOT EXISTS idx_pim_product_groups_data_gin
 CREATE TABLE IF NOT EXISTS pim_product_group_items (
   group_id   UUID NOT NULL,
   product_id UUID NOT NULL,
-  group_type pim_product_type, -- maintained via triggers below
+  group_type pim_group_type, -- maintained via triggers below
   PRIMARY KEY (group_id, product_id),
   FOREIGN KEY (group_id)  REFERENCES pim_product_groups(id) ON DELETE CASCADE,
   FOREIGN KEY (product_id) REFERENCES pim_products(id)      ON DELETE CASCADE

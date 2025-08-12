@@ -10,7 +10,7 @@ import { DeepPartial, Repository } from 'typeorm';
 import {
   PG_FOREIGN_KEY_VIOLATION,
   PG_UNIQUE_VIOLATION,
-} from '../common/config/pg.constants';
+} from '../common/pg/pg.constants';
 
 import { Product } from '../common/entities/products.entity';
 
@@ -20,10 +20,10 @@ import { AddGroupItemDto } from './dto/add-group-item.dto';
 import { ViewProductGroupDto } from './dto/view-product-group.dto';
 import { ProductGroupItem } from '../common/entities/product-group-item.entity';
 import { ProductGroup } from '../common/entities/product-group.entity';
-import { PimProductType } from '../common/enums/PimProductType';
+import { GroupType } from '../common/enums/GroupType';
+import { PgErrorLike } from '../common/pg/PgErrorLike';
 
-type GroupSummary = { id: string; type: PimProductType; name: string };
-type PgErrorLike = { code?: string; driverError?: { code?: string } };
+type GroupSummary = { id: string; type: GroupType; name: string };
 
 @Injectable()
 export class ProductGroupsService {

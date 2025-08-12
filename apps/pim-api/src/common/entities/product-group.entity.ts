@@ -5,7 +5,7 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 
-import { PimProductType } from '../enums/PimProductType';
+import { GroupType } from '../enums/GroupType';
 
 @Entity({ name: 'pim_product_groups' })
 export class ProductGroup {
@@ -14,10 +14,10 @@ export class ProductGroup {
 
   @Column({
     type: 'enum',
-    enum: PimProductType,
-    enumName: 'pim_product_type',
+    enum: GroupType,
+    enumName: 'pim_group_type',
   })
-  type!: PimProductType;
+  type!: GroupType;
 
   @Column({ type: 'text' })
   name!: string;

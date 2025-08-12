@@ -1,4 +1,3 @@
-// scripts/populate-test.ts
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -15,7 +14,7 @@ async function tableExists(client: Client, name: string): Promise<boolean> {
 async function waitForTables(
   client: Client,
   tables: string[],
-  timeoutMs = 30_000, // shorter; if this trips, migrations didn’t run
+  timeoutMs = 30_000,
   pollMs = 300
 ) {
   const deadline = Date.now() + timeoutMs;
@@ -47,7 +46,6 @@ export async function populateTest() {
 
   await client.connect();
 
-  // Be explicit about schema for both table checks and inserts
   await client.query(`SET search_path TO public`);
 
   const dbInfo = await client.query<{
@@ -61,7 +59,6 @@ export async function populateTest() {
     `ℹ️  Connected to db=${dbInfo.rows[0].db}, user=${dbInfo.rows[0].user}, schema=${dbInfo.rows[0].schema}`
   );
 
-  // Wait until core tables exist (migrations must have run)
   await waitForTables(client, [
     'pim_shipping_zones',
     'pim_tax_groups',

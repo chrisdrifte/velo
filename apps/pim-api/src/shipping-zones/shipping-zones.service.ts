@@ -9,13 +9,10 @@ import { ShippingZone } from '../common/entities/shipping-zone.entity';
 import { CreateShippingZoneDto } from './dto/create-shipping-zone.dto';
 import { UpdateShippingZoneDto } from './dto/update-shipping-zone.dto';
 import { ViewShippingZoneDto } from './dto/view-shipping-zone.dto';
-import { PG_UNIQUE_VIOLATION } from '../common/config/pg.constants';
+import { PG_UNIQUE_VIOLATION } from '../common/pg/pg.constants';
 import { toDto } from '../common/utils/toDto';
 import { toDtoArray } from '../common/utils/toDtoArray';
-
-type PgErrorLike = { code?: string; driverError?: { code?: string } };
-const getPgCode = (err: unknown): string | undefined =>
-  (err as PgErrorLike)?.code ?? (err as PgErrorLike)?.driverError?.code;
+import { getPgCode } from '../common/pg/getPgCode';
 
 @Injectable()
 export class ShippingZonesService {

@@ -1,8 +1,6 @@
-// test/shipping-zones.e2e-spec.ts
 import axios from 'axios';
 
 const randZone = () => {
-  // 3 uppercase letters; avoids common seeds like ES/EU/US by randomness
   const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   const r = () => A[Math.floor(Math.random() * 26)];
   return `${r()}${r()}${r()}`;

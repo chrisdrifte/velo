@@ -2,8 +2,6 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 import axios from 'axios';
 
-// tiny helpers local to this file
-// collision-safe 13-digit EAN (same ms -> +seq keeps 13 digits)
 const genEan13 = (() => {
   let seq = 0;
   return () => String(Date.now() + (seq++ % 10));
@@ -11,7 +9,6 @@ const genEan13 = (() => {
 const iso = (s: string) => new Date(s).toISOString();
 
 describe('sellables', () => {
-  // We'll create one product and one bundle-group to guarantee both types exist
   let PROD_ID: string;
   let PROD_EAN: string;
   const PROD_NAME = 'E2E Product — Sellables';
@@ -19,7 +16,6 @@ describe('sellables', () => {
   const BUNDLE_NAME = 'E2E Bundle — Sellables';
 
   beforeAll(async () => {
-    // create a product (sellable created by trigger)
     PROD_EAN = genEan13();
     const p = await axios.post('/products', {
       ean: PROD_EAN,
@@ -30,7 +26,6 @@ describe('sellables', () => {
     expect(p.status).toBe(201);
     PROD_ID = p.data.id;
 
-    // create a bundle group (sellable created by trigger)
     const g = await axios.post('/product-groups', {
       type: 'bundle',
       name: BUNDLE_NAME,
@@ -46,7 +41,6 @@ describe('sellables', () => {
       expect(res.status).toBe(200);
       expect(Array.isArray(res.data)).toBe(true);
 
-      // presence checks (don’t assert ordering)
       const ids = new Set(res.data.map((x: any) => x.id));
       expect(ids.has(PROD_ID)).toBe(true);
       expect(ids.has(BUNDLE_ID)).toBe(true);
@@ -59,7 +53,7 @@ describe('sellables', () => {
       const bundle = res.data.find((x: any) => x.id === BUNDLE_ID);
       expect(bundle.type).toBe('bundle');
       expect(bundle.summary?.name).toBe(BUNDLE_NAME);
-      // bundles have no EAN in summary; accept null or undefined
+
       expect(bundle.summary?.ean ?? null).toBeNull();
     });
 
@@ -139,7 +133,7 @@ describe('sellables', () => {
       expect(res.data.id).toBe(BUNDLE_ID);
       expect(res.data.type).toBe('bundle');
       expect(res.data.summary?.name).toBe(BUNDLE_NAME);
-      // accept null or undefined
+
       expect(res.data.summary?.ean ?? null).toBeNull();
     });
 
@@ -163,8 +157,8 @@ describe('sellables', () => {
 
     it('POST /sellables/:id/prices → 201 and retrievable; normalizes zone & currency to uppercase', async () => {
       const res = await axios.post(`/sellables/${PROD_ID}/prices`, {
-        shipping_zone: 'EU', // uppercase to match DTO/validation
-        currency: 'EUR', // uppercase to match DTO/validation
+        shipping_zone: 'EU',
+        currency: 'EUR',
         price_type: 'rrp',
         price: 12345, // cents
         published_at: fixedTs,
@@ -285,7 +279,7 @@ describe('sellables', () => {
 
     it('POST /sellables/:id/availability (in_stock) → 201 & retrievable; enforces min<=max and quantity>=0', async () => {
       const res = await axios.post(`/sellables/${PROD_ID}/availability`, {
-        shipping_zone: 'EU', // uppercase for validation
+        shipping_zone: 'EU',
         type: 'in_stock',
         quantity: 5,
         shipping_min: 1,

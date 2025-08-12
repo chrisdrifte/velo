@@ -1,4 +1,3 @@
-// test/pim-api.e2e-spec.ts
 import axios from 'axios';
 
 const TAX_GROUP_ID = 1; // in testdata
