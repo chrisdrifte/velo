@@ -72,6 +72,7 @@ modify current ones, as well as update their customer details.
 
 - http://dev.shopvelo.io:3000/cms/
 - http://dev.shopvelo.io:3000/cms-api/
+- http://dev.shopvelo.io:3000/cms-api/swagger
 
 Webshop content is managed via the CMS, including pages, images, menus, and so
 on. Content managers can build pages via a drag and drop interface with a live
@@ -80,6 +81,7 @@ preview, as well as view metrics for the currently published page.
 ### [PIM](./apps/pim)
 
 - http://dev.shopvelo.io:3000/pim/
+- http://dev.shopvelo.io:3000/pim-api/swagger
 
 Product information is managed via the PIM, including product data, images,
 and prices.

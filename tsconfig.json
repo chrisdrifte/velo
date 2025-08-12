@@ -59,6 +59,12 @@
     },
     {
       "path": "./libs/tracker-react"
+    },
+    {
+      "path": "./apps/pim-api-e2e"
+    },
+    {
+      "path": "./apps/pim-api"
     }
   ],
   "ts-node": {

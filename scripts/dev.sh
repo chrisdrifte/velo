@@ -31,11 +31,11 @@ wait_healthy postgres || true
 
 # apis
 sleep 1
-dc up -d ${BUILD_FLAG} db-migrate cms-api
+dc up -d ${BUILD_FLAG} db-migrate cms-api pim-api
 
 # frontends
 sleep 1
-dc up -d ${BUILD_FLAG} storefront pim cms
+dc up -d ${BUILD_FLAG} cms pim storefront
 
 # services infra
 sleep 1

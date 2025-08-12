@@ -8,6 +8,7 @@ CHECKS="
 cms/
 cms-api/
 pim/
+pim-api/
 "
 
 for path in $CHECKS; do

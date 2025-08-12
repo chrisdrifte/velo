@@ -1,90 +1,94 @@
+// scripts/migrate.ts
 import * as fs from 'fs';
 import * as path from 'path';
 
 import { Client } from 'pg';
 
-async function migrate() {
+export async function migrate() {
   const client = new Client({
     host: process.env.POSTGRES_HOST,
     port: parseInt(process.env.POSTGRES_PORT || '5432', 10),
     user: process.env.POSTGRES_USER,
     password: process.env.POSTGRES_PASSWORD,
     database: process.env.POSTGRES_DB,
+    application_name: 'migrate',
   });
 
   await client.connect();
 
-  // Ensure migrate table exists (outside the transactional migration block)
   await client.query(`
     CREATE TABLE IF NOT EXISTS migrate (
       id SERIAL PRIMARY KEY,
       versionId INTEGER NOT NULL,
       filename TEXT NOT NULL UNIQUE,
-      applied_at TIMESTAMP DEFAULT NOW()
+      applied_at TIMESTAMPTZ DEFAULT NOW()
     );
   `);
 
-  const migrationsDir = path.join(__dirname, 'migrations');
+  const migrationsDir = path.resolve(
+    process.cwd(),
+    process.env.MIGRATIONS_DIR || 'migrations'
+  );
+
+  if (!fs.existsSync(migrationsDir)) {
+    throw new Error(`Migrations directory not found: ${migrationsDir}`);
+  }
+
   const files = fs
     .readdirSync(migrationsDir)
-    .filter((f) => f.endsWith('.sql'))
+    .filter((f) => f.toLowerCase().endsWith('.sql'))
     .sort();
 
-  const pendingMigrations: {
-    versionId: number;
-    filename: string;
-    sql: string;
-  }[] = [];
+  if (files.length === 0) {
+    throw new Error(`No .sql migration files found in ${migrationsDir}`);
+  }
 
   let version = 1;
+  const pending: Array<{ versionId: number; filename: string; sql: string }> =
+    [];
 
   for (const file of files) {
-    const alreadyApplied = await client.query(
+    const { rowCount } = await client.query(
       `SELECT 1 FROM migrate WHERE filename = $1 LIMIT 1`,
       [file]
     );
-
-    if (alreadyApplied.rowCount) {
+    if (rowCount) {
       console.info(`✅ Skipping already applied migration: ${file}`);
       version++;
       continue;
     }
-
-    const filePath = path.join(migrationsDir, file);
-    const sql = fs.readFileSync(filePath, 'utf8');
-    pendingMigrations.push({ versionId: version, filename: file, sql });
+    const sql = fs.readFileSync(path.join(migrationsDir, file), 'utf8');
+    pending.push({ versionId: version, filename: file, sql });
     version++;
   }
 
-  if (pendingMigrations.length === 0) {
+  if (pending.length === 0) {
     console.info('✅ No new migrations to apply.');
     await client.end();
     return;
   }
 
-  console.info('🚀 Applying all pending migrations in a single transaction...');
+  console.info(
+    `🚀 Applying ${pending.length} migration(s) in a single transaction...`
+  );
   try {
     await client.query('BEGIN');
-
-    for (const migration of pendingMigrations) {
-      console.info(`⏳ Applying: ${migration.filename}`);
-      await client.query(migration.sql);
+    for (const m of pending) {
+      console.info(`⏳ Applying: ${m.filename}`);
+      await client.query(m.sql);
       await client.query(
-        `INSERT INTO migrate (versionId, filename) VALUES ($1, $2)`,
-        [migration.versionId, migration.filename]
+        `INSERT INTO migrate (versionId, filename) VALUES ($1,$2)`,
+        [m.versionId, m.filename]
       );
-      console.info(`✅ Applied: ${migration.filename}`);
+      console.info(`✅ Applied:  ${m.filename}`);
     }
-
     await client.query('COMMIT');
-    console.info('🎉 All migrations applied successfully.');
-  } catch (err) {
+    console.info('🎉 Migrations applied successfully.');
+  } catch (e) {
     await client.query('ROLLBACK');
-    console.error('❌ Migration failed. All changes rolled back.', err);
-    process.exit(1);
+    console.error('❌ Migration failed. Rolled back.', e);
+    throw e;
   } finally {
     await client.end();
   }
 }
-
-migrate();

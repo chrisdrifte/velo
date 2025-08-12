@@ -20,13 +20,18 @@
             "cjs"
           ],
           "bundle": false,
-          "main": "apps/db/src/migrate.ts",
+          "main": "apps/db/src/index.ts",
           "tsConfig": "apps/db/tsconfig.app.json",
           "assets": [
             {
               "input": "apps/db/src/migrations",
               "glob": "**/*",
               "output": "apps/db/src/migrations"
+            },
+            {
+              "input": "apps/db/src/testdata",
+              "glob": "**/*",
+              "output": "apps/db/src/testdata"
             },
             {
               "input": "apps/db",
