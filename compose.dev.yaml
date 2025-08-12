@@ -31,6 +31,8 @@ services:
       retries: 20
     volumes:
       - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
     networks:
       - internal
     labels:
@@ -313,6 +315,45 @@ services:
     networks:
       - traefik
 
+  storefront-api:
+    restart: unless-stopped
+    tty: true
+    build:
+      context: .
+      dockerfile: ./apps/storefront-api/Dockerfile.dev
+      args:
+        BASE_PATH: /storefront-api
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/dist
+      - nx-storefront-api:/app/.nx
+    environment:
+      BASE_PATH: /storefront-api
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: velo
+      POSTGRES_PASSWORD: velo
+      POSTGRES_DB: velo
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=velo_traefik"
+      - "traefik.http.routers.storefront-api.rule=Path(`/storefront-api`) || PathPrefix(`/storefront-api/`)"
+      - "traefik.http.routers.storefront-api.entrypoints=web"
+      - "traefik.http.routers.storefront-api.priority=5"
+      - "traefik.http.services.storefront-api.loadbalancer.server.port=3000"
+      - "traefik.http.routers.storefront-api.service=storefront-api"
+    networks:
+      - traefik
+      - internal
+    command: >
+      sh -lc 'mkdir -p /app/.nx &&
+              chown -R 1000:1000 /app/.nx &&
+              exec npx nx serve storefront-api --host=0.0.0.0 --watch'
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   nx-cms:
   nx-cms-api:
@@ -320,6 +361,7 @@ volumes:
   nx-pim:
   nx-pim-api:
   nx-storefront:
+  nx-storefront-api:
   postgres-data:
   plausible-db-data:
   plausible-event-data:
