@@ -8,5 +8,6 @@ export default defineConfig({
     include: ['src/**/*.spec.ts'],
     globals: false,
     clearMocks: true,
+    watch: false,
   },
 });
