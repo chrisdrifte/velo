@@ -2,7 +2,10 @@
   "name": "@velo/storefront-worker",
   "version": "0.0.1",
   "private": true,
+  "type": "module",
   "nx": {
+    "projectType": "application",
+    "sourceRoot": "apps/storefront-worker/src",
     "targets": {
       "build": {
         "executor": "@nx/esbuild:esbuild",
@@ -14,29 +17,22 @@
           "platform": "node",
           "outputPath": "apps/storefront-worker/dist",
           "format": [
-            "cjs"
+            "esm"
           ],
           "bundle": false,
           "main": "apps/storefront-worker/src/main.ts",
           "tsConfig": "apps/storefront-worker/tsconfig.app.json",
-          "assets": [
-            "apps/storefront-worker/src/assets"
-          ],
-          "esbuildOptions": {
-            "sourcemap": true,
-            "outExtension": {
-              ".js": ".js"
-            }
-          }
+          "assets": []
         },
         "configurations": {
-          "development": {},
+          "development": {
+            "esbuildOptions": {
+              "sourcemap": true
+            }
+          },
           "production": {
             "esbuildOptions": {
-              "sourcemap": false,
-              "outExtension": {
-                ".js": ".js"
-              }
+              "sourcemap": false
             }
           }
         }
@@ -59,6 +55,18 @@
           "production": {
             "buildTarget": "@velo/storefront-worker:build:production"
           }
+        }
+      },
+      "test": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "vitest run"
+        }
+      },
+      "test:watch": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "vitest"
         }
       }
     }
