@@ -26,21 +26,29 @@ wait_healthy() {
 }
 
 # infra
-dc up -d ${BUILD_FLAG} traefik postgres redis
+dc up -d ${BUILD_FLAG} traefik postgres redis rabbitmq
 wait_healthy postgres || true
 wait_healthy redis || true
+wait_healthy rabbitmq || true
+
+# setup scripts
+sleep 1
+dc up -d ${BUILD_FLAG} db-migrate
 
 # apis
 sleep 1
-dc up -d ${BUILD_FLAG} db-migrate cms-api pim-api storefront-api
+dc up -d ${BUILD_FLAG} cms-api pim-api storefront-api
+
+# workers
+sleep 1
+dc up -d ${BUILD_FLAG} storefront-worker
 
 # frontends
 sleep 1
 dc up -d ${BUILD_FLAG} cms pim storefront
 
-# infra
+# dashboards
 sleep 1
-dc up -d ${BUILD_FLAG} rabbitmq redisinsight
-wait_healthy rabbitmq || true
+dc up -d ${BUILD_FLAG} redisinsight
 
 dc logs -f

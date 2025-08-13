@@ -1,0 +1,66 @@
+{
+  "name": "@velo/storefront-worker",
+  "version": "0.0.1",
+  "private": true,
+  "nx": {
+    "targets": {
+      "build": {
+        "executor": "@nx/esbuild:esbuild",
+        "outputs": [
+          "{options.outputPath}"
+        ],
+        "defaultConfiguration": "production",
+        "options": {
+          "platform": "node",
+          "outputPath": "apps/storefront-worker/dist",
+          "format": [
+            "cjs"
+          ],
+          "bundle": false,
+          "main": "apps/storefront-worker/src/main.ts",
+          "tsConfig": "apps/storefront-worker/tsconfig.app.json",
+          "assets": [
+            "apps/storefront-worker/src/assets"
+          ],
+          "esbuildOptions": {
+            "sourcemap": true,
+            "outExtension": {
+              ".js": ".js"
+            }
+          }
+        },
+        "configurations": {
+          "development": {},
+          "production": {
+            "esbuildOptions": {
+              "sourcemap": false,
+              "outExtension": {
+                ".js": ".js"
+              }
+            }
+          }
+        }
+      },
+      "serve": {
+        "continuous": true,
+        "executor": "@nx/js:node",
+        "defaultConfiguration": "development",
+        "dependsOn": [
+          "build"
+        ],
+        "options": {
+          "buildTarget": "@velo/storefront-worker:build",
+          "runBuildTargetDependencies": false
+        },
+        "configurations": {
+          "development": {
+            "buildTarget": "@velo/storefront-worker:build:development"
+          },
+          "production": {
+            "buildTarget": "@velo/storefront-worker:build:production"
+          }
+        }
+      }
+    }
+  }
+}

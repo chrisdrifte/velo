@@ -5,6 +5,7 @@ BASE_URL="${BASE_URL%/}"
 
 CHECKS="
 /
+storefront-api/
 cms/
 cms-api/
 pim/
