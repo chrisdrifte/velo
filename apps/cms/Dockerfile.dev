@@ -1,4 +1,4 @@
-ARG IMAGE="20-alpine"
+ARG IMAGE="20-bookworm-slim"
 
 FROM node:${IMAGE} AS runtime
 

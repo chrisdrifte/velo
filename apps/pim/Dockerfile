@@ -1,4 +1,4 @@
-ARG IMAGE="20-alpine"
+ARG IMAGE="20-bookworm-slim"
 
 FROM node:${IMAGE} AS deps
 
@@ -21,9 +21,11 @@ ENV VITE_BASE_PATH=$BASE_PATH
 
 RUN NX_DAEMON=false VITE_BASE_PATH=$BASE_PATH npx nx build pim --no-cloud --skip-nx-cache
 
-FROM nginx:1.29-alpine
+FROM nginx:1.29-bookworm 
 
-RUN apk add --no-cache curl
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
 
 ARG BASE_PATH
 ENV BASE_PATH=${BASE_PATH%/}/
