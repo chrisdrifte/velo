@@ -7,9 +7,8 @@ import { Module } from '@nestjs/common';
 import { Page } from '../common/entities/page.entity';
 import { PagesController } from './pages.controller';
 import { PagesService } from './pages.service';
+import { RABBIT_CLIENT } from './rabbit.tokens';
 import { TypeOrmModule } from '@nestjs/typeorm';
-
-export const RABBIT_CLIENT = Symbol('RABBIT_CLIENT');
 
 @Module({
   imports: [SentryModule.forRoot(), TypeOrmModule.forFeature([Page])],

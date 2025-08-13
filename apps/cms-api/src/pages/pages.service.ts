@@ -9,12 +9,12 @@ import { UpdatePageDto } from './dto/update-page.dto';
 import { ViewPageDto } from './dto/view-page.dto';
 import { toDto } from '../common/utils/toDto';
 
-import { RABBIT_CLIENT } from './pages.module';
 import { RabbitClient } from '@velo/rabbitmq';
 
 import type { CmsPagePublishedV1 } from '@velo/cms-events';
 import { randomUUID } from 'node:crypto';
 import { sha256Hex, stableStringify } from '@velo/helpers';
+import { RABBIT_CLIENT } from './rabbit.tokens';
 
 @Injectable()
 export class PagesService {
