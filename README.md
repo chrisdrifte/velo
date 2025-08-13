@@ -109,6 +109,10 @@ All core integrations will be open source and self-hosted, including:
 
 - http://rabbitmq.shopvelo.io:15672
 
+### Redis
+
+- http://rabbitmq.shopvelo.io:6379
+
 # Tech stack
 
 Velo aims to deliver a clean architecture with a focused yet modern tech stack.
