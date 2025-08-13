@@ -354,6 +354,14 @@ services:
     volumes:
       - .:/app
       - /app/node_modules
+      - nx-storefront-worker:/app/.nx
+    networks:
+      - internal
+      - sentry_net
+    command: >
+      sh -lc 'mkdir -p /app/.nx &&
+              chown -R 1000:1000 /app/.nx &&
+              exec npx nx serve storefront-worker --watch'
 
 volumes:
   nx-cms:
@@ -363,6 +371,7 @@ volumes:
   nx-pim-api:
   nx-storefront:
   nx-storefront-api:
+  nx-storefront-worker:
   postgres-data:
   plausible-db-data:
   plausible-event-data:

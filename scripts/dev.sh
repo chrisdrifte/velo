@@ -32,23 +32,22 @@ wait_healthy redis || true
 wait_healthy rabbitmq || true
 
 # setup scripts
-sleep 1
 dc up -d ${BUILD_FLAG} db-migrate
 
 # apis
-sleep 1
+sleep 2
 dc up -d ${BUILD_FLAG} cms-api pim-api storefront-api
 
 # workers
-sleep 1
+sleep 2
 dc up -d ${BUILD_FLAG} storefront-worker
 
 # frontends
-sleep 1
+sleep 2
 dc up -d ${BUILD_FLAG} cms pim storefront
 
 # dashboards
-sleep 1
+sleep 2
 dc up -d ${BUILD_FLAG} redisinsight
 
 dc logs -f

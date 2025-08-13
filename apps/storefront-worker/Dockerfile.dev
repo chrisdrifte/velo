@@ -9,6 +9,8 @@ RUN chown -R node:node /app
 USER node
 
 COPY --chown=node:node package*.json nx.json tsconfig*.json ./
+COPY --chown=node:node apps ./apps
+COPY --chown=node:node libs ./libs
 
 ENV NPM_CONFIG_AUDIT=false NPM_CONFIG_FUND=false NPM_CONFIG_PROGRESS=false
 RUN npm ci

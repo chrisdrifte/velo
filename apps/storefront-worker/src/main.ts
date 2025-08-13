@@ -1,4 +1,4 @@
-import './instrument';
+import './instrument.js';
 
 import { RabbitClient } from '@velo/rabbitmq';
 import { StorefrontApiClient } from './classes/StorefrontApiClient.js';
@@ -19,12 +19,6 @@ async function bootstrap() {
   console.log('[bootstrap] connected to RabbitMQ');
 
   const api = new StorefrontApiClient(apiBase, apiToken);
-
-  const apiReady = await api.healthCheck();
-  if (!apiReady) {
-    throw new Error('storefront-api health check failed');
-  }
-  console.log('[bootstrap] storefront-api is reachable');
 
   const stopConsuming = await startConsumer({
     rabbit,

@@ -108,13 +108,4 @@ describe('StorefrontApiClient', () => {
       client.insertPages({ eventId: 'e', occurredAt: 't', rows: [] })
     ).rejects.toBeInstanceOf(Error);
   });
-
-  it('healthCheck returns true on 200 and false on error', async () => {
-    fetchSpy.mockResolvedValueOnce(mockFetchOnce()); // GET
-    const client = new StorefrontApiClient(base);
-    await expect(client.healthCheck()).resolves.toBe(true);
-
-    fetchSpy.mockRejectedValueOnce(new Error('network'));
-    await expect(client.healthCheck()).resolves.toBe(false);
-  });
 });

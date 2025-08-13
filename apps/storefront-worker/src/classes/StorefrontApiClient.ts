@@ -87,15 +87,4 @@ export class StorefrontApiClient {
     // Exhausted retries on 5xx/network
     throw lastErr instanceof Error ? lastErr : new Error('insertPages failed');
   }
-
-  async healthCheck(): Promise<boolean> {
-    try {
-      const res = await fetch(`${this.baseUrl}/`, {
-        method: 'GET',
-      });
-      return res.ok;
-    } catch {
-      return false;
-    }
-  }
 }
