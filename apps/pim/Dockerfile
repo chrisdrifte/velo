@@ -77,5 +77,8 @@ ENV NODE_ENV=development \
 ARG BASE_PATH
 ENV VITE_BASE_PATH=$BASE_PATH
 
+COPY --chown=node:node apps/pim/dev-entry.sh /usr/local/bin/dev-entry
+RUN chmod +x /usr/local/bin/dev-entry
+
 EXPOSE 3000
-CMD ["sh", "-lc", "npx nx daemon --stop || true; exec npx nx dev pim --host=0.0.0.0"]
+ENTRYPOINT ["dev-entry"]

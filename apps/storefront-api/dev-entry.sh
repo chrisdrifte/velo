@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 set -e
 
-# fixes "Waiting for @velo/storefront-api:serve:development in another nx process"
+# fixes "Waiting for <task> in another nx process"
 mkdir -p /app/.nx /home/node/.cache
 [ -w /app/.nx ] || chown -R 1000:1000 /app/.nx /home/node/.cache || true
 

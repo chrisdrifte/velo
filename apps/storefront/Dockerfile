@@ -75,6 +75,8 @@ ARG BASE_PATH
 ENV VITE_BASE_PATH=$BASE_PATH
 ENV PORT=3000
 
-EXPOSE 3000
+COPY --chown=node:node apps/storefront/dev-entry.sh /usr/local/bin/dev-entry
+RUN chmod +x /usr/local/bin/dev-entry
 
-CMD ["sh", "-lc", "npx nx daemon --stop || true; exec npx nx dev storefront --host=0.0.0.0"]
+EXPOSE 3000
+ENTRYPOINT ["dev-entry"]

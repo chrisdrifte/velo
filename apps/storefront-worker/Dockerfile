@@ -58,4 +58,7 @@ ENV NODE_ENV=development \
     WATCHPACK_POLLING=true \
     NODE_OPTIONS=--enable-source-maps
 
-CMD ["sh", "-lc", "npx nx daemon --stop || true; exec npx nx serve @velo/storefront-worker --watch"]
+COPY --chown=node:node apps/storefront-worker/dev-entry.sh /usr/local/bin/dev-entry
+RUN chmod +x /usr/local/bin/dev-entry
+
+ENTRYPOINT ["dev-entry"]
