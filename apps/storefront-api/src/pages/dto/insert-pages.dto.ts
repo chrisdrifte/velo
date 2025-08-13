@@ -107,10 +107,6 @@ export class InsertPagesDto {
   @IsUUID('4')
   eventId!: string;
 
-  @ApiProperty({ example: '22222222-2222-4222-8222-222222222222' })
-  @IsUUID('4')
-  pageId!: string;
-
   @ApiProperty({ example: '2025-08-12T16:45:01Z' })
   @IsISO8601()
   occurredAt!: string;

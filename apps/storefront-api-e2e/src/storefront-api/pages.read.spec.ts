@@ -13,15 +13,12 @@ describe('pages (read)', () => {
 
   const lang = 'es-ES';
   const path1 = `/E2E-Resolve-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
-  const path2 = `${path1}-alias`;
 
   const eventId = '33333333-3333-4333-8333-333333333333';
-  const pageId = '44444444-4444-4444-8444-444444444444';
 
   it('setup: insert', async () => {
     await axios.post(`${base}`, {
       eventId,
-      pageId,
       occurredAt: nowIso(),
       rows: [
         {

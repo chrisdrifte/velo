@@ -15,12 +15,10 @@ describe('pages (insert)', () => {
   const path = `/E2E-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
 
   const eventId = '11111111-1111-4111-8111-111111111111';
-  const pageId = '22222222-2222-4222-8222-222222222222';
 
   it('POST /pages → 200 inserts a new version', async () => {
     const body = {
       eventId,
-      pageId,
       occurredAt: nowIso(),
       rows: [
         {
@@ -47,7 +45,6 @@ describe('pages (insert)', () => {
   it('POST /pages with same contentHash → 200 (skipped)', async () => {
     const body = {
       eventId,
-      pageId,
       occurredAt: nowIso(),
       rows: [
         {
@@ -75,7 +72,6 @@ describe('pages (insert)', () => {
     // now insert a fresh version which should trigger pruning of the old one
     const res = await axios.post(base, {
       eventId,
-      pageId,
       occurredAt: nowIso(),
       rows: [
         {
@@ -99,7 +95,6 @@ describe('pages (insert)', () => {
       await expect(
         axios.post(base, {
           eventId,
-          pageId,
           occurredAt: nowIso(),
           rows: [],
         })
@@ -110,7 +105,6 @@ describe('pages (insert)', () => {
       await expect(
         axios.post(base, {
           eventId,
-          pageId,
           occurredAt: nowIso(),
           rows: [
             {
@@ -130,7 +124,6 @@ describe('pages (insert)', () => {
       await expect(
         axios.post(base, {
           eventId,
-          pageId,
           occurredAt: nowIso(),
           rows: [
             {
@@ -150,7 +143,6 @@ describe('pages (insert)', () => {
       await expect(
         axios.post(base, {
           eventId,
-          pageId,
           occurredAt: nowIso(),
           rows: [
             {
