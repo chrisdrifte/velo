@@ -34,17 +34,17 @@ wait_healthy rabbitmq || true
 # setup scripts
 dc up -d ${BUILD_FLAG} db-migrate
 
-# apis
+# storefront
 sleep 2
-dc up -d ${BUILD_FLAG} cms-api pim-api storefront-api
+dc up -d ${BUILD_FLAG} storefront storefront-api storefront-worker
 
-# workers
+# cms
 sleep 2
-dc up -d ${BUILD_FLAG} storefront-worker
+dc up -d ${BUILD_FLAG} cms cms-api 
 
-# frontends
+# pim
 sleep 2
-dc up -d ${BUILD_FLAG} cms pim storefront
+dc up -d ${BUILD_FLAG} pim pim-api 
 
 # dashboards
 sleep 2

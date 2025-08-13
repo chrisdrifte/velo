@@ -168,6 +168,10 @@ services:
       POSTGRES_USER: velo
       POSTGRES_PASSWORD: velo
       POSTGRES_DB: velo
+      RABBITMQ_URL: amqp://velo:velo@rabbitmq:5672
+      RABBITMQ_EXCHANGE: cms.events
+      RABBITMQ_QUEUE: storefront-worker.cms-page-published.v1
+      RABBITMQ_ROUTING_KEY: cms.page.published.v1
       REDIS_URL: redis://redis:6379
       REDIS_KEY_PREFIX: cms_
       NX_DAEMON: "true"
