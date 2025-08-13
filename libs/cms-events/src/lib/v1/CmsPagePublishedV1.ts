@@ -4,7 +4,6 @@ export type CmsPagePublishedV1 = {
   type: 'CmsPagePublished@v1';
   eventId: string; // UUID
   pageId: string; // UUID
-  pageVersion: number; // integer
   name: string;
   data: Record<string, unknown>;
   routes: CmsRouteV1[];

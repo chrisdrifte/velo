@@ -23,7 +23,6 @@ describe('pages (read)', () => {
     await axios.post(`${base}`, {
       eventId,
       pageId,
-      pageVersion: 1,
       occurredAt: nowIso(),
       rows: [
         {
@@ -42,7 +41,6 @@ describe('pages (read)', () => {
     await axios.post(`${base}`, {
       eventId,
       pageId,
-      pageVersion: 2,
       occurredAt: nowIso(),
       rows: [
         {

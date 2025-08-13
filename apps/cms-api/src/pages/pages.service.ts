@@ -97,7 +97,6 @@ export class PagesService {
       type: 'CmsPagePublished@v1',
       eventId,
       pageId: id,
-      pageVersion: 1,
       name: payloadBase.name,
       data: payloadBase.data as Record<string, unknown>,
       routes: payloadBase.routes,

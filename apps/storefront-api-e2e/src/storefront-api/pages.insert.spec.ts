@@ -21,7 +21,6 @@ describe('pages (insert)', () => {
     const body = {
       eventId,
       pageId,
-      pageVersion: 1,
       occurredAt: nowIso(),
       rows: [
         {
@@ -50,7 +49,6 @@ describe('pages (insert)', () => {
     const body = {
       eventId,
       pageId,
-      pageVersion: 2,
       occurredAt: nowIso(),
       rows: [
         {
@@ -80,7 +78,6 @@ describe('pages (insert)', () => {
     const res = await axios.post(base, {
       eventId,
       pageId,
-      pageVersion: 4,
       occurredAt: nowIso(),
       rows: [
         {
@@ -106,7 +103,6 @@ describe('pages (insert)', () => {
         axios.post(base, {
           eventId,
           pageId,
-          pageVersion: 5,
           occurredAt: nowIso(),
           rows: [],
         })
@@ -118,7 +114,6 @@ describe('pages (insert)', () => {
         axios.post(base, {
           eventId,
           pageId,
-          pageVersion: 6,
           occurredAt: nowIso(),
           rows: [
             {
@@ -140,7 +135,6 @@ describe('pages (insert)', () => {
         axios.post(base, {
           eventId,
           pageId,
-          pageVersion: 7,
           occurredAt: nowIso(),
           rows: [
             {
@@ -162,7 +156,6 @@ describe('pages (insert)', () => {
         axios.post(base, {
           eventId,
           pageId,
-          pageVersion: 8,
           occurredAt: nowIso(),
           rows: [
             {
