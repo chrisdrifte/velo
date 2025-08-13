@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-COMPOSE_FILE="${COMPOSE_FILE:-compose.dev.yaml}"
+COMPOSE_FILE="${COMPOSE_FILE:-compose.yml}"
 PROJECT_NAME="${PROJECT_NAME:-velo}"
 BUILD_FLAG="${BUILD_FLAG:-}"
 TIMEOUT="${TIMEOUT:-180}"

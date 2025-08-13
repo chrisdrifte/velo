@@ -8,7 +8,7 @@
     "start": "./scripts/start.sh",
     "stop": "./scripts/stop.sh",
     "dev": "./scripts/stop.sh && scripts/dev.sh",
-    "dev:build": "./scripts/stop.sh && docker compose -f compose.dev.yaml build",
+    "build": "./scripts/stop.sh && docker compose build",
     "lint": "nx run-many -t=lint",
     "typecheck": "nx run-many -t=typecheck",
     "test": "nx run-many -t=test",
