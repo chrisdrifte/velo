@@ -1,11 +1,13 @@
-ARG IMAGE="20-alpine"
+ARG IMAGE="20-bookworm-slim"
 
 FROM node:${IMAGE} AS runtime
 
 WORKDIR /app
 
 USER root
-RUN apk add --no-cache curl
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
 
 RUN chown -R node:node /app
 USER node

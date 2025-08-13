@@ -1,11 +1,13 @@
-ARG IMAGE="20-alpine"
+ARG IMAGE="20-bookworm-slim"
 
 FROM node:${IMAGE} AS development
 
 WORKDIR /app
 
 USER root
-RUN apk add --no-cache curl
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
 
 RUN chown -R node:node /app
 USER node
@@ -50,9 +52,11 @@ ENV VITE_BASE_PATH=$BASE_PATH
 
 RUN NX_DAEMON=false VITE_BASE_PATH=$BASE_PATH npx nx build pim-api --no-cloud --skip-nx-cache
 
-FROM node:20-alpine
+FROM node:20-bookworm-slim
 
-RUN apk add --no-cache curl
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
 
 ARG BASE_PATH
 ENV BASE_PATH=${BASE_PATH%/}/

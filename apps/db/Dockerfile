@@ -1,4 +1,4 @@
-ARG IMAGE="20-alpine"
+ARG IMAGE="20-bookworm-slim"
 
 FROM node:${IMAGE} AS deps
 
@@ -20,7 +20,7 @@ ENV NODE_ENV=production
 RUN NX_DAEMON=false npx nx build db --no-cloud --skip-nx-cache
 
 # --- final stage ---
-FROM node:20-alpine
+FROM node:20-bookworm-slim
 
 ENV NODE_ENV=production
 WORKDIR /app
@@ -29,11 +29,14 @@ COPY --from=builder /app/apps/db/dist/package.json ./package.json
 RUN npm i
 
 COPY --from=builder /app/apps/db/dist/ ./
+
 COPY apps/db/src/migrations ./migrations
 COPY apps/db/src/testdata ./testdata
-
-RUN apk add --no-cache bash
 COPY scripts ./scripts
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends bash \
+    && rm -rf /var/lib/apt/lists/*
 
 ENV MIGRATIONS_DIR=/app/migrations
 ENV TESTDATA_DIR=/app/testdata
