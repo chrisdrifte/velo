@@ -39,7 +39,8 @@
         "libs/i18n-config/*",
         "libs/i18n/*",
         "libs/tracker/*",
-        "libs/rabbitmq/*"
+        "libs/rabbitmq/*",
+        "libs/cms-events/*"
       ]
     },
     {
@@ -106,7 +107,8 @@
         "libs/i18n-config/*",
         "libs/i18n/*",
         "libs/tracker/*",
-        "libs/rabbitmq/*"
+        "libs/rabbitmq/*",
+        "libs/cms-events/*"
       ],
       "options": {
         "typecheck": {

@@ -74,6 +74,9 @@
     },
     {
       "path": "./libs/rabbitmq-amqp"
+    },
+    {
+      "path": "./libs/cms-events"
     }
   ],
   "ts-node": {
