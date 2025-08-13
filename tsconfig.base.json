@@ -17,9 +17,6 @@
     "strict": true,
     "target": "es2022",
     "customConditions": ["development"],
-    "baseUrl": ".",
-    "paths": {
-      "@velo/*": ["libs/*/src/index.ts"]
-    }
+    "baseUrl": "."
   }
 }

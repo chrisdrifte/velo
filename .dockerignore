@@ -1,31 +1,18 @@
-node_modules
+# everything by default
+**
 
-apps/**/dist
-apps/**/.nitro
-apps/**/.output
+# allow manifests into deps/dev layers
+!package.json
+!package-lock.json
+!nx.json
+!tsconfig*.json
+!apps/**/package.json
+!libs/**/package.json
 
-libs/**/dist
-libs/**/.nitro
-libs/***/.output
-
-*.spec.*
-*.test.*
-*.stories.*
-
-.git
-npm-debug.log
-.coverage
-.coverage.*
-.env
-.nx
-.vscode 
-.github 
-.nvmrc
-README.md
-.dockerignore
-.gitignore
-.husky
-.prettierignore
-.prettierrc
-compose*.yaml
-vitest.workspace.ts
+# let builder stage copy full source (COPY . .)
+!apps/**
+!libs/**
+!scripts/**
+!.eslintrc*
+!eslint.config.*
+!vite.config.*

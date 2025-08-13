@@ -52,8 +52,7 @@ fi
 cd "$(dirname "$0")/.."
 
 # clear docker state
-docker compose -f compose.yaml down -v --remove-orphans
-docker compose -f compose.dev.yaml down -v --remove-orphans
+docker compose -v --remove-orphans
 
 # ensure correct file ownership
 sudo chown -R $(id -u):$(id -g) .
@@ -81,7 +80,7 @@ fi
 ./node_modules/.bin/nx run-many --parallel=3 -t lint -- --fix
 
 # restore database
-docker compose -f compose.dev.yaml build --no-cache
+docker compose build --no-cache
 docker compose up --force-recreate --abort-on-container-exit db-migrate
 
 # build dev containers

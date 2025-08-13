@@ -2,6 +2,7 @@
   "name": "@velo/db",
   "version": "0.0.1",
   "private": true,
+  "module": "true",
   "dependencies": {
     "pg": "^8.16.3"
   },
@@ -9,29 +10,26 @@
     "targets": {
       "build": {
         "executor": "@nx/esbuild:esbuild",
-        "outputs": [
-          "{options.outputPath}"
-        ],
-        "defaultConfiguration": "production",
         "options": {
           "platform": "node",
           "outputPath": "apps/db/dist",
           "format": [
-            "cjs"
+            "esm"
           ],
           "bundle": false,
+          "generatePackageJson": false,
           "main": "apps/db/src/index.ts",
           "tsConfig": "apps/db/tsconfig.app.json",
           "assets": [
             {
               "input": "apps/db/src/migrations",
               "glob": "**/*",
-              "output": "apps/db/src/migrations"
+              "output": "migrations"
             },
             {
               "input": "apps/db/src/testdata",
               "glob": "**/*",
-              "output": "apps/db/src/testdata"
+              "output": "testdata"
             },
             {
               "input": "apps/db",
@@ -47,7 +45,6 @@
           }
         },
         "configurations": {
-          "development": {},
           "production": {
             "esbuildOptions": {
               "sourcemap": false,
@@ -55,26 +52,6 @@
                 ".js": ".js"
               }
             }
-          }
-        }
-      },
-      "serve": {
-        "continuous": true,
-        "executor": "@nx/js:node",
-        "defaultConfiguration": "development",
-        "dependsOn": [
-          "build"
-        ],
-        "options": {
-          "buildTarget": "@velo/db:build",
-          "runBuildTargetDependencies": false
-        },
-        "configurations": {
-          "development": {
-            "buildTarget": "@velo/db:build:development"
-          },
-          "production": {
-            "buildTarget": "@velo/db:build:production"
           }
         }
       }

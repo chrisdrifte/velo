@@ -48,4 +48,4 @@ docker network create sentry_net
 
 npm run autofix -- -y
 npm run qa
-npm run dev:build
+npm run start

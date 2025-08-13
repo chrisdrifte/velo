@@ -1,0 +1,19 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "files": [],
+  "include": [],
+  "references": [
+    {
+      "path": "../../libs/helpers"
+    },
+    {
+      "path": "../../libs/cms-events"
+    },
+    {
+      "path": "../../libs/rabbitmq"
+    },
+    {
+      "path": "./tsconfig.app.json"
+    }
+  ]
+}
