@@ -31,11 +31,6 @@ const env = createEnv<['REDIS_URL', 'REDIS_KEY_PREFIX']>(process.env);
         const url = env.required('REDIS_URL');
         const keyPrefix = env.required('REDIS_KEY_PREFIX');
 
-        console.log({
-          url,
-          keyPrefix,
-        });
-
         return {
           store: await redisStore({
             url,
