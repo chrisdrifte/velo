@@ -4,6 +4,9 @@
   "include": [],
   "references": [
     {
+      "path": "../../libs/helpers"
+    },
+    {
       "path": "./tsconfig.app.json"
     }
   ]

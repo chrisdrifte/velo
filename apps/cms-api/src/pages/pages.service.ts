@@ -88,7 +88,7 @@ export class PagesService {
       })),
     };
 
-    const contentHash = sha256Hex(stableStringify(payloadBase));
+    const contentHash = await sha256Hex(stableStringify(payloadBase));
     const eventId = randomUUID();
     const nowIso = new Date().toISOString();
 
