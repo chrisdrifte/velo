@@ -17,9 +17,6 @@ export class Page {
   @Column({ type: 'jsonb' })
   data!: Record<string, unknown>;
 
-  @Column({ type: 'boolean', name: 'is_canonical', default: false })
-  isCanonical!: boolean;
-
   @Column({ type: 'text', name: 'content_hash' })
   contentHash!: string;
 

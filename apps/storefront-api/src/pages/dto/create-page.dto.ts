@@ -1,5 +1,4 @@
 import {
-  IsBoolean,
   IsISO8601,
   IsNotEmpty,
   IsString,
@@ -85,10 +84,6 @@ export class CreatePageDto {
   })
   @IsPlainObject()
   data!: Record<string, unknown>;
-
-  @ApiProperty({ example: true })
-  @IsBoolean()
-  isCanonical!: boolean;
 
   @ApiProperty({ example: 'a21f...<64 hex>...' })
   @IsString()

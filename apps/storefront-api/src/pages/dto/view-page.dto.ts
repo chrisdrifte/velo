@@ -20,9 +20,6 @@ export class ViewPageDto {
   })
   data!: Record<string, unknown>;
 
-  @ApiProperty({ example: true })
-  isCanonical!: boolean;
-
   @ApiProperty({ example: 'a21f...<64 hex>...' })
   contentHash!: string;
 

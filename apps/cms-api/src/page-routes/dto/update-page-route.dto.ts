@@ -1,5 +1,4 @@
 import {
-  IsBoolean,
   IsOptional,
   IsString,
   IsUUID,
@@ -61,9 +60,4 @@ export class UpdatePageRouteDto {
   @IsOptional()
   @IsUUID('4')
   pageId?: string;
-
-  @ApiPropertyOptional({ example: true })
-  @IsOptional()
-  @IsBoolean()
-  isCanonical?: boolean;
 }

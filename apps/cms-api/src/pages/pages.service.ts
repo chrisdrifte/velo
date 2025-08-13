@@ -70,7 +70,7 @@ export class PagesService {
 
     const routes = await this.routesRepository.find({
       where: { pageId: id },
-      select: ['language', 'path', 'isCanonical', 'pageId'],
+      select: ['language', 'path', 'pageId'],
       order: { language: 'ASC', path: 'ASC' },
     });
 
@@ -85,7 +85,6 @@ export class PagesService {
       routes: routes.map((r) => ({
         language: r.language,
         path: r.path,
-        isCanonical: r.isCanonical,
       })),
     };
 
@@ -96,7 +95,6 @@ export class PagesService {
     const event: CmsPagePublishedV1 = {
       type: 'CmsPagePublished@v1',
       eventId,
-      pageId: id,
       name: payloadBase.name,
       data: payloadBase.data as Record<string, unknown>,
       routes: payloadBase.routes,

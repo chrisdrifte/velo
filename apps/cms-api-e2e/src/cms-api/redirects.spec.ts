@@ -93,7 +93,6 @@ describe('redirects', () => {
         language: lang,
         path: conflictPath,
         pageId,
-        isCanonical: true,
       });
 
       await expect(

@@ -5,7 +5,6 @@ INSERT INTO storefront_pages (
   path,
   name,
   data,
-  is_canonical,
   content_hash,
   published_at
 )
@@ -16,7 +15,6 @@ VALUES
     '/seed-home',
     'Seed Home',
     '{"content":[{"type":"HeadingBlock","props":{"children":"Welcome to the seeded home page","id":"h1"}}],"root":{}}'::jsonb,
-    TRUE,
     repeat('a', 64),
     CURRENT_TIMESTAMP
   ),
@@ -26,7 +24,6 @@ VALUES
     '/semilla-inicio',
     'Semilla Inicio',
     '{"content":[{"type":"HeadingBlock","props":{"children":"Bienvenido a la página de inicio sembrada","id":"h1"}}],"root":{}}'::jsonb,
-    TRUE,
     repeat('b', 64),
     CURRENT_TIMESTAMP
   )

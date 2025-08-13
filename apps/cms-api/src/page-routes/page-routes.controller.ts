@@ -30,20 +30,11 @@ export class PageRoutesController {
     required: true,
     type: CreatePageRouteDto,
     examples: {
-      canonical: {
-        summary: 'Canonical route',
+      route: {
+        summary: 'Route',
         value: {
           language: 'en',
           path: '/Bikes/Road',
-          pageId: '11111111-1111-4111-8111-111111111111',
-          isCanonical: true,
-        },
-      },
-      alias: {
-        summary: 'Alias route (non-canonical)',
-        value: {
-          language: 'en',
-          path: '/Bikes/Road-Bikes',
           pageId: '11111111-1111-4111-8111-111111111111',
         },
       },
@@ -74,9 +65,8 @@ export class PageRoutesController {
             format: 'uuid',
             example: '11111111-1111-4111-8111-111111111111',
           },
-          isCanonical: { type: 'boolean', example: true },
         },
-        required: ['id', 'language', 'path', 'pageId', 'isCanonical'],
+        required: ['id', 'language', 'path', 'pageId'],
         additionalProperties: false,
       },
     },
@@ -109,10 +99,6 @@ export class PageRoutesController {
     required: true,
     type: UpdatePageRouteDto,
     examples: {
-      makeCanonical: {
-        summary: 'Make canonical',
-        value: { isCanonical: true },
-      },
       retargetPage: {
         summary: 'Point to another page',
         value: { pageId: '22222222-2222-4222-8222-222222222222' },

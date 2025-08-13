@@ -1,14 +1,11 @@
 import {
   ArrayNotEmpty,
   IsArray,
-  IsBoolean,
   IsISO8601,
-  IsInt,
   IsNotEmpty,
   IsString,
   IsUUID,
   Matches,
-  Min,
   ValidateNested,
   registerDecorator,
 } from 'class-validator';
@@ -92,10 +89,6 @@ export class InsertRowDto {
   })
   @IsPlainObject()
   data!: Record<string, unknown>;
-
-  @ApiProperty({ example: true })
-  @IsBoolean()
-  isCanonical!: boolean;
 
   @ApiProperty({
     example: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',

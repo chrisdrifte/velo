@@ -12,7 +12,4 @@ export class ViewPageRouteDto {
 
   @ApiProperty({ example: '11111111-1111-4111-8111-111111111111' })
   pageId!: string;
-
-  @ApiProperty({ example: true })
-  isCanonical!: boolean;
 }
