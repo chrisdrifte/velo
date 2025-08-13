@@ -101,9 +101,13 @@ All core integrations will be open source and self-hosted, including:
 
 # Tooling
 
-### [Traefik](./apps/cms/)
+### Traefik
 
 - http://dev.shopvelo.io:8080/
+
+### RabbitMQ
+
+- http://rabbitmq.shopvelo.io:15672
 
 # Tech stack
 
@@ -115,7 +119,7 @@ Velo aims to deliver a clean architecture with a focused yet modern tech stack.
 - Code: git, npm, nx, vite, typescript, esm
 - DB: postgres, redis
 - Storage: imgproxy, google cloud storage
-- Events: nats, jetstream
+- Events: RabbitMQ
 - Docs: Storybook, OpenAPI/Swagger
 - Test: Playwright, Loki, vitest
 - Logs: Sentry

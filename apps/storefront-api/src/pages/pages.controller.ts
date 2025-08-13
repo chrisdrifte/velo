@@ -51,6 +51,6 @@ export class PagesController {
   @Get('sitemap/:language')
   @ApiParam({ name: 'language', example: 'en-GB' })
   sitemap(@Param('language') language: string) {
-    return this.pagesService.listCanonical(language);
+    return this.pagesService.list(language);
   }
 }

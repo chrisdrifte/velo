@@ -26,30 +26,26 @@ const createTestPage = async () => {
 
 describe('page-routes', () => {
   let pageId: string;
-  let routeIdCanonical: string;
-  let routeIdAlias: string;
+  let routeId: string;
   const lang = 'en';
-  const pathCanonical = genPath('E2E-Route-Can');
-  const pathAlias = genPath('E2E-Route-Alias');
+  const path = genPath('E2E-Route');
 
   beforeAll(async () => {
     pageId = await createTestPage();
   });
 
-  it('POST /page-routes (canonical) → 201', async () => {
+  it('POST /page-routes → 201', async () => {
     const res = await axios.post('/page-routes', {
       language: lang,
-      path: pathCanonical,
+      path: path,
       pageId,
-      isCanonical: true,
     });
     expect(res.status).toBe(201);
     expect(isUuidV4(res.data.id)).toBe(true);
     expect(res.data.language).toBe(lang);
-    expect(res.data.path).toBe(pathCanonical);
+    expect(res.data.path).toBe(path);
     expect(res.data.pageId).toBe(pageId);
-    expect(res.data.isCanonical).toBe(true);
-    routeIdCanonical = res.data.id;
+    routeId = res.data.id;
   });
 
   it('GET /page-routes → 200 and includes created route', async () => {
@@ -59,46 +55,27 @@ describe('page-routes', () => {
     expect(
       res.data.some(
         (r: any) =>
-          r.id === routeIdCanonical &&
+          r.id === routeId &&
           r.language === lang &&
-          r.path === pathCanonical &&
-          r.pageId === pageId &&
-          r.isCanonical === true
+          r.path === path &&
+          r.pageId === pageId
       )
     ).toBe(true);
   });
 
   it('GET /page-routes/:id → 200', async () => {
-    const res = await axios.get(`/page-routes/${routeIdCanonical}`);
+    const res = await axios.get(`/page-routes/${routeId}`);
     expect(res.status).toBe(200);
-    expect(res.data.id).toBe(routeIdCanonical);
-  });
-
-  it('POST /page-routes (alias, non-canonical) → 201', async () => {
-    const res = await axios.post('/page-routes', {
-      language: lang,
-      path: pathAlias,
-      pageId,
-      isCanonical: false,
-    });
-    expect(res.status).toBe(201);
-    expect(res.data.isCanonical).toBe(false);
-    routeIdAlias = res.data.id;
+    expect(res.data.id).toBe(routeId);
   });
 
   it('PATCH /page-routes/:id change path → 200', async () => {
-    const newAlias = genPath('E2E-Route-Alias2');
-    const res = await axios.patch(`/page-routes/${routeIdAlias}`, {
-      path: newAlias,
+    const newPath = genPath('E2E-Route2');
+    const res = await axios.patch(`/page-routes/${routeId}`, {
+      path: newPath,
     });
     expect(res.status).toBe(200);
-    expect(res.data.path).toBe(newAlias);
-  });
-
-  it('PATCH /page-routes/:id try to make second canonical → 409', async () => {
-    await expect(
-      axios.patch(`/page-routes/${routeIdAlias}`, { isCanonical: true })
-    ).rejects.toMatchObject({ response: { status: 409 } });
+    expect(res.data.path).toBe(newPath);
   });
 
   describe('negative', () => {
@@ -106,9 +83,8 @@ describe('page-routes', () => {
       await expect(
         axios.post('/page-routes', {
           language: lang,
-          path: pathCanonical,
+          path: path,
           pageId,
-          isCanonical: false,
         })
       ).rejects.toMatchObject({ response: { status: 409 } });
     });
@@ -119,7 +95,6 @@ describe('page-routes', () => {
           language: lang,
           path: 'no-slash',
           pageId,
-          isCanonical: false,
         })
       ).rejects.toMatchObject({ response: { status: 400 } });
     });

@@ -1,14 +1,11 @@
 import {
   ArrayNotEmpty,
   IsArray,
-  IsBoolean,
   IsISO8601,
-  IsInt,
   IsNotEmpty,
   IsString,
   IsUUID,
   Matches,
-  Min,
   ValidateNested,
   registerDecorator,
 } from 'class-validator';
@@ -93,10 +90,6 @@ export class InsertRowDto {
   @IsPlainObject()
   data!: Record<string, unknown>;
 
-  @ApiProperty({ example: true })
-  @IsBoolean()
-  isCanonical!: boolean;
-
   @ApiProperty({
     example: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
   })
@@ -117,11 +110,6 @@ export class InsertPagesDto {
   @ApiProperty({ example: '22222222-2222-4222-8222-222222222222' })
   @IsUUID('4')
   pageId!: string;
-
-  @ApiProperty({ example: 1 })
-  @IsInt()
-  @Min(0)
-  pageVersion!: number;
 
   @ApiProperty({ example: '2025-08-12T16:45:01Z' })
   @IsISO8601()

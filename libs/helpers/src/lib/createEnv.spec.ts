@@ -26,7 +26,7 @@ describe('createEnv (generic)', () => {
     withEnv(
       { API_URL: 'http://example.test/api', DATA_DOMAIN: 'example.test' },
       () => {
-        const env = createEnv<['API_URL', 'DATA_DOMAIN']>();
+        const env = createEnv<['API_URL', 'DATA_DOMAIN']>(import.meta.env);
         expect(env.required('API_URL')).toBe('http://example.test/api');
         expect(env.required('DATA_DOMAIN')).toBe('example.test');
       }
@@ -35,7 +35,7 @@ describe('createEnv (generic)', () => {
 
   it('required throws when missing', () => {
     withEnv({ API_URL: undefined }, () => {
-      const env = createEnv<['API_URL']>();
+      const env = createEnv<['API_URL']>(import.meta.env);
       expect(() => env.required('API_URL')).toThrowError(
         /Missing environment variable: API_URL/
       );
@@ -44,27 +44,27 @@ describe('createEnv (generic)', () => {
 
   it('optional returns undefined when missing', () => {
     withEnv({ TOKEN: undefined }, () => {
-      const env = createEnv<['TOKEN']>();
+      const env = createEnv<['TOKEN']>(import.meta.env);
       expect(env.optional('TOKEN')).toBeUndefined();
     });
   });
 
   it('optional returns the value when present', () => {
     withEnv({ TOKEN: 'abc123' }, () => {
-      const env = createEnv<['TOKEN']>();
+      const env = createEnv<['TOKEN']>(import.meta.env);
       expect(env.optional('TOKEN')).toBe('abc123');
     });
   });
 
   it('uses process.env by default', () => {
     withEnv({ TEST_ENV_DEFAULT: 'works' }, () => {
-      const env = createEnv<['TEST_ENV_DEFAULT']>();
+      const env = createEnv<['TEST_ENV_DEFAULT']>(import.meta.env);
       expect(env.required('TEST_ENV_DEFAULT')).toBe('works');
     });
   });
 
   it('is immutable (frozen API object)', () => {
-    const env = createEnv<['X']>();
+    const env = createEnv<['X']>(import.meta.env);
     expect(Object.isFrozen(env)).toBe(true);
 
     const desc = Object.getOwnPropertyDescriptor(env, 'required');

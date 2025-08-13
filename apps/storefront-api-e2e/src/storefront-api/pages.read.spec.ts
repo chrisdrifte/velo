@@ -18,12 +18,10 @@ describe('pages (read)', () => {
   const eventId = '33333333-3333-4333-8333-333333333333';
   const pageId = '44444444-4444-4444-8444-444444444444';
 
-  it('setup: insert a canonical and a non-canonical version', async () => {
-    // canonical
+  it('setup: insert', async () => {
     await axios.post(`${base}`, {
       eventId,
       pageId,
-      pageVersion: 1,
       occurredAt: nowIso(),
       rows: [
         {
@@ -31,27 +29,7 @@ describe('pages (read)', () => {
           path: path1,
           name: 'Sobre nosotros',
           data: sampleData('Hola'),
-          isCanonical: true,
           contentHash: hex64('a'),
-          publishedAt: nowIso(),
-        },
-      ],
-    });
-
-    // alias (non-canonical)
-    await axios.post(`${base}`, {
-      eventId,
-      pageId,
-      pageVersion: 2,
-      occurredAt: nowIso(),
-      rows: [
-        {
-          language: lang,
-          path: path2,
-          name: 'Sobre nosotros (alias)',
-          data: sampleData('Hola alias'),
-          isCanonical: false,
-          contentHash: hex64('b'),
           publishedAt: nowIso(),
         },
       ],
@@ -70,23 +48,20 @@ describe('pages (read)', () => {
         path: path1,
         name: expect.any(String),
         data: expect.any(Object),
-        isCanonical: true,
         contentHash: expect.any(String),
         publishedAt: expect.any(String),
       })
     );
   });
 
-  it('GET /pages/sitemap/:language → 200 includes only canonical paths', async () => {
+  it('GET /pages/sitemap/:language → 200', async () => {
     const res = await axios.get(`${base}/sitemap/${lang}`);
 
     expect(res.status).toBe(200);
     expect(Array.isArray(res.data)).toBe(true);
 
-    const hasCanonical = res.data.some((r: any) => r.path === path1);
-    const hasAlias = res.data.some((r: any) => r.path === path2);
+    const hasPage = res.data.some((r: any) => r.path === path1);
 
-    expect(hasCanonical).toBe(true);
-    expect(hasAlias).toBe(false);
+    expect(hasPage).toBe(true);
   });
 });

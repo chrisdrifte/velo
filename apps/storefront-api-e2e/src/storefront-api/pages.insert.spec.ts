@@ -21,7 +21,6 @@ describe('pages (insert)', () => {
     const body = {
       eventId,
       pageId,
-      pageVersion: 1,
       occurredAt: nowIso(),
       rows: [
         {
@@ -29,7 +28,6 @@ describe('pages (insert)', () => {
           path,
           name: 'About Us',
           data: sampleData('Hello'),
-          isCanonical: true,
           contentHash: hex64('a'),
           publishedAt: nowIso(),
         },
@@ -50,7 +48,6 @@ describe('pages (insert)', () => {
     const body = {
       eventId,
       pageId,
-      pageVersion: 2,
       occurredAt: nowIso(),
       rows: [
         {
@@ -58,7 +55,6 @@ describe('pages (insert)', () => {
           path,
           name: 'About Us',
           data: sampleData('Hello again'),
-          isCanonical: true,
           contentHash: hex64('a'), // unchanged
           publishedAt: nowIso(),
         },
@@ -80,7 +76,6 @@ describe('pages (insert)', () => {
     const res = await axios.post(base, {
       eventId,
       pageId,
-      pageVersion: 4,
       occurredAt: nowIso(),
       rows: [
         {
@@ -88,7 +83,6 @@ describe('pages (insert)', () => {
           path,
           name: 'About Us (Fresh)',
           data: sampleData('Fresh'),
-          isCanonical: true,
           contentHash: hex64('c'),
           publishedAt: nowIso(),
         },
@@ -106,7 +100,6 @@ describe('pages (insert)', () => {
         axios.post(base, {
           eventId,
           pageId,
-          pageVersion: 5,
           occurredAt: nowIso(),
           rows: [],
         })
@@ -118,7 +111,6 @@ describe('pages (insert)', () => {
         axios.post(base, {
           eventId,
           pageId,
-          pageVersion: 6,
           occurredAt: nowIso(),
           rows: [
             {
@@ -126,7 +118,6 @@ describe('pages (insert)', () => {
               path: '/x',
               name: 'Bad',
               data: {},
-              isCanonical: false,
               contentHash: hex64('d'),
               publishedAt: nowIso(),
             },
@@ -140,7 +131,6 @@ describe('pages (insert)', () => {
         axios.post(base, {
           eventId,
           pageId,
-          pageVersion: 7,
           occurredAt: nowIso(),
           rows: [
             {
@@ -148,7 +138,6 @@ describe('pages (insert)', () => {
               path: 'nope',
               name: 'Bad',
               data: {},
-              isCanonical: false,
               contentHash: hex64('e'),
               publishedAt: nowIso(),
             },
@@ -162,7 +151,6 @@ describe('pages (insert)', () => {
         axios.post(base, {
           eventId,
           pageId,
-          pageVersion: 8,
           occurredAt: nowIso(),
           rows: [
             {
@@ -170,7 +158,6 @@ describe('pages (insert)', () => {
               path: '/x',
               name: 'Bad',
               data: {},
-              isCanonical: false,
               contentHash: 'not-64-hex',
               publishedAt: nowIso(),
             },

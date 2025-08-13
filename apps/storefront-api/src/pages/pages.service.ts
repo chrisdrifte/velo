@@ -34,7 +34,6 @@ export class PagesService {
           path: r.path,
           name: r.name,
           data: r.data,
-          isCanonical: r.isCanonical,
           contentHash: r.contentHash,
           publishedAt: new Date(r.publishedAt),
         });
@@ -54,7 +53,6 @@ export class PagesService {
     path: string;
     name: string;
     data: Record<string, unknown>;
-    isCanonical: boolean;
     contentHash: string;
     publishedAt: string;
   }> {
@@ -71,18 +69,15 @@ export class PagesService {
       path: row.path,
       name: row.name,
       data: (row as unknown as { data?: Record<string, unknown> }).data ?? {},
-      isCanonical: row.isCanonical,
       contentHash: row.contentHash,
       publishedAt: row.publishedAt.toISOString(),
     };
   }
 
-  async listCanonical(
-    language: string
-  ): Promise<Array<{ path: string; name: string }>> {
+  async list(language: string): Promise<Array<{ path: string; name: string }>> {
     const rows = await this.repo
       .createQueryBuilder('p')
-      .where('p.language = :language AND p.isCanonical = true', { language })
+      .where('p.language = :language', { language })
       .select([
         'p.path AS path',
         'p.name AS name',

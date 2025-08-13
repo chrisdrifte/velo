@@ -38,7 +38,9 @@
         "libs/puck-config/*",
         "libs/i18n-config/*",
         "libs/i18n/*",
-        "libs/tracker/*"
+        "libs/tracker/*",
+        "libs/rabbitmq/*",
+        "libs/cms-events/*"
       ]
     },
     {
@@ -104,7 +106,9 @@
         "libs/puck-config/*",
         "libs/i18n-config/*",
         "libs/i18n/*",
-        "libs/tracker/*"
+        "libs/tracker/*",
+        "libs/rabbitmq/*",
+        "libs/cms-events/*"
       ],
       "options": {
         "typecheck": {

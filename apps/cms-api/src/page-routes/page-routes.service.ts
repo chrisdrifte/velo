@@ -29,7 +29,6 @@ export class PageRoutesService {
       language: r.language,
       path: r.path,
       pageId: r.pageId,
-      isCanonical: !!r.isCanonical,
     };
   }
 
@@ -47,7 +46,6 @@ export class PageRoutesService {
       language: dto.language,
       path: dto.path,
       pageId: dto.pageId,
-      isCanonical: dto.isCanonical ?? false,
     });
 
     try {
@@ -62,11 +60,6 @@ export class PageRoutesService {
             'A page route already exists for this language and path.'
           );
         }
-        if (constraint === 'uq_cms_page_routes_canonical_per_lang_page') {
-          throw new ConflictException(
-            'Canonical route already exists for this language and page.'
-          );
-        }
       }
       throw err;
     }
@@ -78,7 +71,6 @@ export class PageRoutesService {
       language: string;
       path: string;
       pageId: string;
-      isCanonical: boolean;
     }>
   > {
     const rows = await this.routesRepo.find({
@@ -89,7 +81,6 @@ export class PageRoutesService {
       language: r.language,
       path: r.path,
       pageId: r.pageId,
-      isCanonical: !!r.isCanonical,
     }));
   }
 
@@ -128,7 +119,6 @@ export class PageRoutesService {
     if (dto.language !== undefined) entity.language = dto.language;
     if (dto.path !== undefined) entity.path = dto.path;
     if (dto.pageId !== undefined) entity.pageId = dto.pageId;
-    if (dto.isCanonical !== undefined) entity.isCanonical = dto.isCanonical;
 
     try {
       const saved = await this.routesRepo.save(entity);
@@ -136,14 +126,7 @@ export class PageRoutesService {
     } catch (err: unknown) {
       const code = getPgCode(err);
       const constraint = getPgConstraint(err);
-      if (
-        code === PG_UNIQUE_VIOLATION &&
-        constraint === 'uq_cms_page_routes_canonical_per_lang_page'
-      ) {
-        throw new ConflictException(
-          'Canonical route already exists for this language and page.'
-        );
-      }
+
       if (
         code === PG_UNIQUE_VIOLATION &&
         constraint === 'uq_cms_page_routes_lang_path'
