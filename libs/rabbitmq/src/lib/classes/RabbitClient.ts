@@ -33,7 +33,6 @@ export class RabbitClient {
       this.pubChannel = undefined;
       this.subChannel = undefined;
     });
-    this.connection.on('error', () => {});
   }
 
   private async getPubChannel(): Promise<ConfirmChannel> {
@@ -125,7 +124,9 @@ export class RabbitClient {
           if (m.properties.contentType === 'application/json') {
             body = JSON.parse(m.content.toString('utf8'));
           }
-        } catch {}
+        } catch {
+          // do nothing
+        }
 
         try {
           await handler({ body, raw: m, ack, nack });

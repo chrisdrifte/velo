@@ -12,5 +12,15 @@
   },
   "include": ["src/**/*.ts"],
   "exclude": ["eslint.config.js", "eslint.config.cjs", "eslint.config.mjs"],
-  "references": []
+  "references": [
+    {
+      "path": "../../libs/helpers/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/cms-events/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/rabbitmq/tsconfig.lib.json"
+    }
+  ]
 }

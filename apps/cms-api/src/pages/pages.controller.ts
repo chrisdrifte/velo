@@ -15,6 +15,7 @@ import {
   ApiBody,
   ApiNotFoundResponse,
   ApiOkResponse,
+  ApiOperation,
   ApiParam,
 } from '@nestjs/swagger';
 import { ViewPageDto } from './dto/view-page.dto';
@@ -119,5 +120,24 @@ export class PagesController {
       throw new NotFoundException(`Page with ID ${id} not found`);
     }
     return page;
+  }
+
+  @Post(':id/publish')
+  @ApiOperation({ summary: 'Publish a CMS page and emit CmsPagePublished@v1' })
+  @ApiParam({
+    name: 'id',
+    description: 'Page ID (UUID v4)',
+    example: 'e78e0c5a-1869-4d3b-9918-365c5652d3ed',
+    schema: { type: 'string', format: 'uuid' },
+  })
+  async publishPage(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string
+  ) {
+    // throws NotFoundException if page missing
+    const event = await this.pagesService.publishPage(id);
+    return {
+      message: 'Published',
+      event,
+    };
   }
 }

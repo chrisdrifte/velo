@@ -73,10 +73,10 @@
       "path": "./apps/storefront-api"
     },
     {
-      "path": "./libs/rabbitmq-amqp"
+      "path": "./libs/cms-events"
     },
     {
-      "path": "./libs/cms-events"
+      "path": "./libs/rabbitmq"
     }
   ],
   "ts-node": {
