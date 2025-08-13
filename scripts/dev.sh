@@ -28,6 +28,7 @@ wait_healthy() {
 # infra
 dc up -d ${BUILD_FLAG} traefik postgres redis
 wait_healthy postgres || true
+wait_healthy redis || true
 
 # apis
 sleep 1

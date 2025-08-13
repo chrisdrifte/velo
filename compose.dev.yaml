@@ -83,6 +83,14 @@ services:
   redisinsight:
     image: redis/redisinsight:latest
     restart: unless-stopped
+    environment:
+      RI_ACCEPT_TERMS_AND_CONDITIONS: "true"
+      RI_REDIS_HOST: "redis"
+      RI_REDIS_PORT: "6379"
+      RI_REDIS_ALIAS: "Velo"
+      RI_DATABASE_MANAGEMENT: "false"
+    volumes:
+      - redisinsight-data:/data
     ports:
       - "5540:5540"
     networks:
@@ -337,6 +345,7 @@ volumes:
   plausible-data:
   rabbitmq-data:
   redis-data:
+  redisinsight-data:
 
 networks:
   traefik:
