@@ -1,9 +1,9 @@
 import './instrument';
 
 import { RabbitClient } from '@velo/rabbitmq';
-import { StorefrontApiClient } from './infra/StorefrontApiClient.js';
+import { StorefrontApiClient } from './classes/StorefrontApiClient.js';
 import { env } from './env.js';
-import { startConsumer } from './amqp/startConsumer.js';
+import { startConsumer } from './helpers/startConsumer.js';
 
 async function bootstrap() {
   const rabbitUrl = env.required('RABBITMQ_URL');

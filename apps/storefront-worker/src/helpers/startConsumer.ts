@@ -1,9 +1,9 @@
 import { type Binding } from '@velo/rabbitmq';
 import type { CmsPagePublishedV1 } from '@velo/cms-events';
 import { isRecord } from '@velo/helpers';
-import { mapEventToInsertPages } from '../domain/mapEventToInsertPages.js';
-import { verifyContentHash } from '../domain/verifyContentHash.js';
-import type { ConsumerDeps } from './ConsumerDeps.js';
+import { mapEventToInsertPages } from './mapEventToInsertPages.js';
+import { verifyContentHash } from './verifyContentHash.js';
+import type { ConsumerDeps } from '../types/ConsumerDeps.js';
 
 export async function startConsumer(
   deps: ConsumerDeps

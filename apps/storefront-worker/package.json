@@ -56,18 +56,6 @@
             "buildTarget": "@velo/storefront-worker:build:production"
           }
         }
-      },
-      "test": {
-        "executor": "nx:run-commands",
-        "options": {
-          "command": "vitest run"
-        }
-      },
-      "test:watch": {
-        "executor": "nx:run-commands",
-        "options": {
-          "command": "vitest"
-        }
       }
     }
   }

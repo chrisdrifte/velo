@@ -1,5 +1,5 @@
 import { RabbitClient } from '@velo/rabbitmq';
-import { StorefrontApiClient } from '../infra/StorefrontApiClient.js';
+import { StorefrontApiClient } from '../classes/StorefrontApiClient.js';
 
 export type ConsumerDeps = {
   rabbit: RabbitClient;
