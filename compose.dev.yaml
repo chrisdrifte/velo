@@ -308,7 +308,6 @@ services:
       POSTGRES_DB: velo
       REDIS_URL: redis://redis:6379
       REDIS_KEY_PREFIX: storefront_
-      DEBUG: ioredis:*
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=velo_traefik"
