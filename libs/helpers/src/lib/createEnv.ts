@@ -1,17 +1,10 @@
-/// <reference types="vite/client" />
+// env.ts (shared lib)
 
 type TupleStr = readonly string[];
 type KeyOf<K extends TupleStr> = K[number];
 type AnyEnv = Record<string, string | undefined>;
 
-function runtimeEnv(): AnyEnv {
-  return typeof window === 'undefined'
-    ? (process.env as AnyEnv)
-    : (import.meta as unknown as { env: AnyEnv }).env;
-}
-
-export function createEnv<K extends TupleStr>() {
-  const env = runtimeEnv();
+export function createEnv<K extends TupleStr>(env: AnyEnv) {
   const get = (key: KeyOf<K>) => env[key];
 
   return Object.freeze({
