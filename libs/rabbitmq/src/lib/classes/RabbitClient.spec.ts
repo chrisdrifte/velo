@@ -9,35 +9,22 @@ type ConsumeMsg = {
   properties: { contentType?: string };
 } & Record<string, unknown>;
 
-// ✅ Declare it at module scope so both the mock and tests can see it
-let consumeCallback: ((m: ConsumeMsg | null) => void) | undefined;
+// Make this visible to tests so they can trigger the wrapped callback:
+let consumeCallback:
+  | ((m: ConsumeMsg | null) => Promise<void> | void)
+  | undefined;
 
 // --- amqplib mock ------------------------------------------------------------
-const publishMock = vi.fn<
-  (
-    ex: string,
-    key: string,
-    body: Buffer,
-    options?: Record<string, unknown>
-  ) => boolean
->(() => true);
-const waitForConfirmsMock = vi.fn<() => Promise<void>>(async () => {});
-const prefetchMock = vi.fn<(count: number, global?: boolean) => Promise<void>>(
-  async () => {}
-);
-const assertExchangeMock = vi.fn<
-  (
-    ex: string,
-    type: 'topic' | 'direct' | 'fanout' | 'headers',
-    opts: { durable?: boolean }
-  ) => Promise<any>
->(async () => ({
+const publishMock = vi.fn(() => true);
+const waitForConfirmsMock = vi.fn(async () => {});
+const prefetchMock = vi.fn(async () => {});
+const assertExchangeMock = vi.fn(async () => ({
   exchange: 'ex',
   queue: '',
   messageCount: 0,
   consumerCount: 0,
 }));
-const confirmCloseMock = vi.fn<() => Promise<void>>(async () => {});
+const confirmCloseMock = vi.fn(async () => {});
 
 const confirmChannel = {
   publish: publishMock,
@@ -47,31 +34,29 @@ const confirmChannel = {
   close: confirmCloseMock,
 };
 
-const subPrefetchMock = vi.fn<(count: number) => Promise<void>>(async () => {});
-const assertQueueMock = vi.fn<
-  (
-    queue: string,
-    options: { durable?: boolean; arguments?: Record<string, unknown> }
-  ) => Promise<any>
->(async () => ({ queue: 'q', messageCount: 0, consumerCount: 0 }));
-const bindQueueMock = vi.fn<
-  (queue: string, ex: string, key: string) => Promise<void>
->(async () => {});
-const consumeMock = vi.fn<
-  (
-    queue: string,
-    cb: (m: ConsumeMsg | null) => void
-  ) => Promise<{ consumerTag: string }>
->(async (_queue, cb) => {
-  // ✅ Capture the callback for tests to trigger
-  consumeCallback = cb;
-  return { consumerTag: 'ctag' };
-});
-const ackMock = vi.fn<(msg: any) => void>(() => {});
-const nackMock = vi.fn<(msg: any, allUpTo: boolean, requeue: boolean) => void>(
-  () => {}
+const subPrefetchMock = vi.fn(async () => {});
+const assertQueueMock = vi.fn(async () => ({
+  queue: 'q',
+  messageCount: 0,
+  consumerCount: 0,
+}));
+const bindQueueMock = vi.fn(async () => {});
+const ackMock = vi.fn(() => {});
+const nackMock = vi.fn(() => {});
+const subCloseMock = vi.fn(async () => {});
+
+// IMPORTANT: capture the *wrapped* callback that RabbitClient passes into amqplib.
+// Then tests can call `await consumeCallback!(msg)` to execute RabbitClient’s
+// try/catch which calls `nack(false)`.
+const consumeMock = vi.fn(
+  async (
+    _queue: string,
+    cb: (m: ConsumeMsg | null) => Promise<void> | void
+  ) => {
+    consumeCallback = cb;
+    return { consumerTag: 'ctag' };
+  }
 );
-const subCloseMock = vi.fn<() => Promise<void>>(async () => {});
 
 const subChannel = {
   prefetch: subPrefetchMock,
@@ -100,7 +85,7 @@ const URL = 'amqp://guest:guest@localhost:5672';
 
 beforeEach(() => {
   vi.clearAllMocks();
-  consumeCallback = undefined; // ✅ reset between tests
+  consumeCallback = undefined;
 });
 
 describe('RabbitClient', () => {
@@ -178,7 +163,9 @@ describe('RabbitClient', () => {
     expect(connection.createConfirmChannel).toHaveBeenCalledTimes(1);
     expect(publishMock).toHaveBeenCalledTimes(1);
 
-    const [exchange, routingKey, body, options] = publishMock.mock.calls[0];
+    const call = publishMock.mock.calls[0];
+
+    const [exchange, routingKey, body, options] = call as any;
     expect(exchange).toBe('cms.events');
     expect(routingKey).toBe('cms.page.published.v1');
     expect(Buffer.isBuffer(body)).toBe(true);
@@ -234,7 +221,7 @@ describe('RabbitClient', () => {
       fields: {},
     };
 
-    consumeCallback!(msg);
+    await consumeCallback!(msg);
 
     expect(nackMock).toHaveBeenCalledWith(expect.any(Object), false, false);
   });

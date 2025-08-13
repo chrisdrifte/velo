@@ -1,5 +1,3 @@
-export * from './lib/createRabbitClient.js';
-
 export * from './lib/classes/RabbitClient.js';
 
 export * from './lib/types/Binding.js';
