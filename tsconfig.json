@@ -71,6 +71,9 @@
     },
     {
       "path": "./apps/storefront-api"
+    },
+    {
+      "path": "./libs/rabbitmq-amqp"
     }
   ],
   "ts-node": {
