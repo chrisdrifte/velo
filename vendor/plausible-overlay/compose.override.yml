@@ -1,0 +1,50 @@
+services:
+  plausible:
+    env_file:
+      - ../plausible-overlay/.env
+    ports:
+      - "9999:8000"
+    networks:
+      - plausible_net
+    depends_on:
+      - plausible_db
+      - plausible_events_db
+
+  plausible_db:
+    environment:
+      POSTGRES_USER: plausible
+      POSTGRES_PASSWORD: plausible
+      POSTGRES_DB: plausible
+    env_file:
+      - ../plausible-overlay/.env
+    networks:
+      - plausible_net
+    volumes:
+      - plausible-db-data:/var/lib/postgresql/data
+
+  plausible_events_db:
+    env_file:
+      - ../plausible-overlay/.env
+    networks:
+      - plausible_net
+    volumes:
+      - plausible-clickhouse-data:/var/lib/clickhouse
+      - plausible-clickhouse-logs:/var/log/clickhouse-server
+      - ../plausible-overlay/clickhouse/logs.xml:/etc/clickhouse-server/config.d/logs.xml:ro
+      - ../plausible-overlay/clickhouse/ipv4-only.xml:/etc/clickhouse-server/config.d/ipv4-only.xml:ro
+      - ../plausible-overlay/clickhouse/low-resources.xml:/etc/clickhouse-server/config.d/low-resources.xml:ro
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    environment:
+      - CLICKHOUSE_SKIP_USER_SETUP=1
+
+networks:
+  plausible_net:
+    external: true
+
+volumes:
+  plausible-db-data:
+  plausible-clickhouse-data:
+  plausible-clickhouse-logs:

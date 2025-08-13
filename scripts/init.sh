@@ -43,6 +43,7 @@ for pair in "${HOSTS[@]}"; do
   fi
 done
 
+docker network create plausible_net
 docker network create sentry_net
 
 npm run autofix -- -y
