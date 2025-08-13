@@ -1,5 +1,5 @@
-import { migrate } from './migrate';
-import { populateTest } from './populate-test';
+import { migrate } from './migrate.js';
+import { populateTest } from './populate-test.js';
 
 (async () => {
   await migrate();
