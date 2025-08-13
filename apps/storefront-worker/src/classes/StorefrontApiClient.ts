@@ -13,7 +13,7 @@ export class StorefrontApiClient {
   async insertPages(
     payload: InsertPagesDto
   ): Promise<{ inserted: number; skipped: number }> {
-    const url = `${this.baseUrl}/storefront-api/pages`;
+    const url = `${this.baseUrl}/pages`;
     const headers: Record<string, string> = {
       'content-type': 'application/json',
     };
@@ -90,7 +90,7 @@ export class StorefrontApiClient {
 
   async healthCheck(): Promise<boolean> {
     try {
-      const res = await fetch(`${this.baseUrl}/storefront-api`, {
+      const res = await fetch(`${this.baseUrl}/`, {
         method: 'GET',
       });
       return res.ok;

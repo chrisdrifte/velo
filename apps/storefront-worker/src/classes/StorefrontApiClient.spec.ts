@@ -17,7 +17,7 @@ function mockFetchOnce(res: Partial<Response> & { jsonBody?: unknown } = {}) {
 
 describe('StorefrontApiClient', () => {
   const base = 'http://service:3000';
-  const url = `${base}/storefront-api/pages`;
+  const url = `${base}/pages`;
   let fetchSpy: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
@@ -110,7 +110,7 @@ describe('StorefrontApiClient', () => {
   });
 
   it('healthCheck returns true on 200 and false on error', async () => {
-    fetchSpy.mockResolvedValueOnce(mockFetchOnce()); // GET /storefront-api
+    fetchSpy.mockResolvedValueOnce(mockFetchOnce()); // GET
     const client = new StorefrontApiClient(base);
     await expect(client.healthCheck()).resolves.toBe(true);
 

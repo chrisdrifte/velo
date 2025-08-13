@@ -329,6 +329,32 @@ services:
       redis:
         condition: service_healthy
 
+  storefront-worker:
+    build:
+      context: .
+      dockerfile: apps/storefront-worker/Dockerfile.dev
+    environment:
+      RABBITMQ_URL: amqp://velo:velo@rabbitmq:5672
+      RABBITMQ_EXCHANGE: cms.events
+      RABBITMQ_QUEUE: storefront-worker.cms-page-published.v1
+      RABBITMQ_ROUTING_KEY: cms.page.published.v1
+      WORKER_PREFETCH: "16"
+      STOREFRONT_API_BASE_URL: http://storefront-api:3000/storefront-api
+      NODE_ENV: development
+      NX_DAEMON: "true"
+      CHOKIDAR_USEPOLLING: "1"
+      CHOKIDAR_INTERVAL: "300"
+      WATCHPACK_POLLING: "true"
+      NODE_OPTIONS: --enable-source-maps
+    depends_on:
+      storefront-api:
+        condition: service_started
+      rabbitmq:
+        condition: service_started
+    volumes:
+      - .:/app
+      - /app/node_modules
+
 volumes:
   nx-cms:
   nx-cms-api:
