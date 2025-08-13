@@ -101,9 +101,13 @@ All core integrations will be open source and self-hosted, including:
 
 # Tooling
 
-### [Traefik](./apps/cms/)
+### Traefik
 
 - http://dev.shopvelo.io:8080/
+
+### RabbitMQ
+
+- http://rabbitmq.shopvelo.io:15672
 
 # Tech stack
 

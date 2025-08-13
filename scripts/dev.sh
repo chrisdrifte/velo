@@ -37,15 +37,9 @@ dc up -d ${BUILD_FLAG} db-migrate cms-api pim-api storefront-api
 sleep 1
 dc up -d ${BUILD_FLAG} cms pim storefront
 
-# services infra
+# infra
 sleep 1
-dc up -d ${BUILD_FLAG} plausible_db plausible_events_db
-wait_healthy plausible_db || true
-wait_healthy plausible_events_db || true
-
-# services
-sleep 1
-dc up -d ${BUILD_FLAG} plausible
-
+dc up -d ${BUILD_FLAG} rabbitmq
+wait_healthy rabbitmq || true
 
 dc logs -f

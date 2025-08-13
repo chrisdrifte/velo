@@ -38,6 +38,27 @@ services:
     labels:
       - 'traefik.enable=false'
 
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: velo
+      RABBITMQ_DEFAULT_PASS: velo
+    healthcheck:
+      test: ["CMD-SHELL", "rabbitmq-diagnostics -q ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    networks:
+      - internal
+    ports:
+      - "15672:15672"
+      - "5672:5672"
+    labels:
+      - "traefik.enable=false"
+
   cms:
     build:
       context: .
@@ -81,13 +102,13 @@ services:
       - /app/dist
       - nx-cms-api:/app/.nx
     environment:
-
       BASE_PATH: /cms-api
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
       POSTGRES_USER: velo
       POSTGRES_PASSWORD: velo
       POSTGRES_DB: velo
+      RABBITMQ_URL: amqp://velo:velo@rabbitmq:5672
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=velo_traefik"
@@ -273,6 +294,7 @@ volumes:
   plausible-event-data:
   plausible-event-logs:
   plausible-data:
+  rabbitmq-data:
 
 networks:
   traefik:
