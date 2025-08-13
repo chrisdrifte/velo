@@ -79,6 +79,20 @@ services:
       - "6379:6379"  
     labels:
       - "traefik.enable=false"
+
+  redisinsight:
+    image: redis/redisinsight:latest
+    restart: unless-stopped
+    ports:
+      - "5540:5540"
+    networks:
+      - internal
+    labels:
+      - "traefik.enable=false"
+    depends_on:
+      redis:
+        condition: service_healthy
+
   cms:
     build:
       context: .
@@ -285,9 +299,8 @@ services:
       POSTGRES_PASSWORD: velo
       POSTGRES_DB: velo
       REDIS_URL: redis://redis:6379
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
       REDIS_KEY_PREFIX: storefront_
+      DEBUG: ioredis:*
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=velo_traefik"

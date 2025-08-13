@@ -1,9 +1,22 @@
 const { NxAppWebpackPlugin } = require('@nx/webpack/app-plugin');
-const { join } = require('path');
+const { TsconfigPathsPlugin } = require('tsconfig-paths-webpack-plugin');
+const path = require('path');
 
 module.exports = {
+  target: 'node',
   output: {
-    path: join(__dirname, 'dist'),
+    path: path.join(__dirname, 'dist'),
+    filename: 'main.js',
+    clean: true,
+  },
+  resolve: {
+    extensions: ['.ts', '.js', '.json'],
+    plugins: [
+      new TsconfigPathsPlugin({
+        configFile: path.resolve(__dirname, '../../tsconfig.base.json'),
+        extensions: ['.ts', '.js'],
+      }),
+    ],
   },
   plugins: [
     new NxAppWebpackPlugin({
@@ -16,4 +29,5 @@ module.exports = {
       generatePackageJson: true,
     }),
   ],
+  externalsPresets: { node: true },
 };

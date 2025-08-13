@@ -26,7 +26,7 @@ wait_healthy() {
 }
 
 # infra
-dc up -d ${BUILD_FLAG} traefik postgres
+dc up -d ${BUILD_FLAG} traefik postgres redis
 wait_healthy postgres || true
 
 # apis
@@ -39,7 +39,7 @@ dc up -d ${BUILD_FLAG} cms pim storefront
 
 # infra
 sleep 1
-dc up -d ${BUILD_FLAG} rabbitmq
+dc up -d ${BUILD_FLAG} rabbitmq redisinsight
 wait_healthy rabbitmq || true
 
 dc logs -f

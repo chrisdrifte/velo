@@ -107,11 +107,11 @@ All core integrations will be open source and self-hosted, including:
 
 ### RabbitMQ
 
-- http://rabbitmq.shopvelo.io:15672
+- http://dev.shopvelo.io:15672
 
 ### Redis
 
-- http://rabbitmq.shopvelo.io:6379
+- http://dev.shopvelo.io:5540
 
 # Tech stack
 
