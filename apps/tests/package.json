@@ -1,5 +1,5 @@
 {
-  "name": "@velo/testautomation",
+  "name": "@velo/tests",
   "version": "0.0.1",
   "private": true,
   "nx": {
@@ -8,7 +8,7 @@
         "executor": "nx:run-commands",
         "options": {
           "command": "vitest run --config vitest.config.ts",
-          "cwd": "apps/testautomation"
+          "cwd": "apps/tests"
         }
       }
     }

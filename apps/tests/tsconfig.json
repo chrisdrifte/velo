@@ -1,7 +1,7 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "outDir": "out-tsc/@velo/testautomation",
+    "outDir": "out-tsc/@velo/tests",
     "esModuleInterop": true,
     "noUnusedLocals": false,
     "noImplicitAny": false,
