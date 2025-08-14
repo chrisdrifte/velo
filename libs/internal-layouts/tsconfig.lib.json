@@ -50,6 +50,9 @@
       "path": "../helpers/tsconfig.lib.json"
     },
     {
+      "path": "../i18n-react/tsconfig.lib.json"
+    },
+    {
       "path": "../i18n/tsconfig.lib.json"
     },
     {

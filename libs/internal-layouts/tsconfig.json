@@ -6,6 +6,9 @@
       "path": "../helpers"
     },
     {
+      "path": "../i18n-react"
+    },
+    {
       "path": "../i18n"
     },
     {

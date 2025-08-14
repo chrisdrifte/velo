@@ -3,6 +3,9 @@
   "include": [],
   "references": [
     {
+      "path": "../../libs/i18n"
+    },
+    {
       "path": "../../libs/internal-layouts"
     },
     {

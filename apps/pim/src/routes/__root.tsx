@@ -4,16 +4,21 @@ import {
   HeadContent,
   Outlet,
   Scripts,
-  createRootRoute,
+  createRootRouteWithContext,
   useNavigate,
 } from '@tanstack/react-router';
 
 import { AdminLayout } from '@velo/internal-layouts';
+import { Language } from 'libs/i18n/src/index.gen';
+import { QueryClient } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
 import tailwindCss from '../styles/tailwind.css?url';
+import { useState } from 'react';
 
-export const Route = createRootRoute({
+export const Route = createRootRouteWithContext<{
+  queryClient: QueryClient;
+}>()({
   head: () => ({
     meta: [
       {
@@ -33,15 +38,18 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
+  const [currentLanguage, setCurrentLanguage] = useState<Language>('en');
+
   const navigate = useNavigate();
 
   return (
     <AdminLayout
       currentScope="pim"
-      currentLanguage="en"
+      currentLanguage={currentLanguage}
       onLogoClick={() => {
         navigate({ to: '/' });
       }}
+      onLanguageChange={setCurrentLanguage}
     >
       <ReactQueryDevtools buttonPosition="bottom-left" />
       <TanStackRouterDevtools position="bottom-right" />

@@ -15,6 +15,7 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
 import { env } from '../env';
 import puckCss from '@measured/puck/puck.css?url';
+import radixCss from '@radix-ui/themes/styles.css?url';
 import tailwindCss from '../styles/tailwind.css?url';
 
 export const Route = createRootRouteWithContext<{
@@ -36,6 +37,7 @@ export const Route = createRootRouteWithContext<{
     links: [
       { rel: 'stylesheet', href: tailwindCss },
       { rel: 'stylesheet', href: puckCss },
+      { rel: 'stylesheet', href: radixCss },
     ],
   }),
   component: RootComponent,
