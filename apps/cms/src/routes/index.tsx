@@ -1,12 +1,10 @@
-import { Box, Button, Container, Flex, Heading, Table } from '@radix-ui/themes';
-import {
-  DesktopIcon,
-  FileIcon,
-  FilePlusIcon,
-  Pencil1Icon,
-} from '@radix-ui/react-icons';
+import { Box, Container, Flex, Heading, Table } from '@radix-ui/themes';
 import { Link, Outlet } from '@tanstack/react-router';
 
+import { FileIcon } from '@radix-ui/react-icons';
+import { PageCreateButton } from '../components/PageCreateButton';
+import { PageEditButton } from '../components/PageEditButton';
+import { PagePreviewButton } from '../components/PagePreviewButton';
 import { createFileRoute } from '@tanstack/react-router';
 import { pagesQueryOptions } from '../api/pages';
 import { useSuspenseQuery } from '@tanstack/react-query';
@@ -31,10 +29,7 @@ export function Index() {
         </Heading>
 
         <Box px="3">
-          <Button color="green" size="2">
-            <FilePlusIcon />
-            New
-          </Button>
+          <PageCreateButton />
         </Box>
       </Flex>
 
@@ -63,20 +58,14 @@ export function Index() {
                         to="/page-preview/$pageId"
                         params={{ pageId: page.id }}
                       >
-                        <Button color="gray">
-                          <DesktopIcon />
-                          Preview
-                        </Button>
+                        <PagePreviewButton />
                       </Link>
 
                       <Link
                         to="/page-edit/$pageId"
                         params={{ pageId: page.id }}
                       >
-                        <Button>
-                          <Pencil1Icon />
-                          Edit
-                        </Button>
+                        <PageEditButton />
                       </Link>
                     </Flex>
                   </Table.Cell>
