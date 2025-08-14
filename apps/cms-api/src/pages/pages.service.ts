@@ -7,7 +7,7 @@ import { PageRoute } from '../common/entities/page-route.entity';
 
 import { UpdatePageDto } from './dto/update-page.dto';
 import { ViewPageDto } from './dto/view-page.dto';
-import { toDto } from '../common/utils/toDto';
+import { toDto } from '@velo/nest-helpers';
 
 import { RabbitClient } from '@velo/rabbitmq';
 

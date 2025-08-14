@@ -43,6 +43,12 @@
       "path": "./libs/helpers"
     },
     {
+      "path": "./libs/nest-helpers"
+    },
+    {
+      "path": "./libs/pg-helpers"
+    },
+    {
       "path": "./libs/i18n-scripts"
     },
     {

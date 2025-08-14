@@ -6,13 +6,13 @@ import { TaxGroup } from '../common/entities/tax-group.entity';
 import { CreateTaxGroupDto } from './dto/create-tax-group.dto';
 import { UpdateTaxGroupDto } from './dto/update-tax-group.dto';
 import { ViewTaxGroupDto } from './dto/view-tax-group.dto';
-import { toDto } from '../common/utils/toDto';
+import { toDto } from '@velo/nest-helpers';
 import {
+  getPgCode,
   PG_FOREIGN_KEY_VIOLATION,
   PG_NOT_NULL_VIOLATION,
-} from '../common/pg/pg.constants';
+} from '@velo/pg-helpers';
 import { ShippingZone } from '../common/entities/shipping-zone.entity';
-import { getPgCode } from '../common/pg/getPgCode';
 
 @Injectable()
 export class TaxGroupsService {

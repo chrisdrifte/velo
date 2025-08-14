@@ -7,9 +7,7 @@ import {
   Min,
   registerDecorator,
 } from 'class-validator';
-
-import { hasLeadingSlash } from '../../common/validation/path.validator';
-import { isLanguageTag } from '../../common/validation/language.validator';
+import { hasLeadingSlash, isLanguageTag } from '@velo/nest-helpers';
 
 function IsLanguage() {
   return function (target: object, propertyName: string) {

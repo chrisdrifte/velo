@@ -5,10 +5,9 @@ import {
   ValidationArguments,
   registerDecorator,
 } from 'class-validator';
+import { hasLeadingSlash, isLanguageTag } from '@velo/nest-helpers';
 
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { hasLeadingSlash } from '../../common/validation/path.validator';
-import { isLanguageTag } from '../../common/validation/language.validator';
 
 function IsLanguage() {
   return function (target: object, propertyName: string) {

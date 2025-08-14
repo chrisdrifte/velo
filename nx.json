@@ -35,6 +35,8 @@
       },
       "exclude": [
         "libs/helpers/*",
+        "libs/nest-helpers/*",
+        "libs/pg-helpers/*",
         "libs/puck-config/*",
         "libs/i18n-config/*",
         "libs/i18n/*",
@@ -103,6 +105,8 @@
       "plugin": "@nx/js/typescript",
       "include": [
         "libs/helpers/*",
+        "libs/nest-helpers/*",
+        "libs/pg-helpers/*",
         "libs/puck-config/*",
         "libs/i18n-config/*",
         "libs/i18n/*",

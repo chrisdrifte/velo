@@ -13,10 +13,10 @@ import { TaxGroup } from '../common/entities/tax-group.entity';
 import {
   PG_UNIQUE_VIOLATION,
   PG_FOREIGN_KEY_VIOLATION,
-} from '../common/pg/pg.constants';
-import { toDto } from '../common/utils/toDto';
-import { getPgCode } from '../common/pg/getPgCode';
-import { getPgDetail } from '../common/pg/getPgDetail';
+  getPgCode,
+  getPgDetail,
+} from '@velo/pg-helpers';
+import { toDto } from '@velo/nest-helpers';
 
 @Injectable()
 export class ProductsService {

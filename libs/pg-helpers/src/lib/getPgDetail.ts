@@ -1,4 +1,4 @@
-import { PgErrorLike } from './PgErrorLike';
+import { PgErrorLike } from '../types/PgErrorLike.js';
 
 export const getPgDetail = (err: unknown): string =>
   (err as PgErrorLike)?.detail ??
