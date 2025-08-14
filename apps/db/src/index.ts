@@ -1,9 +1,9 @@
 import { migrate } from './migrate.js';
-import { populateTest } from './populate-test.js';
+import { populate } from './populate.js';
 
 (async () => {
   await migrate();
-  await populateTest();
+  await populate();
 })().catch((err) => {
   console.error('❌ failed:', err);
   process.exit(1);

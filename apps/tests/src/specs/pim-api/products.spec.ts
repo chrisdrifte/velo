@@ -4,6 +4,7 @@ import { isIsoDatetime } from '../../helpers/isIsoDatetime';
 import { isUuidV4 } from '../../helpers/isUuidV4';
 import { setupBasePath } from '../../helpers/setupBasePath';
 
+// @todo DO NOT RELY ON SAMPLE DATA IN TESTS
 const TAX_GROUP_ID = 1; // in testdata
 const NON_EXISTENT_TAX_GROUP_ID = 999_999; // not in testdata
 

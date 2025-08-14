@@ -3,7 +3,7 @@ import * as path from 'path';
 
 import { Client } from 'pg';
 
-export async function populateTest() {
+export async function populate() {
   const client = new Client({
     host: process.env.POSTGRES_HOST,
     port: parseInt(process.env.POSTGRES_PORT || '5432', 10),
@@ -28,21 +28,23 @@ export async function populateTest() {
     `ℹ️  Connected to db=${dbInfo.rows[0].db}, user=${dbInfo.rows[0].user}, schema=${dbInfo.rows[0].schema}`
   );
 
-  const testDataDir = process.env.TESTDATA_DIR
-    ? path.resolve(process.env.TESTDATA_DIR)
-    : path.resolve(__dirname, 'testdata');
+  const dataDir = process.env.DATA_DIR
+    ? path.resolve(process.env.DATA_DIR)
+    : path.resolve(__dirname, 'sampledata');
 
-  if (!fs.existsSync(testDataDir)) {
-    throw new Error(`testdata directory not found: ${testDataDir}`);
+  if (!fs.existsSync(dataDir)) {
+    throw new Error(`sampledata directory not found: ${dataDir}`);
   }
 
   const files = fs
-    .readdirSync(testDataDir)
+    .readdirSync(dataDir)
     .filter((f) => f.toLowerCase().endsWith('.sql'))
     .sort();
 
   if (files.length === 0) {
-    console.info('✅ No .sql files found in ./testdata — nothing to populate.');
+    console.info(
+      '✅ No .sql files found in ./sampledata — nothing to populate.'
+    );
     await client.end();
     return;
   }
@@ -54,7 +56,7 @@ export async function populateTest() {
   try {
     await client.query('BEGIN');
     for (const filename of files) {
-      const filePath = path.join(testDataDir, filename);
+      const filePath = path.join(dataDir, filename);
       let sql = fs.readFileSync(filePath, 'utf8');
       if (!sql || !sql.trim()) {
         console.info(`⚠️  Skipping empty file: ${filename}`);
