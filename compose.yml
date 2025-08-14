@@ -143,6 +143,7 @@ services:
       - "traefik.http.services.cms.loadbalancer.server.port=3000"
     networks:
       - traefik
+      - sentry_net
     depends_on:
       cms-api:
         condition: service_healthy
@@ -198,6 +199,7 @@ services:
     networks:
       - traefik
       - internal
+      - sentry_net
     depends_on:
       postgres:
         condition: service_healthy
@@ -219,6 +221,7 @@ services:
       POSTGRES_DB: velo
     networks:
       - internal
+      - sentry_net
     depends_on:
       postgres:
         condition: service_healthy
@@ -258,6 +261,7 @@ services:
       - "traefik.http.services.pim.loadbalancer.server.port=3000"
     networks:
       - traefik
+      - sentry_net
     depends_on:
       pim-api:
         condition: service_healthy
@@ -308,6 +312,7 @@ services:
     networks:
       - traefik
       - internal
+      - sentry_net
     depends_on:
       postgres:
         condition: service_healthy
@@ -348,6 +353,8 @@ services:
       - 'traefik.http.services.storefront.loadbalancer.server.port=3000'
     networks:
       - traefik
+      - sentry_net
+      - plausible_net
     depends_on:
       storefront-api:
         condition: service_healthy
@@ -398,6 +405,7 @@ services:
     networks:
       - traefik
       - internal
+      - sentry_net
     depends_on:
       postgres:
         condition: service_healthy
@@ -456,4 +464,6 @@ networks:
   internal:
     driver: bridge
   sentry_net:
+    external: true
+  plausible_net:
     external: true

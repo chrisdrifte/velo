@@ -1,8 +1,5 @@
 #!/bin/bash
 
-# ensure correct file ownership
-sudo chown -R $(id -u):$(id -g) .
-
 # List of top-level excluded ignored directories
 EXCLUDE_DIRS=("node_modules" ".husky")
 
