@@ -1,18 +1,45 @@
-# everything by default
+# everything ignored by default
 **
 
-# allow manifests into deps/dev layers
+# allow just the dependency manifests and root config into "deps" stage
 !package.json
 !package-lock.json
 !nx.json
-!tsconfig*.json
+!tsconfig.json
+!tsconfig.base.json
+!tsconfig.*.json
+
+# allow workspace manifests (monorepo)
 !apps/**/package.json
 !libs/**/package.json
 
-# let builder stage copy full source (COPY . .)
+# allow files needed at build time beyond manifests (only when copying full source)
 !apps/**
 !libs/**
-!scripts/**
-!.eslintrc*
-!eslint.config.*
-!vite.config.*
+!tools/**
+!vite.config.*.ts
+!vite.config.*.js
+!vite.config.ts
+!vite.config.js
+!babel.config.*.js
+!babel.config.js
+
+# allow custom scripts
+!scripts
+
+# never ship these
+node_modules
+**/node_modules
+dist
+build
+.out
+.next
+.cache
+.nx-cache
+.vite
+coverage
+.git
+.gitignore
+Dockerfile
+docker-compose*.yml
+*.log

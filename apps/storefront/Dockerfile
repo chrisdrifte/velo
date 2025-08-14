@@ -22,7 +22,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY --chown=node:node . .
 
 ENV NX_DAEMON=false CI=true \
-    NX_CACHE_DIRECTORY=/app/.nx/cache \
+    NX_CACHE_DIRECTORY=/home/node/.nx-cache \
     XDG_CACHE_HOME=/home/node/.cache
 ARG BASE_PATH
 ENV VITE_BASE_PATH=$BASE_PATH
