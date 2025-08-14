@@ -8,7 +8,7 @@ import { useTracker } from '@velo/tracker-react';
 export const Route = createFileRoute('/')({
   component: Home,
   loader: async () => {
-    const dict = i18n.en;
+    const dict = await i18n.en();
 
     return {
       dict,
@@ -42,6 +42,7 @@ function Home() {
 
   return (
     <>
+      {state.dict['storefront-ui'].Slider.next}
       <Render config={puckConfig} data={state.cms} />
       <button
         type="button"
