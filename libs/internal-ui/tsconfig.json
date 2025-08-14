@@ -3,6 +3,12 @@
   "include": [],
   "references": [
     {
+      "path": "../helpers"
+    },
+    {
+      "path": "../i18n"
+    },
+    {
       "path": "./tsconfig.lib.json"
     },
     {

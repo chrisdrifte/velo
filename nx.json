@@ -19,6 +19,9 @@
   "tui": {
     "enabled": false
   },
+  "sync": {
+    "applyChanges": true
+  },
   "plugins": [
     {
       "plugin": "@nx/js/typescript",

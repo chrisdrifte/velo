@@ -2,15 +2,14 @@
 
 import {
   HeadContent,
-  Link,
   Outlet,
   Scripts,
   createRootRoute,
 } from '@tanstack/react-router';
+import { VeloHeader, VeloWrapper } from '@velo/internal-ui';
 
-import type { ReactNode } from 'react';
-import tailwindCss from '../styles/tailwind.css?url';
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
+import tailwindCss from '../styles/tailwind.css?url';
 
 export const Route = createRootRoute({
   head: () => ({
@@ -33,27 +32,12 @@ export const Route = createRootRoute({
 
 function RootComponent() {
   return (
-    <RootDocument>
-      <div>
-        <Link to="/">Home</Link> <Link to="/about">About</Link>
-      </div>
-      <hr />
+    <VeloWrapper>
+      <HeadContent />
+      <VeloHeader initialScope="pim" initialLanguage="en" />
       <Outlet />
       <TanStackRouterDevtools />
-    </RootDocument>
-  );
-}
-
-function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
-  return (
-    <html>
-      <head>
-        <HeadContent />
-      </head>
-      <body className="bg-white text-black">
-        {children}
-        <Scripts />
-      </body>
-    </html>
+      <Scripts />
+    </VeloWrapper>
   );
 }

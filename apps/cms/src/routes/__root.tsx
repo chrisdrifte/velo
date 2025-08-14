@@ -2,11 +2,12 @@
 
 import {
   HeadContent,
-  Link,
   Outlet,
   Scripts,
   createRootRoute,
+  useNavigate,
 } from '@tanstack/react-router';
+import { VeloHeader, VeloWrapper } from '@velo/internal-ui';
 
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
 import puckCss from '@measured/puck/puck.css?url';
@@ -35,16 +36,21 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
+  const navigate = useNavigate();
+
   return (
-    <>
+    <VeloWrapper>
       <HeadContent />
-      <div>
-        <Link to="/">Home</Link>
-      </div>
-      <hr />
+      <VeloHeader
+        initialScope="cms"
+        initialLanguage="en"
+        onLogoClick={() => {
+          navigate({ to: '/' });
+        }}
+      />
       <Outlet />
       <TanStackRouterDevtools />
       <Scripts />
-    </>
+    </VeloWrapper>
   );
 }

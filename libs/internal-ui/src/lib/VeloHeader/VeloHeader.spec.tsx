@@ -1,10 +1,9 @@
+import { VeloHeader } from './VeloHeader';
 import { render } from '@testing-library/react';
 
-import { HeadingBlock } from './HeadingBlock';
-
-describe('HeadingBlock', () => {
+describe('VeloHeader', () => {
   it('should render successfully', () => {
-    const { baseElement } = render(<HeadingBlock />);
+    const { baseElement } = render(<VeloHeader />);
     expect(baseElement).toBeTruthy();
   });
 });
