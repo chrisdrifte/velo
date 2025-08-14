@@ -27,9 +27,9 @@
               "output": "migrations"
             },
             {
-              "input": "apps/db/src/testdata",
+              "input": "apps/db/src/sampledata",
               "glob": "**/*",
-              "output": "testdata"
+              "output": "sampledata"
             },
             {
               "input": "apps/db",

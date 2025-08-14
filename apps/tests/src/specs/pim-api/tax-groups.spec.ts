@@ -89,6 +89,7 @@ describe('tax-groups', () => {
     );
 
     it(`POST ${axios.defaults.baseURL}/ → 400 when shipping_zone does not exist (FK)`, async () => {
+      // @todo DO NOT RELY ON SAMPLE DATA IN TESTS
       await expect(
         axios.post('/', {
           shipping_zone: 'ZZ', // valid format, not in testdata

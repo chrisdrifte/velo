@@ -42,7 +42,7 @@ COPY --chmod=0755 scripts ./scripts
 
 ENV NODE_ENV=production \
     MIGRATIONS_DIR=/app/dist/migrations \
-    TESTDATA_DIR=/app/dist/testdata
+    DATA_DIR=/app/dist/sampledata
 
 USER node
 CMD ["/bin/sh", "-lc", "./scripts/wait-for-it.sh $POSTGRES_HOST:$POSTGRES_PORT --timeout=30 --strict -- node dist/index.js"]
