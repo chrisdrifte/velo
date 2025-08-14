@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { http } from '../clients/http';
+import { http } from './http';
 import { rootUrl } from '../helpers/root';
 
 export const cms = {
