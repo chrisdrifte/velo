@@ -1,28 +1,8 @@
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig(() => ({
   root: __dirname,
-  cacheDir: '../../node_modules/.vite/libs/i18n-scripts',
-  plugins: [],
-  build: {
-    rollupOptions: {
-      external: ['node:path', 'node:fs', 'node:url'],
-      input: {
-        down: 'src/down.ts',
-        up: 'src/up.ts',
-      },
-      output: {
-        entryFileNames: '[name].js',
-        chunkFileNames: '[name].[hash].js',
-        assetFileNames: '[name].[ext]',
-      },
-    },
-    outDir: 'dist',
-    emptyOutDir: true,
-    sourcemap: true,
-    target: 'esnext',
-    minify: false,
-  },
+  cacheDir: '../../node_modules/.vite/apps/db',
   test: {
     watch: false,
     globals: true,
