@@ -4,6 +4,13 @@
   "private": true,
   "nx": {
     "targets": {
+      "test": {
+        "executor": "nx:noop",
+        "options": {},
+        "metadata": {
+          "description": "Uses `nx run @velo/tests:e2e`"
+        }
+      },
       "e2e": {
         "executor": "nx:run-commands",
         "options": {
