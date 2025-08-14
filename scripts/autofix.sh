@@ -79,6 +79,10 @@ fi
 
 ./node_modules/.bin/nx run-many --parallel=3 -t lint -- --fix
 
+# restore networks
+docker network inspect plausible_net >/dev/null 2>&1 || docker network create plausible_net >/dev/null 2>&1
+docker network inspect sentry_net >/dev/null 2>&1 || docker network create sentry_net >/dev/null 2>&1
+
 # restore database
 docker compose build --no-cache
 docker compose up --force-recreate --abort-on-container-exit db-migrate
