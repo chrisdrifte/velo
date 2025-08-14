@@ -4,16 +4,20 @@ import {
   HeadContent,
   Outlet,
   Scripts,
-  createRootRoute,
+  createRootRouteWithContext,
   useNavigate,
 } from '@tanstack/react-router';
-import { VeloHeader, VeloWrapper } from '@velo/internal-ui';
 
+import { AdminLayout } from '@velo/internal-layouts';
+import { QueryClient } from '@tanstack/react-query';
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
 import puckCss from '@measured/puck/puck.css?url';
 import tailwindCss from '../styles/tailwind.css?url';
 
-export const Route = createRootRoute({
+export const Route = createRootRouteWithContext<{
+  queryClient: QueryClient;
+}>()({
   head: () => ({
     meta: [
       {
@@ -39,18 +43,19 @@ function RootComponent() {
   const navigate = useNavigate();
 
   return (
-    <VeloWrapper>
+    <AdminLayout
+      currentScope="cms"
+      currentLanguage="en"
+      onLogoClick={() => {
+        navigate({ to: '/' });
+      }}
+    >
+      <ReactQueryDevtools buttonPosition="bottom-left" />
+      <TanStackRouterDevtools position="bottom-right" />
+
       <HeadContent />
-      <VeloHeader
-        initialScope="cms"
-        initialLanguage="en"
-        onLogoClick={() => {
-          navigate({ to: '/' });
-        }}
-      />
       <Outlet />
-      <TanStackRouterDevtools />
       <Scripts />
-    </VeloWrapper>
+    </AdminLayout>
   );
 }

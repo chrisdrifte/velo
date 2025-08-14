@@ -1,18 +1,25 @@
 /// <reference types="vite/client" />
+
 import {
   HeadContent,
   Outlet,
   Scripts,
-  createRootRoute,
+  createRootRouteWithContext,
+  useNavigate,
 } from '@tanstack/react-router';
-import { PlausibleScript, TrackerProvider } from '@velo/tracker-react';
 
-import { I18nProvider } from '@velo/i18n-react';
-import { LanguageSelect } from '@velo/storefront-ui';
-import type { ReactNode } from 'react';
-import { env } from '../env.js';
+import { AdminLayout } from '@velo/internal-layouts';
+import { PlausibleScript } from '@velo/tracker-react';
+import { QueryClient } from '@tanstack/react-query';
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
+import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
+import { env } from '../env';
+import puckCss from '@measured/puck/puck.css?url';
+import tailwindCss from '../styles/tailwind.css?url';
 
-export const Route = createRootRoute({
+export const Route = createRootRouteWithContext<{
+  queryClient: QueryClient;
+}>()({
   head: () => ({
     meta: [
       {
@@ -26,41 +33,42 @@ export const Route = createRootRoute({
         title: 'Velo Storefront',
       },
     ],
+    links: [
+      { rel: 'stylesheet', href: tailwindCss },
+      { rel: 'stylesheet', href: puckCss },
+    ],
   }),
   component: RootComponent,
 });
 
 function RootComponent() {
-  const currency = 'eur';
-  const language = 'en';
+  const navigate = useNavigate();
 
-  return (
-    <RootDocument>
-      <I18nProvider currency={currency} language={language}>
-        <TrackerProvider>
-          <LanguageSelect />
-          <Outlet />
-        </TrackerProvider>
-      </I18nProvider>
-    </RootDocument>
-  );
-}
-
-function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html>
       <head>
         <HeadContent />
       </head>
       <body>
-        {children}
-        <Scripts />
+        <AdminLayout
+          currentScope="storefront"
+          currentLanguage="en"
+          onLogoClick={() => {
+            navigate({ to: '/' });
+          }}
+        >
+          <ReactQueryDevtools buttonPosition="bottom-left" />
+          <TanStackRouterDevtools position="bottom-right" />
 
-        <PlausibleScript
-          hasConsent={true}
-          src={env.optional('VITE_PLAUSIBLE_SRC')}
-          dataDomain={env.optional('VITE_PLAUSIBLE_DATA_DOMAIN')}
-        />
+          <Outlet />
+          <Scripts />
+
+          <PlausibleScript
+            hasConsent={true}
+            src={env.optional('VITE_PLAUSIBLE_SRC')}
+            dataDomain={env.optional('VITE_PLAUSIBLE_DATA_DOMAIN')}
+          />
+        </AdminLayout>
       </body>
     </html>
   );

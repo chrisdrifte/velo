@@ -1,2 +1,2 @@
-export * from './lib/VeloHeader/VeloHeader';
-export * from './lib/VeloWrapper/VeloWrapper';
+export * from './lib/Admin/VeloHeader';
+export * from './lib/Admin/AdminWrapper';

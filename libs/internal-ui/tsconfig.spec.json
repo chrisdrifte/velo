@@ -27,8 +27,8 @@
     "src/**/*.test.jsx",
     "src/**/*.spec.jsx",
     "src/**/*.d.ts",
-    "src/lib/VeloWrapper/VeloWrapper.tsx",
-    "src/lib/VeloWrapper/VeloWrapper.tsx"
+    "src/lib/Admin/AdminWrapper.tsx",
+    "src/lib/Admin/AdminWrapper.tsx"
   ],
   "references": [
     {

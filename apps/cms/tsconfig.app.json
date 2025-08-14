@@ -46,7 +46,7 @@
       "path": "../../libs/puck-config/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/internal-ui/tsconfig.lib.json"
+      "path": "../../libs/internal-layouts/tsconfig.lib.json"
     }
   ]
 }

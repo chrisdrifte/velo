@@ -5,9 +5,11 @@ import {
   Outlet,
   Scripts,
   createRootRoute,
+  useNavigate,
 } from '@tanstack/react-router';
-import { VeloHeader, VeloWrapper } from '@velo/internal-ui';
 
+import { AdminLayout } from '@velo/internal-layouts';
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
 import tailwindCss from '../styles/tailwind.css?url';
 
@@ -31,13 +33,22 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
+  const navigate = useNavigate();
+
   return (
-    <VeloWrapper>
+    <AdminLayout
+      currentScope="pim"
+      currentLanguage="en"
+      onLogoClick={() => {
+        navigate({ to: '/' });
+      }}
+    >
+      <ReactQueryDevtools buttonPosition="bottom-left" />
+      <TanStackRouterDevtools position="bottom-right" />
+
       <HeadContent />
-      <VeloHeader initialScope="pim" initialLanguage="en" />
       <Outlet />
-      <TanStackRouterDevtools />
       <Scripts />
-    </VeloWrapper>
+    </AdminLayout>
   );
 }

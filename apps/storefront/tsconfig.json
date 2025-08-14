@@ -12,10 +12,7 @@
       "path": "../../libs/tracker-react"
     },
     {
-      "path": "../../libs/storefront-ui"
-    },
-    {
-      "path": "../../libs/i18n-react"
+      "path": "../../libs/internal-layouts"
     },
     {
       "path": "../../libs/helpers"

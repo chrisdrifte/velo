@@ -1,14 +1,21 @@
-import { StrictMode } from 'react';
-import ReactDOM from 'react-dom/client';
 import { RouterProvider, createRouter } from '@tanstack/react-router';
 
-// Import the generated route tree
+import { QueryClient } from '@tanstack/react-query';
+import ReactDOM from 'react-dom/client';
+import { StrictMode } from 'react';
 import { routeTree } from './routeTree.gen';
+
+const queryClient = new QueryClient();
 
 // Create a new router instance
 const router = createRouter({
   routeTree,
   basepath: import.meta.env.VITE_BASE_PATH ?? '/',
+  context: {
+    queryClient,
+  },
+  defaultPreloadStaleTime: 0,
+  scrollRestoration: true,
 });
 
 // Register the router instance for type safety

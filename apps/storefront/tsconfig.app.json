@@ -52,10 +52,7 @@
       "path": "../../libs/tracker-react/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/storefront-ui/tsconfig.lib.json"
-    },
-    {
-      "path": "../../libs/i18n-react/tsconfig.lib.json"
+      "path": "../../libs/internal-layouts/tsconfig.lib.json"
     },
     {
       "path": "../../libs/helpers/tsconfig.lib.json"

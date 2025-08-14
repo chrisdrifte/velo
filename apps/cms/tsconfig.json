@@ -6,7 +6,7 @@
       "path": "../../libs/puck-config"
     },
     {
-      "path": "../../libs/internal-ui"
+      "path": "../../libs/internal-layouts"
     },
     {
       "path": "./tsconfig.app.json"

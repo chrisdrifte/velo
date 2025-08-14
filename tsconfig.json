@@ -71,6 +71,9 @@
     },
     {
       "path": "./apps/storefront-worker"
+    },
+    {
+      "path": "./libs/internal-layouts"
     }
   ],
   "ts-node": {
