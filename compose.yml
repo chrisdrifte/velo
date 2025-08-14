@@ -133,7 +133,7 @@ services:
       retries: 20
     volumes:
       - .:/app              
-      - /app/node_modules   
+      - deps-cms:/app/node_modules   
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=velo_traefik"
@@ -186,7 +186,7 @@ services:
       retries: 20
     volumes:
       - .:/app                 
-      - /app/node_modules      
+      - deps-cms:/app/node_modules      
       - nx-cms-api:/app/.nx  
     labels:
       - "traefik.enable=true"
@@ -251,7 +251,7 @@ services:
       retries: 20
     volumes:
       - .:/app              
-      - /app/node_modules   
+      - deps-pim:/app/node_modules   
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=velo_traefik"
@@ -299,7 +299,7 @@ services:
       retries: 20
     volumes:
       - .:/app                 
-      - /app/node_modules      
+      - deps-pim-api:/app/node_modules      
       - nx-pim-api:/app/.nx  
     labels:
       - "traefik.enable=true"
@@ -344,7 +344,7 @@ services:
       retries: 20
     volumes:
       - .:/app              
-      - /app/node_modules   
+      - deps-storefront:/app/node_modules   
     labels:
       - 'traefik.enable=true'
       - 'traefik.http.routers.storefront.rule=PathPrefix(`/`)'
@@ -392,7 +392,7 @@ services:
       retries: 20
     volumes:
       - .:/app                 
-      - /app/node_modules      
+      - deps-storefront-api:/app/node_modules      
       - nx-storefront-api:/app/.nx  
     labels:
       - "traefik.enable=true"
@@ -434,7 +434,7 @@ services:
       NODE_OPTIONS: --enable-source-maps
     volumes:
       - .:/app
-      - /app/node_modules
+      - deps-storefront-worker:/app/node_modules
       - nx-storefront-worker:/app/.nx
     networks:
       - internal
@@ -447,6 +447,13 @@ services:
     logging: *default-logging
 
 volumes:
+  deps-cms:
+  deps-cms-api:
+  deps-pim:
+  deps-pim-api:
+  deps-storefront:
+  deps-storefront-api:
+  deps-storefront-worker:
   nx-cms-api:
   nx-db-migrate:
   nx-pim-api:
