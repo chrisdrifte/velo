@@ -4,13 +4,7 @@
   "files": [],
   "references": [
     {
-      "path": "./apps/storefront-e2e"
-    },
-    {
       "path": "./apps/storefront"
-    },
-    {
-      "path": "./apps/cms-e2e"
     },
     {
       "path": "./apps/cms"
@@ -20,9 +14,6 @@
     },
     {
       "path": "./libs/internal-ui"
-    },
-    {
-      "path": "./apps/pim-e2e"
     },
     {
       "path": "./apps/pim"
@@ -40,7 +31,7 @@
       "path": "./libs/puck-config"
     },
     {
-      "path": "./apps/cms-api-e2e"
+      "path": "./apps/tests"
     },
     {
       "path": "./apps/cms-api"
@@ -61,13 +52,7 @@
       "path": "./libs/tracker-react"
     },
     {
-      "path": "./apps/pim-api-e2e"
-    },
-    {
       "path": "./apps/pim-api"
-    },
-    {
-      "path": "./apps/storefront-api-e2e"
     },
     {
       "path": "./apps/storefront-api"
