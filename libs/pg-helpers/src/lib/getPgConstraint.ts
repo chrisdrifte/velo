@@ -1,4 +1,4 @@
-import { PgErrorLike } from './PgErrorLike';
+import { PgErrorLike } from '../types/PgErrorLike.js';
 
 type PgConstraintLike = PgErrorLike & {
   constraint?: string;

@@ -10,7 +10,13 @@
       "path": "../../libs/cms-events"
     },
     {
+      "path": "../../libs/nest-helpers"
+    },
+    {
       "path": "../../libs/rabbitmq"
+    },
+    {
+      "path": "../../libs/pg-helpers"
     },
     {
       "path": "./tsconfig.app.json"

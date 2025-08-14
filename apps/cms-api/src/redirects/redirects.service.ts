@@ -10,9 +10,11 @@ import { UpdateRedirectDto } from './dto/update-redirect.dto';
 import { ViewRedirectDto } from './dto/view-redirect.dto';
 import { PageRoute } from '../common/entities/page-route.entity';
 import { Redirect } from '../common/entities/redirect.entity';
-import { getPgCode } from '../common/pg/getPgCode';
-import { PG_UNIQUE_VIOLATION } from '../common/pg/pg.constants';
-import { getPgConstraint } from '../common/pg/getPgConstraint';
+import {
+  getPgCode,
+  getPgConstraint,
+  PG_UNIQUE_VIOLATION,
+} from '@velo/pg-helpers';
 
 @Injectable()
 export class RedirectsService {

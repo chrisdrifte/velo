@@ -9,10 +9,8 @@ import { ShippingZone } from '../common/entities/shipping-zone.entity';
 import { CreateShippingZoneDto } from './dto/create-shipping-zone.dto';
 import { UpdateShippingZoneDto } from './dto/update-shipping-zone.dto';
 import { ViewShippingZoneDto } from './dto/view-shipping-zone.dto';
-import { PG_UNIQUE_VIOLATION } from '../common/pg/pg.constants';
-import { toDto } from '../common/utils/toDto';
-import { toDtoArray } from '../common/utils/toDtoArray';
-import { getPgCode } from '../common/pg/getPgCode';
+import { toDto, toDtoArray } from '@velo/nest-helpers';
+import { getPgCode, PG_UNIQUE_VIOLATION } from '@velo/pg-helpers';
 
 @Injectable()
 export class ShippingZonesService {

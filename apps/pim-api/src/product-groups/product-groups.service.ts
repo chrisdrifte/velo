@@ -10,7 +10,8 @@ import { DeepPartial, Repository } from 'typeorm';
 import {
   PG_FOREIGN_KEY_VIOLATION,
   PG_UNIQUE_VIOLATION,
-} from '../common/pg/pg.constants';
+  PgErrorLike,
+} from '@velo/pg-helpers';
 
 import { Product } from '../common/entities/product.entity';
 
@@ -21,7 +22,6 @@ import { ViewProductGroupDto } from './dto/view-product-group.dto';
 import { ProductGroupItem } from '../common/entities/product-group-item.entity';
 import { ProductGroup } from '../common/entities/product-group.entity';
 import { GroupType } from '../common/enums/GroupType';
-import { PgErrorLike } from '../common/pg/PgErrorLike';
 
 type GroupSummary = { id: string; type: GroupType; name: string };
 

@@ -18,14 +18,14 @@ import { ViewSellableSummaryDto } from './dto/view-sellable-summary.dto';
 import { ListSellablesQueryDto } from './dto/list-sellables.query.dto';
 import { CreatePriceDto } from './dto/create-price.dto';
 import {
+  getPgCode,
   PG_FOREIGN_KEY_VIOLATION,
   PG_UNIQUE_VIOLATION,
-} from '../common/pg/pg.constants';
+} from '@velo/pg-helpers';
 import { CreateAvailabilityDto } from './dto/create-availability.dto';
 import { GetAvailabilityQueryDto } from './dto/get-availability.query.dto';
 import { GetPricesQueryDto } from './dto/get-prices.query.dto';
 import { ShippingZone } from '../common/entities/shipping-zone.entity';
-import { getPgCode } from '../common/pg/getPgCode';
 
 type RawSummaryRow = {
   s_id: string;
