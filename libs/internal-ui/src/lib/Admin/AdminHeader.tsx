@@ -12,9 +12,9 @@ import { FileTextIcon } from '@radix-ui/react-icons';
 import { noop } from '@velo/helpers';
 
 export type AdminHeaderProps = React.PropsWithChildren<{
-  scopes?: Record<string, string>;
+  scopeNamesById?: Record<string, string>;
   currentScope?: string;
-  languages?: Record<string, string>;
+  languageNamesById?: Record<string, string>;
   currentLanguage?: string;
   avatar?: string;
   avatarFallback?: string;
@@ -27,9 +27,9 @@ export type AdminHeaderProps = React.PropsWithChildren<{
 
 export const AdminHeader = ({
   children,
-  scopes = {},
+  scopeNamesById = {},
   currentScope,
-  languages = {},
+  languageNamesById = {},
   currentLanguage,
   avatar,
   avatarFallback = 'V',
@@ -39,7 +39,7 @@ export const AdminHeader = ({
   onDocsClick = noop,
   onAvatarClick = noop,
 }: AdminHeaderProps) => {
-  const selectedScope = currentScope ? scopes[currentScope] : undefined;
+  const selectedScope = currentScope ? scopeNamesById[currentScope] : undefined;
 
   return (
     <Section
@@ -63,14 +63,14 @@ export const AdminHeader = ({
               </Button>
             </DropdownMenu.Trigger>
             <DropdownMenu.Content>
-              {Object.keys(scopes).map(
+              {Object.keys(scopeNamesById).map(
                 (scope) =>
                   selectedScope !== scope && (
                     <DropdownMenu.Item
                       key={scope}
                       onClick={() => onScopeChange(scope)}
                     >
-                      {scopes[scope]}
+                      {scopeNamesById[scope]}
                     </DropdownMenu.Item>
                   )
               )}
@@ -78,14 +78,14 @@ export const AdminHeader = ({
           </DropdownMenu.Root>
 
           <Flex gap="2">
-            {Object.keys(languages).map((language) => (
+            {Object.keys(languageNamesById).map((language) => (
               <Button
                 key={language}
                 variant={language === currentLanguage ? 'solid' : 'soft'}
                 color="green"
                 onClick={() => onLanguageChange(language)}
               >
-                {languages[language]}
+                {languageNamesById[language]}
               </Button>
             ))}
           </Flex>

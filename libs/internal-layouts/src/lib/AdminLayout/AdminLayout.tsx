@@ -31,9 +31,9 @@ export const AdminLayout = ({
   return (
     <AdminWrapper>
       <AdminHeader
-        scopes={scopeNamesById}
+        scopeNamesById={scopeNamesById}
         currentScope={currentScope}
-        languages={languageNamesById}
+        languageNamesById={languageNamesById}
         currentLanguage={currentLanguage}
         onLogoClick={onLogoClick}
         onScopeChange={(scope) => {
