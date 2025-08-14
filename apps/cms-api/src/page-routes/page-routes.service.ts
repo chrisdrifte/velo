@@ -55,7 +55,7 @@ export class PageRoutesService {
       const code = getPgCode(err);
       const constraint = getPgConstraint(err);
       if (code === PG_UNIQUE_VIOLATION) {
-        if (constraint === 'uq_cms_page_routes_lang_path') {
+        if (constraint === 'uq_cms_page_routes_per_lang_page') {
           throw new ConflictException(
             'A page route already exists for this language and path.'
           );
