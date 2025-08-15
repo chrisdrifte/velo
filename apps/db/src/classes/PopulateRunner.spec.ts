@@ -1,9 +1,9 @@
 import * as path from 'path';
 
-import { PopulateConfig, PopulateRunner } from './PopulateRunner';
+import { PopulateConfig, PopulateRunner } from './PopulateRunner.js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { Logger } from '../types/Logger';
+import { Logger } from '../types/Logger.js';
 
 describe('PopulateRunner', () => {
   let mockClient: any;

@@ -9,7 +9,7 @@ import {
 } from '@tanstack/react-router';
 
 import { AdminLayout } from '@velo/internal-layouts';
-import { Language } from 'libs/i18n/src/index.gen';
+import { Language } from '@velo/i18n';
 import { QueryClient } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
