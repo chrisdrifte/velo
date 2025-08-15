@@ -1,5 +1,4 @@
 import { defineConfig } from 'vite';
-import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
@@ -20,7 +19,6 @@ export default defineConfig(({}) => {
       'import.meta.env.VITE_BASE_PATH': JSON.stringify(base),
     },
     plugins: [
-      nxViteTsPaths(),
       tanstackStart({
         customViteReactPlugin: true,
         target: 'node-server',

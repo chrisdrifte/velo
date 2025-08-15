@@ -11,7 +11,7 @@ async function bootstrap() {
   const queue = env.required('RABBITMQ_QUEUE');
   const routingKey = env.required('RABBITMQ_ROUTING_KEY');
   const prefetch = Number(env.required('WORKER_PREFETCH'));
-  const apiBase = env.required('STOREFRONT_API_BASE_URL');
+  const apiBase = env.required('STOREFRONT_API_URL');
   const apiToken = env.optional('STOREFRONT_API_TOKEN');
 
   const rabbit = new RabbitClient(rabbitUrl);

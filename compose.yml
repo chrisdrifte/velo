@@ -11,6 +11,9 @@ x-node-base: &node-base
   env_file: .env
   environment:
     NX_DAEMON: "false" 
+    NX_DAEMON_SOCKET_DIR: "/workspace/.nx/node-base/daemon"
+    NX_WORKSPACE_DATA_DIRECTORY: "/workspace/.nx/node-base/workspace-data"
+    NX_PLUGIN_NO_TIMEOUTS: "true" 
     CHOKIDAR_USEPOLLING: "true"
     WATCHPACK_POLLING: "true"
   volumes:
@@ -150,6 +153,10 @@ services:
       TYPE: csr
       PORT: ${NX_APP_CMS_PORT}
       BASE_PATH: "/"
+      NX_DAEMON: "false"
+      NX_DAEMON_SOCKET_DIR: "/workspace/.nx/${NX_APP_CMS}/daemon"
+      NX_WORKSPACE_DATA_DIRECTORY: "/workspace/.nx/${NX_APP_CMS}/workspace-data"
+      NX_PLUGIN_NO_TIMEOUTS: "true" 
     command: ["cmd.nx"]
     labels:
       - traefik.enable=true      
@@ -260,6 +267,10 @@ services:
       TYPE: csr
       PORT: ${NX_APP_PIM_PORT}
       BASE_PATH: "/"
+      NX_DAEMON: "false"
+      NX_DAEMON_SOCKET_DIR: "/workspace/.nx/${NX_APP_PIM}/daemon"
+      NX_WORKSPACE_DATA_DIRECTORY: "/workspace/.nx/${NX_APP_PIM}/workspace-data"
+      NX_PLUGIN_NO_TIMEOUTS: "true" 
     command: ["cmd.nx"]
     labels:
       - traefik.enable=true      
@@ -308,7 +319,6 @@ services:
       BASE_PATH: "/"
       REDIS_KEY_PREFIX: "${NX_APP_PIM_API}:"
       NODE_ENV: development
-      NODE_OPTIONS: --enable-source-maps
       INSPECT: "true"
       INSPECT_PORT: "9229"
       NX_DAEMON: "true"
@@ -371,6 +381,11 @@ services:
       TYPE: ssr
       PORT: ${NX_APP_STOREFRONT_PORT}
       BASE_PATH: "/"
+      STOREFRONT_API_URL: http://storefront-api-dev:${NX_APP_STOREFRONT_API_PORT}
+      NX_DAEMON: "false"
+      NX_DAEMON_SOCKET_DIR: "/workspace/.nx/${NX_APP_STOREFRONT}/daemon"
+      NX_WORKSPACE_DATA_DIRECTORY: "/workspace/.nx/${NX_APP_STOREFRONT}/workspace-data"
+      NX_PLUGIN_NO_TIMEOUTS: "true" 
     command: ["cmd.nx"]
     labels:
       - traefik.enable=true      
@@ -392,7 +407,8 @@ services:
       TYPE: ssr
       PORT: ${NX_APP_STOREFRONT_PORT}
       NITRO_PORT: ${NX_APP_STOREFRONT_PORT}
-      BASE_PATH: "/"
+      BASE_PATH: "/"      
+      STOREFRONT_API_URL: http://storefront-api:${NX_APP_STOREFRONT_API_PORT}
     depends_on:
       storefront-api:
         condition: service_healthy
@@ -486,7 +502,7 @@ services:
       RABBITMQ_QUEUE: ${RABBITMQ_QUEUE:-storefront-worker.cms-page-published.v1}
       RABBITMQ_ROUTING_KEY: ${RABBITMQ_ROUTING_KEY:-cms.page.published.v1}
       WORKER_PREFETCH: ${WORKER_PREFETCH:-16}
-      STOREFRONT_API_BASE_URL: http://storefront-api:${NX_APP_STOREFRONT_API_PORT}
+      STOREFRONT_API_URL: http://storefront-api-dev:${NX_APP_STOREFRONT_API_PORT}
       NODE_ENV: development
       NODE_OPTIONS: --enable-source-maps
       INSPECT: "false"
@@ -516,7 +532,7 @@ services:
       RABBITMQ_QUEUE: ${RABBITMQ_QUEUE:-storefront-worker.cms-page-published.v1}
       RABBITMQ_ROUTING_KEY: ${RABBITMQ_ROUTING_KEY:-cms.page.published.v1}
       WORKER_PREFETCH: ${WORKER_PREFETCH:-16}
-      STOREFRONT_API_BASE_URL: http://storefront-api:${NX_APP_STOREFRONT_API_PORT}
+      STOREFRONT_API_URL: http://storefront-api:${NX_APP_STOREFRONT_API_PORT}
       NODE_OPTIONS: --enable-source-maps
     depends_on:
       storefront-api:

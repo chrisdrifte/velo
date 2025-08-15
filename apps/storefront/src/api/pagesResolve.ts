@@ -17,9 +17,14 @@ export const fetchPageForPath = async (language: string, path: string) => {
     throw new NotFoundError();
   }
 
+  const isServer = typeof window === 'undefined';
+  const storefrontApiUrl = isServer
+    ? process.env.STOREFRONT_API_URL!
+    : import.meta.env.VITE_STOREFRONT_API_URL!;
+
   const page = await axios
     .get<Page>(
-      `http://storefront-api:3000/storefront-api/pages/resolve?language=${language}&path=${encodeURIComponent(
+      `${storefrontApiUrl}/pages/resolve?language=${language}&path=${encodeURIComponent(
         path
       )}`
     )
