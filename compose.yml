@@ -13,7 +13,6 @@ x-node-base: &node-base
     CHOKIDAR_USEPOLLING: "true"
     WATCHPACK_POLLING: "true"
     NODE_OPTIONS: "--use_strict"
-    VITE_DEV_SERVER_HOST: "0.0.0.0"
   volumes:
     - .:/workspace:cached
     - mono_node_modules:/workspace/node_modules
@@ -136,13 +135,14 @@ services:
     environment:
       APP: ${NX_APP_CMS}
       TYPE: csr
-      PORT: ${NX_APP_CMS_PORT:-5173}
+      PORT: ${NX_APP_CMS_PORT}
+      BASE_PATH: "/"
     command: ["cmd.nx"]
     labels:
       - traefik.enable=true      
-      - traefik.docker.network=web
-      - traefik.http.routers.cms-dev.rule=Host(`${NX_APP_CMS_HOST:-cms.localhost}`)
-      - traefik.http.services.cms-dev.loadbalancer.server.port=${NX_APP_CMS_PORT:-5173}
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.cms-dev.rule=Host(`${NX_APP_CMS_HOST}`)
+      - traefik.http.services.cms-dev.loadbalancer.server.port=${NX_APP_CMS_PORT}
     profiles: ["dev","csr"]
 
   cms:
@@ -156,15 +156,16 @@ services:
     environment:
       APP: ${NX_APP_CMS}
       TYPE: csr
-      PORT: ${NX_APP_CMS_PORT:-5173}
+      PORT: 80
+      BASE_PATH: "/"
     depends_on:
       cms-api:
         condition: service_healthy
     labels:
       - traefik.enable=true      
-      - traefik.docker.network=web
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
       - traefik.http.routers.cms.rule=Host(`${NX_APP_CMS_HOST:-cms.localhost}`)
-      - traefik.http.services.cms.loadbalancer.server.port=${NX_APP_CMS_PORT:-5173}
+      - traefik.http.services.cms.loadbalancer.server.port=80
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost/ || exit 1"]
       interval: 60s
@@ -179,18 +180,19 @@ services:
     environment:
       APP: ${NX_APP_CMS_API}
       TYPE: nest
-      PORT: ${NX_APP_CMS_API_PORT:-4200}
+      PORT: ${NX_APP_CMS_API_PORT}
+      BASE_PATH: "/"
       REDIS_KEY_PREFIX: "${NX_APP_CMS_API}:"
       NODE_ENV: development
-      NODE_OPTIONS: --inspect=0.0.0.0:9229
+      NODE_OPTIONS: --inspect=0.0.0.0:9229 --enable-source-maps
     command: ["cmd.nx"]
     ports: 
       - "9200:9229"
     labels:
       - traefik.enable=true      
-      - traefik.docker.network=web
-      - traefik.http.routers.cms-api-dev.rule=Host(`${NX_APP_CMS_API_HOST:-cms-api.localhost}`)
-      - traefik.http.services.cms-api-dev.loadbalancer.server.port=${NX_APP_CMS_API_PORT:-4200}
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.cms-api-dev.rule=Host(`${NX_APP_CMS_API_HOST}`)
+      - traefik.http.services.cms-api-dev.loadbalancer.server.port=${NX_APP_CMS_API_PORT}
     profiles: ["dev","nest"]
 
   cms-api:
@@ -205,7 +207,8 @@ services:
     environment:
       APP: ${NX_APP_CMS_API}
       TYPE: nest
-      PORT: ${NX_APP_CMS_API_PORT:-4200}
+      PORT: ${NX_APP_CMS_API_PORT}
+      BASE_PATH: "/"
       REDIS_KEY_PREFIX: "${NX_APP_CMS_API}:"
       NODE_ENV: production
       NODE_OPTIONS: ""
@@ -218,11 +221,11 @@ services:
         condition: service_healthy
     labels:
       - traefik.enable=true      
-      - traefik.docker.network=web
-      - traefik.http.routers.cms-api.rule=Host(`${NX_APP_CMS_API_HOST:-cms-api.localhost}`)
-      - traefik.http.services.cms-api.loadbalancer.server.port=4200
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.cms-api.rule=Host(`${NX_APP_CMS_API_HOST}`)
+      - traefik.http.services.cms-api.loadbalancer.server.port=${NX_APP_CMS_API_PORT}
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://localhost:${NX_APP_CMS_API_PORT:-4200}/ || exit 1"]
+      test: ["CMD-SHELL", "curl -fsS http://localhost:${NX_APP_CMS_API_PORT}/ || exit 1"]
       interval: 60s
       timeout: 3s
       retries: 20
@@ -234,13 +237,14 @@ services:
     environment:
       APP: ${NX_APP_PIM}
       TYPE: csr
-      PORT: ${NX_APP_PIM_PORT:-5173}
+      PORT: ${NX_APP_PIM_PORT}
+      BASE_PATH: "/"
     command: ["cmd.nx"]
     labels:
       - traefik.enable=true      
-      - traefik.docker.network=web
-      - traefik.http.routers.pim-dev.rule=Host(`${NX_APP_PIM_HOST:-pim.localhost}`)
-      - traefik.http.services.pim-dev.loadbalancer.server.port=${NX_APP_PIM_PORT:-5173}
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.pim-dev.rule=Host(`${NX_APP_PIM_HOST}`)
+      - traefik.http.services.pim-dev.loadbalancer.server.port=${NX_APP_PIM_PORT}
     profiles: ["dev","csr"]
 
   pim:
@@ -254,15 +258,16 @@ services:
     environment:
       APP: ${NX_APP_PIM}
       TYPE: csr
-      PORT: ${NX_APP_PIM_PORT:-5173}
+      PORT: 80
+      BASE_PATH: "/"
     depends_on:
       pim-api:
         condition: service_healthy
     labels:
       - traefik.enable=true      
-      - traefik.docker.network=web
-      - traefik.http.routers.pim.rule=Host(`${NX_APP_PIM_HOST:-pim.localhost}`)
-      - traefik.http.services.pim.loadbalancer.server.port=${NX_APP_PIM_PORT:-5173}
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.pim.rule=Host(`${NX_APP_PIM_HOST}`)
+      - traefik.http.services.pim.loadbalancer.server.port=80
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost/ || exit 1"]
       interval: 60s
@@ -277,18 +282,19 @@ services:
     environment:
       APP: ${NX_APP_PIM_API}
       TYPE: nest
-      PORT: ${NX_APP_PIM_API_PORT:-4200}
+      PORT: ${NX_APP_PIM_API_PORT}
+      BASE_PATH: "/"
       REDIS_KEY_PREFIX: "${NX_APP_PIM_API}:"
       NODE_ENV: development
-      NODE_OPTIONS: --inspect=0.0.0.0:9229
+      NODE_OPTIONS: --inspect=0.0.0.0:9229 --enable-source-maps
     command: ["cmd.nx"]
     ports: 
       - "9201:9229"
     labels:
       - traefik.enable=true      
-      - traefik.docker.network=web
-      - traefik.http.routers.pim-api-dev.rule=Host(`${NX_APP_PIM_API_HOST:-pim-api.localhost}`)
-      - traefik.http.services.pim-api-dev.loadbalancer.server.port=${NX_APP_PIM_API_PORT:-4200}
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.pim-api-dev.rule=Host(`${NX_APP_PIM_API_HOST}`)
+      - traefik.http.services.pim-api-dev.loadbalancer.server.port=${NX_APP_PIM_API_PORT}
     profiles: ["dev","nest"]
 
   pim-api:
@@ -303,7 +309,8 @@ services:
     environment:
       APP: ${NX_APP_PIM_API}
       TYPE: nest
-      PORT: ${NX_APP_PIM_API_PORT:-4200}
+      PORT: ${NX_APP_PIM_API_PORT}
+      BASE_PATH: "/"
       REDIS_KEY_PREFIX: "${NX_APP_PIM_API}:"
       NODE_ENV: production
       NODE_OPTIONS: ""
@@ -316,11 +323,11 @@ services:
         condition: service_healthy
     labels:
       - traefik.enable=true      
-      - traefik.docker.network=web
-      - traefik.http.routers.pim-api.rule=Host(`${NX_APP_PIM_API_HOST:-pim-api.localhost}`)
-      - traefik.http.services.pim-api.loadbalancer.server.port=4200
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.pim-api.rule=Host(`${NX_APP_PIM_API_HOST}`)
+      - traefik.http.services.pim-api.loadbalancer.server.port=${NX_APP_PIM_API_PORT}
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://localhost:${NX_APP_PIM_API_PORT:-4200}/ || exit 1"]
+      test: ["CMD-SHELL", "curl -fsS http://localhost:${NX_APP_PIM_API_PORT}/ || exit 1"]
       interval: 60s
       timeout: 3s
       retries: 20
@@ -333,19 +340,20 @@ services:
     environment:
       APP: ${NX_APP_STOREFRONT}                 
       TYPE: ssr
-      PORT: ${NX_APP_STOREFRONT_PORT:-3001}
+      PORT: ${NX_APP_STOREFRONT_PORT}
+      BASE_PATH: "/"
     command: ["cmd.nx"]
     labels:
       - traefik.enable=true      
-      - traefik.docker.network=web
-      - traefik.http.routers.storefront-dev.rule=Host(`${NX_APP_STOREFRONT_HOST:-ssr.localhost}`)
-      - traefik.http.services.storefront-dev.loadbalancer.server.port=${NX_APP_STOREFRONT_PORT:-3001}
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.storefront-dev.rule=Host(`${NX_APP_STOREFRONT_HOST}`)
+      - traefik.http.services.storefront-dev.loadbalancer.server.port=${NX_APP_STOREFRONT_PORT}
     
   storefront:
     image: velo/${NX_APP_STOREFRONT}:prod
     build:
       context: .
-      target: runner
+      target: ssr-runner
       args:
         APP: ${NX_APP_STOREFRONT}
     networks: [web, monitoring]
@@ -353,17 +361,19 @@ services:
     environment:
       APP: ${NX_APP_STOREFRONT}                 
       TYPE: ssr
-      PORT: ${NX_APP_STOREFRONT_PORT:-3001}
+      PORT: ${NX_APP_STOREFRONT_PORT}
+      NITRO_PORT: ${NX_APP_STOREFRONT_PORT}
+      BASE_PATH: "/"
     depends_on:
       storefront-api:
         condition: service_healthy
     labels:
       - traefik.enable=true      
-      - traefik.docker.network=web
-      - traefik.http.routers.storefront.rule=Host(`${NX_APP_STOREFRONT_HOST:-ssr.localhost}`)
-      - traefik.http.services.storefront.loadbalancer.server.port=${NX_APP_STOREFRONT_PORT:-3001}
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.storefront.rule=Host(`${NX_APP_STOREFRONT_HOST}`)
+      - traefik.http.services.storefront.loadbalancer.server.port=${NX_APP_STOREFRONT_PORT}
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://localhost:${NX_APP_STOREFRONT_PORT:-3001}/ || exit 1"]
+      test: ["CMD-SHELL", "curl -fsS http://localhost:${NX_APP_STOREFRONT_PORT}/ || exit 1"]
       interval: 60s
       timeout: 3s
       retries: 20
@@ -376,18 +386,19 @@ services:
     environment:
       APP: ${NX_APP_STOREFRONT_API}
       TYPE: nest
-      PORT: ${NX_APP_STOREFRONT_API_PORT:-4200}
+      PORT: ${NX_APP_STOREFRONT_API_PORT}
+      BASE_PATH: "/"
       REDIS_KEY_PREFIX: "${NX_APP_STOREFRONT_API}:"
       NODE_ENV: development
-      NODE_OPTIONS: --inspect=0.0.0.0:9229
+      NODE_OPTIONS: --inspect=0.0.0.0:9229 --enable-source-maps
     command: ["cmd.nx"]
     ports: 
       - "9202:9229"
     labels:
       - traefik.enable=true      
-      - traefik.docker.network=web
-      - traefik.http.routers.storefront-api-dev.rule=Host(`${NX_APP_STOREFRONT_API_HOST:-storefront-api.localhost}`)
-      - traefik.http.services.storefront-api-dev.loadbalancer.server.port=${NX_APP_STOREFRONT_API_PORT:-4200}
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.storefront-api-dev.rule=Host(`${NX_APP_STOREFRONT_API_HOST}`)
+      - traefik.http.services.storefront-api-dev.loadbalancer.server.port=${NX_APP_STOREFRONT_API_PORT}
     profiles: ["dev","nest"]
 
   storefront-api:
@@ -402,7 +413,8 @@ services:
     environment:
       APP: ${NX_APP_STOREFRONT_API}
       TYPE: nest
-      PORT: ${NX_APP_STOREFRONT_API_PORT:-4200}
+      PORT: ${NX_APP_STOREFRONT_API_PORT}
+      BASE_PATH: "/"
       REDIS_KEY_PREFIX: "${NX_APP_STOREFRONT_API}:"
       NODE_ENV: production
       NODE_OPTIONS: ""
@@ -415,11 +427,11 @@ services:
         condition: service_healthy
     labels:
       - traefik.enable=true      
-      - traefik.docker.network=web
-      - traefik.http.routers.storefront-api.rule=Host(`${NX_APP_STOREFRONT_API_HOST:-storefront-api.localhost}`)
-      - traefik.http.services.storefront-api.loadbalancer.server.port=4200
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.storefront-api.rule=Host(`${NX_APP_STOREFRONT_API_HOST}`)
+      - traefik.http.services.storefront-api.loadbalancer.server.port=${NX_APP_STOREFRONT_API_PORT}
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://localhost:${NX_APP_STOREFRONT_API_PORT:-4200}/ || exit 1"]
+      test: ["CMD-SHELL", "curl -fsS http://localhost:${NX_APP_STOREFRONT_API_PORT}/ || exit 1"]
       interval: 60s
       timeout: 3s
       retries: 20

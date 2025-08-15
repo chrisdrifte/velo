@@ -1,51 +1,37 @@
-/// <reference types='vitest' />
 import { defineConfig } from 'vite';
 import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
-import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 
-export default defineConfig(() => ({
-  root: __dirname,
-  cacheDir: '../../node_modules/.vite/apps/storefront',
-  server: {
-    port: 3000,
-    host: 'dev.shopvelo.io',
-  },
-  preview: {
-    port: 3000,
-    host: 'dev.shopvelo.io',
-  },
-  plugins: [
-    nxViteTsPaths(),
-    tanstackStart({
-      customViteReactPlugin: true,
-      target: 'node-server',
-    }),
-    react(),
-    tailwindcss(),
-  ],
-  // Uncomment this if you are using workers.
-  // worker: {
-  //  plugins: [ nxViteTsPaths() ],
-  // },
-  build: {
-    outDir: './dist',
-    emptyOutDir: true,
-    reportCompressedSize: true,
-    commonjsOptions: {
-      transformMixedEsModules: true,
+export default defineConfig(({ mode }) => {
+  const rawBase = process.env.BASE_PATH || '/';
+  const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+  const host = process.env.HOST ?? '0.0.0.0';
+  const port = Number(process.env.PORT ?? 3000);
+
+  return {
+    base,
+    root: __dirname,
+    cacheDir: '../../node_modules/.vite/apps/storefront',
+    server: { host, port, strictPort: true },
+    preview: { host, port, strictPort: true },
+    define: {
+      'import.meta.env.VITE_BASE_PATH': JSON.stringify(base),
+      'process.env.NODE_ENV': JSON.stringify(
+        mode === 'production' ? 'production' : 'development'
+      ),
     },
-  },
-  test: {
-    watch: false,
-    globals: true,
-    environment: 'jsdom',
-    include: ['{src,tests}/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
-    reporters: ['default'],
-    coverage: {
-      reportsDirectory: './test-output/vitest/coverage',
-      provider: 'v8' as const,
+    plugins: [
+      nxViteTsPaths(),
+      tanstackStart({ target: 'node-server' }),
+      tailwindcss(),
+    ],
+    build: {
+      outDir: './dist',
+      emptyOutDir: true,
+      reportCompressedSize: true,
+      commonjsOptions: { transformMixedEsModules: true },
+      sourcemap: 'hidden',
     },
-  },
-}));
+  };
+});

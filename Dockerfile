@@ -58,8 +58,6 @@ RUN mkdir -p /app && chown -R node:node /app
 ARG APP
 ENV APP=${APP}
 
-ENV NODE_ENV=production
-
 COPY --chown=node:node --from=builder /workspace/node_modules /app/node_modules
 COPY --chown=node:node --from=builder /workspace/package.json /app/package.json
 COPY --chown=node:node --from=builder /workspace/apps/${APP}/dist /app/dist
@@ -80,3 +78,26 @@ ARG APP
 ENV APP=${APP}
 
 COPY --chown=node:node --from=builder /workspace/apps/${APP}/dist/ /usr/share/nginx/html/
+
+FROM node:20-alpine AS ssr-runner
+
+WORKDIR /app
+
+# extra tooling
+RUN apk add --no-cache bash curl libc6-compat
+
+# avoid permission issues
+RUN mkdir -p /app && chown -R node:node /app
+
+ARG APP
+ENV APP=${APP} 
+
+COPY --chown=node:node --from=builder /workspace/node_modules /app/node_modules
+COPY --chown=node:node --from=builder /workspace/package.json /app/package.json
+COPY --chown=node:node --from=builder /workspace/apps/${APP}/.output /app/.output
+COPY --chown=node:node --from=builder --chmod=0755 /workspace/scripts /app/scripts
+
+USER node
+ENV NODE_ENV=production
+ENV NITRO_HOST=0.0.0.0 NITRO_PORT=3000
+CMD ["node", ".output/server/index.mjs"]
