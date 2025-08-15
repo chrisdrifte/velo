@@ -1,469 +1,335 @@
-x-logging: &default-logging
-  driver: "json-file"
-  options:
-    max-size: "10m"
-    max-file: "3"
+x-node-base: &node-base
+  build:
+    context: .
+    target: dev
+    args:
+      UID: ${UID:-1000}
+      GID: ${GID:-1000}
+  image: ${COMPOSE_PROJECT_NAME:-nx-mono}/node-dev:latest
+  working_dir: /workspace
+  user: "${UID:-1000}:${GID:-1000}"
+  env_file: .env
+  environment:
+    CHOKIDAR_USEPOLLING: "true"
+    WATCHPACK_POLLING: "true"
+    NODE_OPTIONS: "--use_strict"
+    VITE_DEV_SERVER_HOST: "0.0.0.0"
+  volumes:
+    - .:/workspace:cached
+    - mono_node_modules:/workspace/node_modules
+    - mono_dist:/workspace/dist
+  networks:
+    - web
+    - monitoring
+  depends_on:
+    postgres:
+      condition: service_healthy
+    rabbitmq:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
 
 services:
   traefik:
-    image: traefik:v3.0
+    image: traefik:v3.1
     command:
-      - --api.dashboard=true
-      - --api.insecure=true
       - --providers.docker=true
       - --providers.docker.exposedbydefault=false
       - --entrypoints.web.address=:80
     ports:
-      - '3000:80'
-      - '8080:8080'
+      - "80:80"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     networks:
-      - traefik
-    labels:
-      - 'traefik.enable=false'
+      - web
+    profiles: ["infra"]
 
   postgres:
-    image: postgres:15
-    restart: unless-stopped
+    image: postgres:16-alpine
     environment:
-      POSTGRES_USER: velo
-      POSTGRES_PASSWORD: velo
-      POSTGRES_DB: velo
+      POSTGRES_DB: ${POSTGRES_DB:-app}
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      test: ["CMD", "pg_isready", "-U", "${POSTGRES_USER:-app}"]
       interval: 5s
       timeout: 3s
-      retries: 20
-    volumes:
-      - postgres-data:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
+      retries: 10
     networks:
-      - internal
-    labels:
-      - 'traefik.enable=false'
+      - web
+    profiles: ["infra"]
 
   rabbitmq:
     image: rabbitmq:3.13-management
-    restart: unless-stopped
     environment:
-      RABBITMQ_DEFAULT_USER: velo
-      RABBITMQ_DEFAULT_PASS: velo
-      RABBITMQ_URL: amqp://velo:velo@rabbitmq:5672
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-app}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-app}
+      RABBITMQ_URL: ${RABBITMQ_URL:-amqp://guest:guest@rabbitmq:5672} 
     healthcheck:
       test: ["CMD-SHELL", "rabbitmq-diagnostics -q ping"]
       interval: 5s
       timeout: 3s
       retries: 20
     volumes:
-      - rabbitmq-data:/var/lib/rabbitmq
+      - rabbitmq_data:/var/lib/rabbitmq
     networks:
-      - internal
+      - events
     ports:
       - "15672:15672"
       - "5672:5672"
-    labels:
-      - "traefik.enable=false"
+    profiles: ["infra"]
 
   redis:
     image: redis:7-alpine
-    restart: unless-stopped
-    command: >
-      redis-server
-      --appendonly yes
-      --save 60 1000
-    healthcheck:
-      test: ["CMD-SHELL", "redis-cli ping | grep PONG"]
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:                   
+      test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 3s
       retries: 20
     volumes:
-      - redis-data:/data
+      - redis_data:/data
     networks:
-      - internal
-    ports:
-      - "6379:6379"  
-    labels:
-      - "traefik.enable=false"
+      - web
+    profiles: ["infra"]
 
   redisinsight:
-    profiles: ["tools"]
     image: redis/redisinsight:latest
-    restart: unless-stopped
     environment:
+      RI_REDIS_ALIAS: ${COMPOSE_PROJECT_NAME:-App}
+      RI_REDIS_HOST: ${REDIS_HOST:-redis}
+      RI_REDIS_PORT: ${REDIS_PORT:-6379}
       RI_ACCEPT_TERMS_AND_CONDITIONS: "true"
-      RI_REDIS_HOST: "redis"
-      RI_REDIS_PORT: "6379"
-      RI_REDIS_ALIAS: "Velo"
       RI_DATABASE_MANAGEMENT: "false"
     volumes:
       - redisinsight-data:/data
     ports:
       - "5540:5540"
     networks:
-      - internal
-    labels:
-      - "traefik.enable=false"
+      - web
     depends_on:
       redis:
         condition: service_healthy
+    profiles: ["tools"]
+
+  # db-migrate:
+  #   <<: *node-base
+  #   command: ["/bin/sh", "-lc", "./scripts/wait-for-it.sh $POSTGRES_HOST:$POSTGRES_PORT --timeout=30 --strict -- node dist/index.js"]
+  #   restart: "no"
+  #   networks:
+  #     - web
+  #     - monitoring
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #   profiles: ["infra"]
+
+  cms-dev:
+    <<: *node-base
+    environment:
+      APP: ${NX_APP_CMS}
+      TYPE: csr
+      PORT: ${NX_APP_CMS_PORT:-5173}
+    command: ["cmd.nx"]
+    labels:
+      - traefik.enable=true      
+      - traefik.docker.network=web
+      - traefik.http.routers.cms-dev.rule=Host(`${NX_APP_CMS_HOST:-cms.localhost}`)
+      - traefik.http.services.cms-dev.loadbalancer.server.port=${NX_APP_CMS_PORT:-5173}
+    profiles: ["dev","csr"]
 
   cms:
-    init: true
-    restart: unless-stopped
-    tty: true
-    build:
-      context: .
-      dockerfile: apps/cms/Dockerfile
-      target: dev
-      args:
-        BASE_PATH: /cms
-        PORT: "3000"
+    image: nx/csr
+    networks: [web, monitoring]
     environment:
-      BASE_PATH: /cms
-      PORT: "3000"
-      NX_DAEMON: "false"
-      CHOKIDAR_USEPOLLING: "1"
-      CHOKIDAR_INTERVAL: "300"
-    healthcheck:
-      test: ['CMD-SHELL', 'curl -fsS "http://localhost:$${PORT}$${BASE_PATH}" || exit 1']
-      interval: 10s
-      timeout: 3s
-      retries: 20
-    volumes:
-      - .:/app              
-      - /app/node_modules   
+      APP: ${NX_APP_CMS}
+      TYPE: csr
+      PORT: ${NX_APP_CMS_PORT:-5173}
     labels:
-      - "traefik.enable=true"
-      - "traefik.docker.network=velo_traefik"
-      - "traefik.http.routers.cms.rule=Path(`/cms`) || PathPrefix(`/cms/`)"
-      - "traefik.http.routers.cms.entrypoints=web"
-      - "traefik.http.routers.cms.priority=10"
-      - "traefik.http.services.cms.loadbalancer.server.port=3000"
-    networks:
-      - traefik
-      - sentry_net
-    depends_on:
-      cms-api:
-        condition: service_healthy
-    logging: *default-logging
+      - traefik.enable=true      
+      - traefik.docker.network=web
+      - traefik.http.routers.cms.rule=Host(`${NX_APP_CMS_HOST:-cms.localhost}`)
+      - traefik.http.services.cms.loadbalancer.server.port=${NX_APP_CMS_PORT:-5173}
+    profiles: ["prod"]
 
+  cms-api-dev:
+    <<: *node-base
+    networks: [web, events, monitoring]
+    environment:
+      APP: ${NX_APP_CMS_API}
+      TYPE: nest
+      PORT: ${NX_APP_CMS_API_PORT:-4200}
+    command: ["cmd.nx"]
+    labels:
+      - traefik.enable=true      
+      - traefik.docker.network=web
+      - traefik.http.routers.cms-api-dev.rule=Host(`${NX_APP_CMS_API_HOST:-cms-api.localhost}`)
+      - traefik.http.services.cms-api-dev.loadbalancer.server.port=${NX_APP_CMS_API_PORT:-4200}
+    profiles: ["dev","nest"]
 
   cms-api:
-    init: true
-    restart: unless-stopped
-    tty: true
-    build:
-      context: .
-      dockerfile: apps/cms-api/Dockerfile
-      target: dev
-      args:
-        BASE_PATH: /cms-api
-        PORT: "3000"
+    image: nx/api
+    networks: [web, events, monitoring]
     environment:
-      BASE_PATH: /cms-api
-      PORT: "3000"
-      POSTGRES_HOST: postgres
-      POSTGRES_PORT: "5432"
-      POSTGRES_USER: velo
-      POSTGRES_PASSWORD: velo
-      POSTGRES_DB: velo
-      RABBITMQ_URL: amqp://velo:velo@rabbitmq:5672
-      RABBITMQ_EXCHANGE: cms.events
-      RABBITMQ_QUEUE: storefront-worker.cms-page-published.v1
-      RABBITMQ_ROUTING_KEY: cms.page.published.v1
-      REDIS_URL: redis://redis:6379
-      REDIS_KEY_PREFIX: cms_
-      NX_DAEMON: "true"
-      CHOKIDAR_USEPOLLING: "1"
-      CHOKIDAR_INTERVAL: "300"
-      WATCHPACK_POLLING: "true"
-    healthcheck:
-      test: ['CMD-SHELL', 'curl -fsS "http://localhost:$${PORT}$${BASE_PATH}" || exit 1']
-      interval: 10s
-      timeout: 3s
-      retries: 20
-    volumes:
-      - .:/app                 
-      - /app/node_modules      
-      - nx-cms-api:/app/.nx  
-    labels:
-      - "traefik.enable=true"
-      - "traefik.docker.network=velo_traefik"
-      - "traefik.http.routers.cms-api.rule=Path(`/cms-api`) || PathPrefix(`/cms-api/`)"
-      - "traefik.http.routers.cms-api.entrypoints=web"
-      - "traefik.http.routers.cms-api.priority=5"
-      - "traefik.http.services.cms-api.loadbalancer.server.port=3000"
-      - "traefik.http.routers.cms-api.service=cms-api"
-    networks:
-      - traefik
-      - internal
-      - sentry_net
+      APP: ${NX_APP_CMS_API}
+      TYPE: nest
+      PORT: ${NX_APP_CMS_API_PORT:-4200}
     depends_on:
       postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-    logging: *default-logging
-
-  db-migrate:
-    restart: "no"
-    build:
-      context: .
-      dockerfile: apps/db/Dockerfile
-      target: runner
-    environment:
-      POSTGRES_HOST: postgres
-      POSTGRES_PORT: "5432"
-      POSTGRES_USER: velo
-      POSTGRES_PASSWORD: velo
-      POSTGRES_DB: velo
-    networks:
-      - internal
-      - sentry_net
-    depends_on:
-      postgres:
-        condition: service_healthy
-    logging: *default-logging
-
-  pim:
-    init: true
-    restart: unless-stopped
-    tty: true
-    build:
-      context: .
-      dockerfile: apps/pim/Dockerfile
-      target: dev
-      args:
-        BASE_PATH: /pim
-        PORT: "3000"
-    environment:
-      BASE_PATH: /pim
-      PORT: "3000"
-      NX_DAEMON: "false"
-      CHOKIDAR_USEPOLLING: "1"
-      CHOKIDAR_INTERVAL: "300"
-    healthcheck:
-      test: ['CMD-SHELL', 'curl -fsS "http://localhost:$${PORT}$${BASE_PATH}" || exit 1']
-      interval: 10s
-      timeout: 3s
-      retries: 20
-    volumes:
-      - .:/app              
-      - /app/node_modules   
-    labels:
-      - "traefik.enable=true"
-      - "traefik.docker.network=velo_traefik"
-      - "traefik.http.routers.pim.rule=Path(`/pim`) || PathPrefix(`/pim/`)"
-      - "traefik.http.routers.pim.entrypoints=web"
-      - "traefik.http.routers.pim.priority=10"
-      - "traefik.http.services.pim.loadbalancer.server.port=3000"
-    networks:
-      - traefik
-      - sentry_net
-    depends_on:
-      pim-api:
-        condition: service_healthy
-    logging: *default-logging
-
-  pim-api:
-    init: true
-    restart: unless-stopped
-    tty: true
-    build:
-      context: .
-      dockerfile: apps/pim-api/Dockerfile
-      target: dev
-      args:
-        BASE_PATH: /pim-api
-        PORT: "3000"
-    environment:
-      BASE_PATH: /pim-api
-      PORT: "3000"
-      POSTGRES_HOST: postgres
-      POSTGRES_PORT: "5432"
-      POSTGRES_USER: velo
-      POSTGRES_PASSWORD: velo
-      POSTGRES_DB: velo
-      REDIS_URL: redis://redis:6379
-      REDIS_KEY_PREFIX: pim_
-      NX_DAEMON: "true"
-      CHOKIDAR_USEPOLLING: "1"
-      CHOKIDAR_INTERVAL: "300"
-      WATCHPACK_POLLING: "true"
-    healthcheck:
-      test: ['CMD-SHELL', 'curl -fsS "http://localhost:$${PORT}$${BASE_PATH}" || exit 1']
-      interval: 10s
-      timeout: 3s
-      retries: 20
-    volumes:
-      - .:/app                 
-      - /app/node_modules      
-      - nx-pim-api:/app/.nx  
-    labels:
-      - "traefik.enable=true"
-      - "traefik.docker.network=velo_traefik"
-      - "traefik.http.routers.pim-api.rule=Path(`/pim-api`) || PathPrefix(`/pim-api/`)"
-      - "traefik.http.routers.pim-api.entrypoints=web"
-      - "traefik.http.routers.pim-api.priority=5"
-      - "traefik.http.services.pim-api.loadbalancer.server.port=3000"
-      - "traefik.http.routers.pim-api.service=pim-api"
-    networks:
-      - traefik
-      - internal
-      - sentry_net
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-    logging: *default-logging
-
-  storefront:
-    init: true
-    restart: unless-stopped
-    tty: true
-    build:
-      context: .
-      dockerfile: apps/storefront/Dockerfile
-      target: dev
-      args:
-        BASE_PATH: /
-        PORT: "3000"
-    environment:
-      BASE_PATH: /
-      PORT: "3000"
-      NX_DAEMON: "false"
-      CHOKIDAR_USEPOLLING: "1"
-      CHOKIDAR_INTERVAL: "300"
-    healthcheck:
-      test: ['CMD-SHELL', 'curl -fsS "http://localhost:$${PORT}$${BASE_PATH}" || exit 1']
-      interval: 10s
-      timeout: 3s
-      retries: 20
-    volumes:
-      - .:/app              
-      - /app/node_modules   
-    labels:
-      - 'traefik.enable=true'
-      - 'traefik.http.routers.storefront.rule=PathPrefix(`/`)'
-      - 'traefik.http.routers.storefront.entrypoints=web'
-      - 'traefik.http.routers.storefront.priority=1'
-      - 'traefik.http.services.storefront.loadbalancer.server.port=3000'
-    networks:
-      - traefik
-      - sentry_net
-      - plausible_net
-    depends_on:
-      storefront-api:
-        condition: service_healthy
-    logging: *default-logging
-
-  storefront-api:
-    init: true
-    restart: unless-stopped
-    tty: true
-    build:
-      context: .
-      dockerfile: apps/storefront-api/Dockerfile
-      target: dev
-      args:
-        BASE_PATH: /storefront-api
-        PORT: "3000"
-    environment:
-      BASE_PATH: /storefront-api
-      PORT: "3000"
-      POSTGRES_HOST: postgres
-      POSTGRES_PORT: "5432"
-      POSTGRES_USER: velo
-      POSTGRES_PASSWORD: velo
-      POSTGRES_DB: velo
-      REDIS_URL: redis://redis:6379
-      REDIS_KEY_PREFIX: storefront_
-      NX_DAEMON: "true"
-      CHOKIDAR_USEPOLLING: "1"
-      CHOKIDAR_INTERVAL: "300"
-      WATCHPACK_POLLING: "true"
-    healthcheck:
-      test: ['CMD-SHELL', 'curl -fsS "http://localhost:$${PORT}$${BASE_PATH}" || exit 1']
-      interval: 10s
-      timeout: 3s
-      retries: 20
-    volumes:
-      - .:/app                 
-      - /app/node_modules      
-      - nx-storefront-api:/app/.nx  
-    labels:
-      - "traefik.enable=true"
-      - "traefik.docker.network=velo_traefik"
-      - "traefik.http.routers.storefront-api.rule=Path(`/storefront-api`) || PathPrefix(`/storefront-api/`)"
-      - "traefik.http.routers.storefront-api.entrypoints=web"
-      - "traefik.http.routers.storefront-api.priority=5"
-      - "traefik.http.services.storefront-api.loadbalancer.server.port=3000"
-      - "traefik.http.routers.storefront-api.service=storefront-api"
-    networks:
-      - traefik
-      - internal
-      - sentry_net
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-    logging: *default-logging
-
-  storefront-worker:
-    init: true
-    build:
-      context: .
-      dockerfile: apps/storefront-worker/Dockerfile
-      target: dev
-    environment:
-      RABBITMQ_URL: amqp://velo:velo@rabbitmq:5672
-      RABBITMQ_EXCHANGE: cms.events
-      RABBITMQ_QUEUE: storefront-worker.cms-page-published.v1
-      RABBITMQ_ROUTING_KEY: cms.page.published.v1
-      WORKER_PREFETCH: "16"
-      STOREFRONT_API_BASE_URL: http://storefront-api:3000/storefront-api
-      NODE_ENV: development
-      NX_DAEMON: "true"
-      CHOKIDAR_USEPOLLING: "1"
-      CHOKIDAR_INTERVAL: "300"
-      WATCHPACK_POLLING: "true"
-      NODE_OPTIONS: --enable-source-maps
-    volumes:
-      - .:/app
-      - /app/node_modules
-      - nx-storefront-worker:/app/.nx
-    networks:
-      - internal
-      - sentry_net
-    depends_on:
-      storefront-api:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
-    logging: *default-logging
+      redis:
+        condition: service_healthy
+    labels:
+      - traefik.enable=true      
+      - traefik.docker.network=web
+      - traefik.http.routers.cms-api.rule=Host(`${NX_APP_CMS_API_HOST:-cms-api.localhost}`)
+      - traefik.http.services.cms-api.loadbalancer.server.port=4200
+    profiles: ["prod"]
 
-volumes:
-  nx-cms-api:
-  nx-db-migrate:
-  nx-pim-api:
-  nx-storefront-api:
-  nx-storefront-worker:
-  postgres-data:
-  rabbitmq-data:
-  redis-data:
-  redisinsight-data:
+  pim-dev:
+    <<: *node-base
+    environment:
+      APP: ${NX_APP_PIM}
+      TYPE: csr
+      PORT: ${NX_APP_PIM_PORT:-5173}
+    command: ["cmd.nx"]
+    labels:
+      - traefik.enable=true      
+      - traefik.docker.network=web
+      - traefik.http.routers.pim-dev.rule=Host(`${NX_APP_PIM_HOST:-pim.localhost}`)
+      - traefik.http.services.pim-dev.loadbalancer.server.port=${NX_APP_PIM_PORT:-5173}
+    profiles: ["dev","csr"]
+
+  pim:
+    image: nx/csr
+    networks: [web, monitoring]
+    environment:
+      APP: ${NX_APP_PIM}
+      TYPE: csr
+      PORT: ${NX_APP_PIM_PORT:-5173}
+    labels:
+      - traefik.enable=true      
+      - traefik.docker.network=web
+      - traefik.http.routers.pim.rule=Host(`${NX_APP_PIM_HOST:-pim.localhost}`)
+      - traefik.http.services.pim.loadbalancer.server.port=${NX_APP_PIM_PORT:-5173}
+    profiles: ["prod"]
+
+  pim-api-dev:
+    <<: *node-base
+    networks: [web, events, monitoring]
+    environment:
+      APP: ${NX_APP_PIM_API}
+      TYPE: nest
+      PORT: ${NX_APP_PIM_API_PORT:-4200}
+    command: ["cmd.nx"]
+    labels:
+      - traefik.enable=true      
+      - traefik.docker.network=web
+      - traefik.http.routers.pim-api-dev.rule=Host(`${NX_APP_PIM_API_HOST:-pim-api.localhost}`)
+      - traefik.http.services.pim-api-dev.loadbalancer.server.port=${NX_APP_PIM_API_PORT:-4200}
+    profiles: ["dev","nest"]
+
+  pim-api:
+    image: nx/api
+    networks: [web, events, monitoring]
+    environment:
+      APP: ${NX_APP_PIM_API}
+      TYPE: nest
+      PORT: ${NX_APP_PIM_API_PORT:-4200}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    labels:
+      - traefik.enable=true      
+      - traefik.docker.network=web
+      - traefik.http.routers.pim-api.rule=Host(`${NX_APP_PIM_API_HOST:-pim-api.localhost}`)
+      - traefik.http.services.pim-api.loadbalancer.server.port=4200
+    profiles: ["prod"]
+
+  storefront-dev:
+    <<: *node-base
+    profiles: ["dev","ssr"]    
+    environment:
+      APP: ${NX_APP_STOREFRONT}                 
+      TYPE: ssr
+      PORT: ${NX_APP_STOREFRONT_PORT:-3001}
+    command: ["cmd.nx"]
+    labels:
+      - traefik.enable=true      
+      - traefik.docker.network=web
+      - traefik.http.routers.storefront-dev.rule=Host(`${NX_APP_STOREFRONT_HOST:-ssr.localhost}`)
+      - traefik.http.services.storefront-dev.loadbalancer.server.port=${NX_APP_STOREFRONT_PORT:-3001}
+    
+  storefront:
+    image: nx/ssr
+    networks: [web, monitoring]
+    environment:
+      APP: ${NX_APP_STOREFRONT}                 
+      TYPE: ssr
+      PORT: ${NX_APP_STOREFRONT_PORT:-3001}
+    depends_on:
+      storefront-api:
+        condition: service_healthy
+    labels:
+      - traefik.enable=true      
+      - traefik.docker.network=web
+      - traefik.http.routers.storefront.rule=Host(`${NX_APP_STOREFRONT_HOST:-ssr.localhost}`)
+      - traefik.http.services.storefront.loadbalancer.server.port=${NX_APP_STOREFRONT_PORT:-3001}
+    profiles: ["prod"]
+
+  storefront-api-dev:
+    <<: *node-base
+    networks: [web, events, monitoring]
+    environment:
+      APP: ${NX_APP_STOREFRONT_API}
+      TYPE: nest
+      PORT: ${NX_APP_STOREFRONT_API_PORT:-4200}
+    command: ["cmd.nx"]
+    labels:
+      - traefik.enable=true      
+      - traefik.docker.network=web
+      - traefik.http.routers.storefront-api-dev.rule=Host(`${NX_APP_STOREFRONT_API_HOST:-storefront-api.localhost}`)
+      - traefik.http.services.storefront-api-dev.loadbalancer.server.port=${NX_APP_STOREFRONT_API_PORT:-4200}
+    profiles: ["dev","nest"]
+
+  storefront-api:
+    image: nx/api
+    networks: [web, events, monitoring]
+    environment:
+      APP: ${NX_APP_STOREFRONT_API}
+      TYPE: nest
+      PORT: ${NX_APP_STOREFRONT_API_PORT:-4200}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    labels:
+      - traefik.enable=true      
+      - traefik.docker.network=web
+      - traefik.http.routers.storefront-api.rule=Host(`${NX_APP_STOREFRONT_API_HOST:-storefront-api.localhost}`)
+      - traefik.http.services.storefront-api.loadbalancer.server.port=4200
+    profiles: ["prod"]
 
 networks:
-  traefik:
-    name: velo_traefik
-    driver: bridge
-  internal:
-    driver: bridge
-  sentry_net:
+  web:
+  events:
+  monitoring:
     external: true
-  plausible_net:
-    external: true
+
+volumes:
+  mono_node_modules:
+  mono_dist:
+  pg_data:
+  rabbitmq_data:
+  redis_data:

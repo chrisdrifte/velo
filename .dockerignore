@@ -1,18 +1,45 @@
-# everything by default
-**
+.git
+.gitignore
+.gitmodules
+.github
+.husky
 
-# allow manifests into deps/dev layers
-!package.json
-!package-lock.json
-!nx.json
-!tsconfig*.json
-!apps/**/package.json
-!libs/**/package.json
+.nx
 
-# let builder stage copy full source (COPY . .)
-!apps/**
-!libs/**
-!scripts/**
-!.eslintrc*
-!eslint.config.*
-!vite.config.*
+.DS_Store
+Thumbs.db
+
+node_modules
+**/node_modules
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+dist
+build
+.tmp
+
+out-tsc
+
+*.env
+.env*
+
+.vscode
+.idea
+
+docker-compose.override.yml
+.dockerignore
+
+vendor
+
+.nvmrc
+.prettierignore
+.prettierrc
+
+README.md
+vitest.workspace.ts
+
+vitest.config.*
+*.spec.*
+*.test.*
+*.stories.*

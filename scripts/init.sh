@@ -43,8 +43,9 @@ for pair in "${HOSTS[@]}"; do
   fi
 done
 
-docker network create plausible_net
-docker network create sentry_net
+chmod +x docker/cmd.nx.sh
+
+docker network create monitoring >/dev/null 2>&1 || true
 
 npm run autofix -- -y
 npm run qa

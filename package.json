@@ -5,10 +5,10 @@
   "scripts": {
     "prepare": "husky",
     "init": "docker compose down && chmod +x ./scripts/* && ./scripts/init.sh",
-    "start": "docker compose down && docker compose up --build",
+    "dev": "docker compose --env-file .env --profile infra --profile dev --profile nest --profile csr --profile ssr --profile worker up --build",
+    "start": "docker compose --env-file .env --profile infra --profile prod --profile nest --profile csr --profile ssr --profile worker up --build -d",
+    "build": "docker compose --env-file .env build",
     "stop": "docker compose down",
-    "dev": "docker compose up",
-    "build": "docker compose down && docker compose build",
     "lint": "nx run-many -t=lint",
     "typecheck": "nx run-many -t=typecheck",
     "test": "nx run-many -t=test",
