@@ -36,8 +36,11 @@ services:
       - --providers.docker=true
       - --providers.docker.exposedbydefault=false
       - --entrypoints.web.address=:80
+      - --api.dashboard=true
+      - --api.insecure=true
     ports:
       - "80:80"
+      - "8080:8080"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     networks:
@@ -154,7 +157,6 @@ services:
       APP: ${NX_APP_CMS}
       TYPE: csr
       PORT: ${NX_APP_CMS_PORT:-5173}
-      REDIS_KEY_PREFIX: "${NX_APP_CMS}:"
     depends_on:
       cms-api:
         condition: service_healthy
@@ -179,7 +181,11 @@ services:
       TYPE: nest
       PORT: ${NX_APP_CMS_API_PORT:-4200}
       REDIS_KEY_PREFIX: "${NX_APP_CMS_API}:"
+      NODE_ENV: development
+      NODE_OPTIONS: --inspect=0.0.0.0:9229
     command: ["cmd.nx"]
+    ports: 
+      - "9200:9229"
     labels:
       - traefik.enable=true      
       - traefik.docker.network=web
@@ -201,6 +207,8 @@ services:
       TYPE: nest
       PORT: ${NX_APP_CMS_API_PORT:-4200}
       REDIS_KEY_PREFIX: "${NX_APP_CMS_API}:"
+      NODE_ENV: production
+      NODE_OPTIONS: ""
     depends_on:
       postgres:
         condition: service_healthy
@@ -271,7 +279,11 @@ services:
       TYPE: nest
       PORT: ${NX_APP_PIM_API_PORT:-4200}
       REDIS_KEY_PREFIX: "${NX_APP_PIM_API}:"
+      NODE_ENV: development
+      NODE_OPTIONS: --inspect=0.0.0.0:9229
     command: ["cmd.nx"]
+    ports: 
+      - "9201:9229"
     labels:
       - traefik.enable=true      
       - traefik.docker.network=web
@@ -293,6 +305,8 @@ services:
       TYPE: nest
       PORT: ${NX_APP_PIM_API_PORT:-4200}
       REDIS_KEY_PREFIX: "${NX_APP_PIM_API}:"
+      NODE_ENV: production
+      NODE_OPTIONS: ""
     depends_on:
       postgres:
         condition: service_healthy
@@ -364,7 +378,11 @@ services:
       TYPE: nest
       PORT: ${NX_APP_STOREFRONT_API_PORT:-4200}
       REDIS_KEY_PREFIX: "${NX_APP_STOREFRONT_API}:"
+      NODE_ENV: development
+      NODE_OPTIONS: --inspect=0.0.0.0:9229
     command: ["cmd.nx"]
+    ports: 
+      - "9202:9229"
     labels:
       - traefik.enable=true      
       - traefik.docker.network=web
@@ -386,6 +404,8 @@ services:
       TYPE: nest
       PORT: ${NX_APP_STOREFRONT_API_PORT:-4200}
       REDIS_KEY_PREFIX: "${NX_APP_STOREFRONT_API}:"
+      NODE_ENV: production
+      NODE_OPTIONS: ""
     depends_on:
       postgres:
         condition: service_healthy
