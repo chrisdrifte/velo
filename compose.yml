@@ -10,6 +10,7 @@ x-node-base: &node-base
   user: "${UID:-1000}:${GID:-1000}"
   env_file: .env
   environment:
+    NX_DAEMON: "false" 
     CHOKIDAR_USEPOLLING: "true"
     WATCHPACK_POLLING: "true"
     NODE_OPTIONS: "--use_strict"
@@ -17,6 +18,7 @@ x-node-base: &node-base
     - .:/workspace:cached
     - mono_node_modules:/workspace/node_modules
     - mono_dist:/workspace/dist
+    - ./.nx:/workspace/.nx
   networks:
     - web
     - monitoring
@@ -142,6 +144,7 @@ services:
     profiles: ["infra"]
 
   cms-dev:
+    image: ${COMPOSE_PROJECT_NAME}/${NX_APP_CMS}:dev
     <<: *node-base
     environment:
       APP: ${NX_APP_CMS}
@@ -186,6 +189,7 @@ services:
     profiles: ["prod"]
 
   cms-api-dev:
+    image: ${COMPOSE_PROJECT_NAME}/${NX_APP_CMS_API}:dev
     <<: *node-base
     networks: [web, events, monitoring]
     environment:
@@ -195,7 +199,9 @@ services:
       BASE_PATH: "/"
       REDIS_KEY_PREFIX: "${NX_APP_CMS_API}:"
       NODE_ENV: development
-      NODE_OPTIONS: --inspect=0.0.0.0:9229 --enable-source-maps
+      NODE_OPTIONS: --enable-source-maps
+      NX_DAEMON: "true"
+      NX_DAEMON_SOCKET_DIR: "/workspace/.nx/daemon"
     command: ["cmd.nx"]
     ports: 
       - "9200:9229"
@@ -244,6 +250,7 @@ services:
     profiles: ["prod"]
 
   pim-dev:
+    image: ${COMPOSE_PROJECT_NAME}/${NX_APP_PIM}:dev
     <<: *node-base
     environment:
       APP: ${NX_APP_PIM}
@@ -288,6 +295,7 @@ services:
     profiles: ["prod"]
 
   pim-api-dev:
+    image: ${COMPOSE_PROJECT_NAME}/${NX_APP_PIM_API}:dev
     <<: *node-base
     networks: [web, events, monitoring]
     environment:
@@ -297,7 +305,9 @@ services:
       BASE_PATH: "/"
       REDIS_KEY_PREFIX: "${NX_APP_PIM_API}:"
       NODE_ENV: development
-      NODE_OPTIONS: --inspect=0.0.0.0:9229 --enable-source-maps
+      NODE_OPTIONS: --enable-source-maps
+      NX_DAEMON: "true"
+      NX_DAEMON_SOCKET_DIR: "/workspace/.nx/daemon"
     command: ["cmd.nx"]
     ports: 
       - "9201:9229"
@@ -346,6 +356,7 @@ services:
     profiles: ["prod"]
 
   storefront-dev:
+    image: ${COMPOSE_PROJECT_NAME}/${NX_APP_STOREFRONT}:dev
     <<: *node-base
     profiles: ["dev","ssr"]    
     environment:
@@ -392,6 +403,7 @@ services:
     profiles: ["prod"]
 
   storefront-api-dev:
+    image: ${COMPOSE_PROJECT_NAME}/${NX_APP_STOREFRONT_API}:dev
     <<: *node-base
     networks: [web, events, monitoring]
     environment:
@@ -401,7 +413,9 @@ services:
       BASE_PATH: "/"
       REDIS_KEY_PREFIX: "${NX_APP_STOREFRONT_API}:"
       NODE_ENV: development
-      NODE_OPTIONS: --inspect=0.0.0.0:9229 --enable-source-maps
+      NODE_OPTIONS: --enable-source-maps
+      NX_DAEMON: "true"
+      NX_DAEMON_SOCKET_DIR: "/workspace/.nx/daemon"
     command: ["cmd.nx"]
     ports: 
       - "9202:9229"
@@ -450,6 +464,7 @@ services:
     profiles: ["prod"]
 
   storefront-worker-dev:
+    image: ${COMPOSE_PROJECT_NAME}/${NX_APP_STOREFRONT_WORKER}:dev
     <<: *node-base
     networks: [web, events, monitoring]
     environment:
@@ -463,12 +478,9 @@ services:
       STOREFRONT_API_BASE_URL: http://storefront-api:${NX_APP_STOREFRONT_API_PORT}
       NODE_ENV: development
       NODE_OPTIONS: --enable-source-maps
+      NX_DAEMON: "true"
+      NX_DAEMON_SOCKET_DIR: "/workspace/.nx/daemon"
     command: ["cmd.nx"]
-    depends_on:
-      storefront-api-dev:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
     profiles: ["dev","nest"]
 
   storefront-worker:

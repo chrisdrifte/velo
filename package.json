@@ -7,7 +7,7 @@
     "init": "docker compose down && chmod +x ./scripts/* && ./scripts/init.sh",
     "start": "docker compose --env-file .env --profile infra --profile prod up --build",
     "build": "docker compose --env-file .env build",
-    "dev": "docker compose --env-file .env --profile infra --profile dev --profile nest --profile csr --profile ssr up --build",
+    "dev": "docker compose --env-file .env --profile infra --profile dev --profile nest --profile csr --profile ssr up",
     "stop": "docker compose down",
     "lint": "nx run-many -t=lint",
     "typecheck": "nx run-many -t=typecheck",

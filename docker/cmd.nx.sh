@@ -21,6 +21,27 @@ ensure_deps() {
   fi
 }
 
+setup_nx_daemon() {
+  # --- Nx Daemon defaults (dev only) ------------------------------------------
+  # For Vite (csr/ssr) keep daemon off. For Nest/worker turn it on to get restarts.
+  case "$TYPE" in
+    nest|worker) : "${NX_DAEMON:=true}" ;;
+    csr|ssr)     : "${NX_DAEMON:=false}" ;;
+  esac
+  export NX_DAEMON
+
+  # Ensure the socket dir lives in the bind mount so restarts are reliable in Docker
+  export NX_DAEMON_SOCKET_DIR="${NX_DAEMON_SOCKET_DIR:-/workspace/.nx/daemon}"
+  mkdir -p "$NX_DAEMON_SOCKET_DIR"
+
+  log "NX_DAEMON=${NX_DAEMON} NX_DAEMON_SOCKET_DIR=${NX_DAEMON_SOCKET_DIR}"
+
+  # Proactively start (or verify) the daemon so watches hook up immediately
+  if [ "${NX_DAEMON}" = "true" ]; then
+    npx nx daemon >/dev/null 2>&1 || true
+  fi
+}
+
 # Dev-only runner: never builds. Compose prod images handle builds.
 run_dev() {
   case "$TYPE" in
@@ -44,6 +65,7 @@ run_dev() {
 main() {
   log "APP=${APP} TYPE=${TYPE} PORT=${PORT} (dev mode)"
   ensure_deps
+  setup_nx_daemon
   forward_signals
   run_dev
 }
