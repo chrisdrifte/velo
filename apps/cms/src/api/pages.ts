@@ -14,14 +14,22 @@ export type Page = {
 };
 
 export const fetchPages = async () => {
+  const cmsApiUrl = import.meta.env.VITE_CMS_API_URL!;
+
+  console.log(`${cmsApiUrl}/cms-api/pages`);
+
   return axios
-    .get<Array<PageSummary>>('http://dev.shopvelo.io:3000/cms-api/pages')
+    .get<Array<PageSummary>>(`${cmsApiUrl}/cms-api/pages`)
     .then((r) => r.data);
 };
 
 export const fetchPage = async (pageId: string) => {
+  const cmsApiUrl = import.meta.env.VITE_CMS_API_URL!;
+
+  console.log(`${cmsApiUrl}/cms-api/pages`);
+
   const page = await axios
-    .get<Page>(`http://dev.shopvelo.io:3000/cms-api/pages/${pageId}`)
+    .get<Page>(`${cmsApiUrl}/cms-api/pages/${pageId}`)
     .then((r) => r.data);
 
   if (!page) {

@@ -10,16 +10,16 @@ export type PageRoute = {
 };
 
 export const fetchPageRoutes = async () => {
-  return axios.get<Array<PageRoute>>(
-    'http://dev.shopvelo.io:3000/cms-api/page-routes'
-  );
+  const cmsApiUrl = import.meta.env.VITE_CMS_API_URL!;
+
+  return axios.get<Array<PageRoute>>(`${cmsApiUrl}/cms-api/page-routes`);
 };
 
 export const fetchPageRoute = async (pageRouteId: string) => {
+  const cmsApiUrl = import.meta.env.VITE_CMS_API_URL!;
+
   const pageRoute = await axios
-    .get<PageRoute>(
-      `http://dev.shopvelo.io:3000/cms-api/page-routes/${pageRouteId}`
-    )
+    .get<PageRoute>(`${cmsApiUrl}/cms-api/page-routes/${pageRouteId}`)
     .then((r) => r.data);
 
   if (!pageRoute) {
