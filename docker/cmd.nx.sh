@@ -40,22 +40,22 @@ watch_flag() {
 # ---------- run modes ----------
 run_watch_with_nx() {
   # Most Nx serve targets accept host/port and --watch
-  exec bash -lc "npx nx run ${APP}:serve --host=${HOST} --port=${PORT} --watch ${EXTRA_ARGS}"
+  exec bash -lc "npx nx run ${APP}:serve --verbose --host=${HOST} --port=${PORT} --watch ${EXTRA_ARGS}"
 }
 
 run_nowatch_node() {
-  bash -lc "npx nx build ${APP} --configuration=development ${EXTRA_ARGS}"
+  bash -lc "npx nx build ${APP} --verbose --configuration=development ${EXTRA_ARGS}"
   # Common build output for Nest/SSR/Workers
   exec node "dist/apps/${APP}/main.js"
 }
 
 run_csr_nowatch() {
-  bash -lc "npx nx build ${APP} --configuration=development ${EXTRA_ARGS}"
+  bash -lc "npx nx build ${APP} --verbose --configuration=development ${EXTRA_ARGS}"
   # Prefer :preview target if project defines it; else fallback to vite preview
   if npx nx show project "${APP}" 2>/dev/null | grep -q ':preview'; then
-    exec bash -lc "npx nx run ${APP}:preview --host=${HOST} --port=${PORT} -- --strictPort ${EXTRA_ARGS}"
+    exec bash -lc "npx nx run ${APP}:preview --verbose --host=${HOST} --port=${PORT} -- --strictPort ${EXTRA_ARGS}"
   else
-    exec bash -lc "npx vite preview --host ${HOST} --port ${PORT} --strictPort --base / --outDir dist/apps/${APP} ${EXTRA_ARGS}"
+    exec bash -lc "npx nx preview --verbose --host ${HOST} --port ${PORT} --strictPort --base / --outDir dist/apps/${APP} ${EXTRA_ARGS}"
   fi
 }
 

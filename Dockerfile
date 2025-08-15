@@ -29,11 +29,8 @@ CMD ["bash", "-lc", "npm --version && node --version"]
 FROM base AS builder
 USER node
 
-ENV NX_CACHE_DIRECTORY=/workspace/.nxcache
-RUN mkdir -p "$NX_CACHE_DIRECTORY" && chown -R node:node "$NX_CACHE_DIRECTORY"
-
-RUN --mount=type=cache,target=/root/.npm \
-    --mount=type=cache,target=/workspace/.nxcache \
+RUN --mount=type=cache,target=/home/node/.npm,uid=1000,gid=1000 \
+    --mount=type=cache,target=/workspace/.nxcache,uid=1000,gid=1000 \
     npm ci
 
 COPY --chown=node:node . .
@@ -42,8 +39,8 @@ ARG APP
 ARG BUILD_CONFIGURATION=production
 ENV NX_CACHE_DIRECTORY=/workspace/.nxcache
 
-RUN --mount=type=cache,target=/workspace/.nxcache \
-    npx nx build ${APP} --configuration=${BUILD_CONFIGURATION}
+RUN --mount=type=cache,target=/workspace/.nxcache,uid=1000,gid=1000 \
+    npx nx build ${APP} --configuration=${BUILD_CONFIGURATION} --verbose
 
 RUN npm prune --omit=dev
 

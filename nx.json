@@ -15,7 +15,7 @@
     ],
     "sharedGlobals": ["{workspaceRoot}/.github/workflows/ci.yml"]
   },
-  "nxCloudId": "688f1c98061e0138a79132d1",
+  "neverConnectToCloud": true,
   "tui": {
     "enabled": false
   },
