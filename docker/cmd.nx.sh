@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-APP="${APP:?APP is required}"           # e.g. cms, cms-api, storefront
+APP="${APP:?APP is required}"           # e.g. cms, cms-api, storefront, storefront-worker
 TYPE="${TYPE:?TYPE is required}"        # csr | nest | ssr | worker
 PORT="${PORT:-3000}"
 HOST="${HOST:-0.0.0.0}"
@@ -10,6 +10,7 @@ EXTRA_ARGS="${EXTRA_ARGS:-}"            # optional extra flags per service
 log() { printf "[cmd.nx] %s\n" "$*"; }
 
 forward_signals() {
+  # forward SIGTERM/SIGINT to child so 'docker stop' is graceful
   trap '[[ -n "${child_pid:-}" ]] && kill -TERM "$child_pid" 2>/dev/null || true' TERM INT
 }
 
@@ -27,9 +28,13 @@ run_dev() {
     csr|ssr)
       exec bash -lc "npx nx run ${APP}:serve --verbose --host=${HOST} --port=${PORT} ${EXTRA_ARGS}"
       ;;
-    # Nest/worker dev (ts-node or ts-node-dev under the hood)
-    nest|worker)
+    # Nest dev servers (often expose HTTP) → pass host/port and watch
+    nest)
       exec bash -lc "npx nx run ${APP}:serve --verbose --host=${HOST} --port=${PORT} --watch ${EXTRA_ARGS}"
+      ;;
+    # Queue/worker processes typically don't take host/port → just watch
+    worker)
+      exec bash -lc "npx nx run ${APP}:serve --verbose --watch ${EXTRA_ARGS}"
       ;;
     *)
       log "Unknown TYPE='${TYPE}'"; exit 2 ;;

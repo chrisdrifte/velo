@@ -119,6 +119,7 @@ services:
     profiles: ["tools"]
 
   db-migrate:
+    image: ${COMPOSE_PROJECT_NAME}/db-migrate:latest
     build:
       context: .
       target: script-runner
@@ -156,7 +157,7 @@ services:
     profiles: ["dev","csr"]
 
   cms:
-    image: velo/${NX_APP_CMS}:prod
+    image: ${COMPOSE_PROJECT_NAME}/${NX_APP_CMS}:prod
     build:
       context: .
       target: nginx-runner
@@ -206,7 +207,7 @@ services:
     profiles: ["dev","nest"]
 
   cms-api:
-    image: velo/${NX_APP_CMS_API}:prod
+    image: ${COMPOSE_PROJECT_NAME}/${NX_APP_CMS_API}:prod
     build:
       context: .
       target: runner
@@ -258,7 +259,7 @@ services:
     profiles: ["dev","csr"]
 
   pim:
-    image: velo/${NX_APP_PIM}:prod
+    image: ${COMPOSE_PROJECT_NAME}/${NX_APP_PIM}:prod
     build:
       context: .
       target: nginx-runner
@@ -308,7 +309,7 @@ services:
     profiles: ["dev","nest"]
 
   pim-api:
-    image: velo/${NX_APP_PIM_API}:prod
+    image: ${COMPOSE_PROJECT_NAME}/${NX_APP_PIM_API}:prod
     build:
       context: .
       target: runner
@@ -360,7 +361,7 @@ services:
       - traefik.http.services.storefront-dev.loadbalancer.server.port=${NX_APP_STOREFRONT_PORT}
     
   storefront:
-    image: velo/${NX_APP_STOREFRONT}:prod
+    image: ${COMPOSE_PROJECT_NAME}/${NX_APP_STOREFRONT}:prod
     build:
       context: .
       target: ssr-runner
@@ -412,7 +413,7 @@ services:
     profiles: ["dev","nest"]
 
   storefront-api:
-    image: velo/${NX_APP_STOREFRONT_API}:prod
+    image: ${COMPOSE_PROJECT_NAME}/${NX_APP_STOREFRONT_API}:prod
     build:
       context: .
       target: runner
@@ -446,6 +447,56 @@ services:
       timeout: 3s
       retries: 20
       start_period: 30s
+    profiles: ["prod"]
+
+  storefront-worker-dev:
+    <<: *node-base
+    networks: [web, events, monitoring]
+    environment:
+      APP: ${NX_APP_STOREFRONT_WORKER}
+      TYPE: worker
+      RABBITMQ_URL: ${RABBITMQ_URL:-amqp://guest:guest@rabbitmq:5672}
+      RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE:-cms.events}
+      RABBITMQ_QUEUE: ${RABBITMQ_QUEUE:-storefront-worker.cms-page-published.v1}
+      RABBITMQ_ROUTING_KEY: ${RABBITMQ_ROUTING_KEY:-cms.page.published.v1}
+      WORKER_PREFETCH: ${WORKER_PREFETCH:-16}
+      STOREFRONT_API_BASE_URL: http://storefront-api:${NX_APP_STOREFRONT_API_PORT}
+      NODE_ENV: development
+      NODE_OPTIONS: --enable-source-maps
+    command: ["cmd.nx"]
+    depends_on:
+      storefront-api-dev:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    profiles: ["dev","nest"]
+
+  storefront-worker:
+    image: ${COMPOSE_PROJECT_NAME}/${NX_APP_STOREFRONT_WORKER}:prod
+    build:
+      context: .
+      target: runner
+      args:
+        APP: ${NX_APP_STOREFRONT_WORKER}
+    networks: [web, events, monitoring]
+    env_file: .env
+    environment:
+      APP: ${NX_APP_STOREFRONT_WORKER}
+      TYPE: worker
+      NODE_ENV: production
+      RABBITMQ_URL: ${RABBITMQ_URL:-amqp://guest:guest@rabbitmq:5672}
+      RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE:-cms.events}
+      RABBITMQ_QUEUE: ${RABBITMQ_QUEUE:-storefront-worker.cms-page-published.v1}
+      RABBITMQ_ROUTING_KEY: ${RABBITMQ_ROUTING_KEY:-cms.page.published.v1}
+      WORKER_PREFETCH: ${WORKER_PREFETCH:-16}
+      STOREFRONT_API_BASE_URL: http://storefront-api:${NX_APP_STOREFRONT_API_PORT}
+      NODE_OPTIONS: --enable-source-maps
+    depends_on:
+      storefront-api:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
     profiles: ["prod"]
 
 networks:
