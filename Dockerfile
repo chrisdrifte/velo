@@ -3,18 +3,15 @@
 FROM node:20-alpine AS base
 WORKDIR /workspace
 
-# extra tooling
 RUN apk add --no-cache bash git openssh curl libc6-compat
 
-# avoid permission issues
 RUN mkdir -p /workspace && chown -R node:node /workspace
-
-ENV NODE_ENV=development
 
 COPY --chown=node:node package*.json nx.json tsconfig.base.json eslint.config.* ./
 COPY --chown=node:node --parents apps/*/package.json libs/*/package.json ./
 
 FROM base AS dev
+ENV NODE_ENV=development
 
 USER node
 RUN --mount=type=cache,target=/home/node/.npm,uid=1000,gid=1000 \
@@ -41,9 +38,11 @@ ARG APP
 ARG BUILD_CONFIGURATION=production
 ENV NX_CACHE_DIRECTORY=/workspace/.nxcache
 
+# Force production transforms for ALL tools (Vite, React, etc.)
 RUN --mount=type=cache,target=/workspace/.nxcache,uid=1000,gid=1000 \
-    npx nx build ${APP} --configuration=${BUILD_CONFIGURATION} --verbose
+    NODE_ENV=production npx nx build ${APP} --configuration=${BUILD_CONFIGURATION} --verbose -- --mode=production
 
+# slim runtime deps
 RUN npm prune --omit=dev
 
 FROM node:20-alpine AS runner
@@ -79,8 +78,8 @@ ENV APP=${APP}
 
 COPY --chown=node:node --from=builder /workspace/apps/${APP}/dist/ /usr/share/nginx/html/
 
-FROM node:20-alpine AS ssr-runner
 
+FROM node:20-alpine AS ssr-runner
 WORKDIR /app
 
 # extra tooling
@@ -90,7 +89,7 @@ RUN apk add --no-cache bash curl libc6-compat
 RUN mkdir -p /app && chown -R node:node /app
 
 ARG APP
-ENV APP=${APP} 
+ENV APP=${APP}
 
 COPY --chown=node:node --from=builder /workspace/node_modules /app/node_modules
 COPY --chown=node:node --from=builder /workspace/package.json /app/package.json

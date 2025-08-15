@@ -3,7 +3,7 @@ import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({}) => {
   const rawBase = process.env.BASE_PATH || '/';
   const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
   const host = process.env.HOST ?? '0.0.0.0';
@@ -17,9 +17,6 @@ export default defineConfig(({ mode }) => {
     preview: { host, port, strictPort: true },
     define: {
       'import.meta.env.VITE_BASE_PATH': JSON.stringify(base),
-      'process.env.NODE_ENV': JSON.stringify(
-        mode === 'production' ? 'production' : 'development'
-      ),
     },
     plugins: [
       nxViteTsPaths(),
