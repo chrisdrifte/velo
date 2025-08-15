@@ -45,16 +45,10 @@ RUN install -d -m 0755 -o node -g node "$APP_DIR" \
 WORKDIR $APP_DIR
 USER node
 
-USER root
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends bash curl \
-    && rm -rf /var/lib/apt/lists/*
-USER node
-
 ENV NODE_ENV=production \
     NODE_OPTIONS=--enable-source-maps \
-    MIGRATIONS_DIR=/app/dist/migrations \
-    DATA_DIR=/app/dist/sampledata
+    MIGRATIONS_DIR=$APP_DIR/dist/migrations \
+    DATA_DIR=$APP_DIR/dist/sampledata
 
 COPY --chown=node:node --from=builder /home/node/app/apps/db/dist ./dist
 
