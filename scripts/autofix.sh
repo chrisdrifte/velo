@@ -52,7 +52,8 @@ fi
 cd "$(dirname "$0")/.."
 
 # clear docker state
-docker compose -v --remove-orphans
+docker compose down -v --remove-orphans
+docker buildx prune -af --filter type=exec.cachemount
 
 # ensure correct file ownership
 sudo chown -R $(id -u):$(id -g) .

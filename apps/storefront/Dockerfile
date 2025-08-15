@@ -1,7 +1,11 @@
 ARG NODE_IMAGE=node:20-bookworm-slim
 
 FROM ${NODE_IMAGE} AS deps
-WORKDIR /app
+ARG APP_DIR=/home/node/app
+USER root
+RUN install -d -m 0755 -o node -g node "$APP_DIR" \
+    && install -d -m 0755 -o node -g node /home/node/.npm /home/node/.nx-cache /home/node/.cache
+WORKDIR $APP_DIR
 USER node
 
 COPY --chown=node:node package*.json nx.json tsconfig*.json ./
@@ -15,10 +19,14 @@ RUN --mount=type=cache,id=velo-npm-cache,target=/home/node/.npm,uid=1000,gid=100
     npm ci --workspaces --include-workspace-root
 
 FROM ${NODE_IMAGE} AS builder
-WORKDIR /app
+ARG APP_DIR=/home/node/app
+USER root
+RUN install -d -m 0755 -o node -g node "$APP_DIR" \
+    && install -d -m 0755 -o node -g node /home/node/.npm /home/node/.nx-cache /home/node/.cache
+WORKDIR $APP_DIR
 USER node
 
-COPY --from=deps /app/node_modules ./node_modules
+COPY --chown=node:node --from=deps /app/node_modules ./node_modules
 COPY --chown=node:node . .
 
 ENV NX_DAEMON=false CI=true \
@@ -30,7 +38,11 @@ ENV VITE_BASE_PATH=$BASE_PATH
 RUN npx nx build storefront --configuration=production --no-cloud --skip-nx-cache
 
 FROM ${NODE_IMAGE} AS runner
-WORKDIR /app
+ARG APP_DIR=/home/node/app
+USER root
+RUN install -d -m 0755 -o node -g node "$APP_DIR" \
+    && install -d -m 0755 -o node -g node /home/node/.npm /home/node/.nx-cache /home/node/.cache
+WORKDIR $APP_DIR
 USER node
 
 ENV NODE_ENV=production \
@@ -39,11 +51,11 @@ ARG BASE_PATH
 ENV BASE_PATH=${BASE_PATH%/}/
 ENV PORT=3000
 
-COPY --from=builder /app/apps/storefront/.output ./.output
+COPY --chown=node:node --from=builder /app/apps/storefront/.output ./.output
 
-WORKDIR /app/.output/server
+WORKDIR $APP_DIR/.output/server
 RUN [ -f package.json ] && npm ci --omit=dev || true
-WORKDIR /app
+WORKDIR $APP_DIR
 
 EXPOSE 3000
 HEALTHCHECK --interval=60s --timeout=5s --start-period=10s --retries=3 \
@@ -52,14 +64,8 @@ HEALTHCHECK --interval=60s --timeout=5s --start-period=10s --retries=3 \
 CMD ["node", ".output/server/index.mjs"]
 
 FROM ${NODE_IMAGE} AS dev
-WORKDIR /app
-
-USER root
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends curl \
-    && rm -rf /var/lib/apt/lists/* \
-    && chown -R node:node /app
-USER node
+ARG APP_DIR=/home/node/app
+WORKDIR $APP_DIR
 
 COPY --chown=node:node package*.json nx.json tsconfig*.json ./
 COPY --chown=node:node apps ./apps

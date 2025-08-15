@@ -3,7 +3,11 @@ ARG NODE_IMAGE=node:20-bookworm-slim
 ARG NGINX_IMAGE=nginx:1.29-bookworm
 
 FROM ${NODE_IMAGE} AS deps
-WORKDIR /app
+ARG APP_DIR=/home/node/app
+USER root
+RUN install -d -m 0755 -o node -g node "$APP_DIR" \
+    && install -d -m 0755 -o node -g node /home/node/.npm /home/node/.nx-cache /home/node/.cache
+WORKDIR $APP_DIR
 USER node
 
 ENV NPM_CONFIG_AUDIT=false \
@@ -16,7 +20,11 @@ RUN --mount=type=cache,id=npm-cache,target=/home/node/.npm,uid=1000,gid=1000 \
     npm ci --workspaces --include-workspace-root
 
 FROM ${NODE_IMAGE} AS builder
-WORKDIR /app
+ARG APP_DIR=/home/node/app
+USER root
+RUN install -d -m 0755 -o node -g node "$APP_DIR" \
+    && install -d -m 0755 -o node -g node /home/node/.npm /home/node/.nx-cache /home/node/.cache
+WORKDIR $APP_DIR
 USER node
 
 ENV NX_DAEMON=false \
@@ -27,7 +35,7 @@ ENV NX_DAEMON=false \
 ARG BASE_PATH=/
 ENV VITE_BASE_PATH=${BASE_PATH}
 
-COPY --from=deps /app/node_modules ./node_modules
+COPY --chown=node:node --from=deps /app/node_modules ./node_modules
 COPY --chown=node:node . .
 
 RUN --mount=type=cache,target=/home/node/.nx-cache,uid=1000,gid=1000 \
@@ -41,9 +49,9 @@ ENV BASE_PATH=${BASE_PATH%/}/
 ENV PORT=3000
 
 RUN mkdir -p "/usr/share/nginx/html${BASE_PATH}"
-COPY --from=builder /app/apps/pim/dist/ "/usr/share/nginx/html${BASE_PATH}"
+COPY --chown=node:node --from=builder /app/apps/pim/dist/ "/usr/share/nginx/html${BASE_PATH}"
 
-COPY apps/pim/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --chown=node:node apps/pim/nginx.conf /etc/nginx/conf.d/default.conf
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl \
@@ -56,7 +64,11 @@ HEALTHCHECK --interval=60s --timeout=5s --start-period=10s --retries=3 \
 CMD ["nginx", "-g", "daemon off;"]
 
 FROM ${NODE_IMAGE} AS dev
-WORKDIR /app
+ARG APP_DIR=/home/node/app
+USER root
+RUN install -d -m 0755 -o node -g node "$APP_DIR" \
+    && install -d -m 0755 -o node -g node /home/node/.npm /home/node/.nx-cache /home/node/.cache
+WORKDIR $APP_DIR
 USER node
 
 ENV NODE_ENV=development \

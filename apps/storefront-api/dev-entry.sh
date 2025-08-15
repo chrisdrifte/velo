@@ -2,8 +2,8 @@
 set -e
 
 # fixes "Waiting for <task> in another nx process"
-mkdir -p /app/.nx /home/node/.cache
-[ -w /app/.nx ] || chown -R 1000:1000 /app/.nx /home/node/.cache || true
+mkdir -p /home/node/app/.nx /home/node/.cache
+[ -w /home/node/app/.nx ] || chown -R 1000:1000 /home/node/app/.nx /home/node/.cache || true
 
 npx nx daemon --stop || true
 npx nx reset || true

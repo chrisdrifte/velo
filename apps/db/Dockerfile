@@ -2,7 +2,11 @@
 ARG NODE_IMAGE=node:20-bookworm-slim
 
 FROM ${NODE_IMAGE} AS deps
-WORKDIR /app
+ARG APP_DIR=/home/node/app
+USER root
+RUN install -d -m 0755 -o node -g node "$APP_DIR" \
+    && install -d -m 0755 -o node -g node /home/node/.npm /home/node/.nx-cache /home/node/.cache
+WORKDIR $APP_DIR
 USER node
 
 ENV NPM_CONFIG_AUDIT=false \
@@ -15,7 +19,11 @@ RUN --mount=type=cache,id=npm-cache,target=/home/node/.npm,uid=1000,gid=1000 \
     npm ci --workspaces --include-workspace-root
 
 FROM ${NODE_IMAGE} AS builder
-WORKDIR /app
+ARG APP_DIR=/home/node/app
+USER root
+RUN install -d -m 0755 -o node -g node "$APP_DIR" \
+    && install -d -m 0755 -o node -g node /home/node/.npm /home/node/.nx-cache /home/node/.cache
+WORKDIR $APP_DIR
 USER node
 
 ENV NX_DAEMON=false \
@@ -23,14 +31,19 @@ ENV NX_DAEMON=false \
     NX_CACHE_DIRECTORY=/home/node/.nx-cache \
     XDG_CACHE_HOME=/home/node/.cache
 
-COPY --from=deps /app/node_modules ./node_modules
+COPY --chown=node:node --from=deps /home/node/app/node_modules ./node_modules
 COPY --chown=node:node . .
 
 RUN --mount=type=cache,target=/home/node/.nx-cache,uid=1000,gid=1000 \
     npx nx build db --configuration=production --no-cloud --skip-nx-cache
 
 FROM ${NODE_IMAGE} AS runner
-WORKDIR /app
+ARG APP_DIR=/home/node/app
+USER root
+RUN install -d -m 0755 -o node -g node "$APP_DIR" \
+    && install -d -m 0755 -o node -g node /home/node/.npm /home/node/.nx-cache /home/node/.cache
+WORKDIR $APP_DIR
+USER node
 
 USER root
 RUN apt-get update \
@@ -43,12 +56,12 @@ ENV NODE_ENV=production \
     MIGRATIONS_DIR=/app/dist/migrations \
     DATA_DIR=/app/dist/sampledata
 
-COPY --chown=node:node --from=builder /app/apps/db/dist ./dist
+COPY --chown=node:node --from=builder /home/node/app/apps/db/dist ./dist
 
-WORKDIR /app/dist
+WORKDIR $APP_DIR/dist
 RUN --mount=type=cache,id=npm-cache,target=/home/node/.npm,uid=1000,gid=1000 \
-    sh -lc '[ -f package.json ] && npm ci --omit=dev || true'
-WORKDIR /app
+    sh -lc '[ -f package.json ] && npm i --omit=dev || true'
+WORKDIR $APP_DIR
 
 COPY --chown=node:node --chmod=0755 scripts ./scripts
 
