@@ -13,7 +13,6 @@ x-node-base: &node-base
     NX_DAEMON: "false" 
     CHOKIDAR_USEPOLLING: "true"
     WATCHPACK_POLLING: "true"
-    NODE_OPTIONS: "--use_strict"
   volumes:
     - .:/workspace:cached
     - mono_node_modules:/workspace/node_modules
@@ -199,12 +198,16 @@ services:
       BASE_PATH: "/"
       REDIS_KEY_PREFIX: "${NX_APP_CMS_API}:"
       NODE_ENV: development
-      NODE_OPTIONS: --enable-source-maps
+      NODE_OPTIONS: --enable-source-maps    
+      INSPECT: "true"
+      INSPECT_PORT: "9229"
       NX_DAEMON: "true"
       NX_DAEMON_SOCKET_DIR: "/workspace/.nx/daemon"
+      NX_WORKSPACE_DATA_DIRECTORY: "/workspace/.nx/workspace-data"
+      NX_PLUGIN_NO_TIMEOUTS: "true" 
     command: ["cmd.nx"]
     ports: 
-      - "9200:9229"
+      - "9001:9229"
     labels:
       - traefik.enable=true      
       - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
@@ -306,11 +309,15 @@ services:
       REDIS_KEY_PREFIX: "${NX_APP_PIM_API}:"
       NODE_ENV: development
       NODE_OPTIONS: --enable-source-maps
+      INSPECT: "true"
+      INSPECT_PORT: "9229"
       NX_DAEMON: "true"
       NX_DAEMON_SOCKET_DIR: "/workspace/.nx/daemon"
+      NX_WORKSPACE_DATA_DIRECTORY: "/workspace/.nx/workspace-data"
+      NX_PLUGIN_NO_TIMEOUTS: "true" 
     command: ["cmd.nx"]
     ports: 
-      - "9201:9229"
+      - "9002:9229"
     labels:
       - traefik.enable=true      
       - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
@@ -414,11 +421,15 @@ services:
       REDIS_KEY_PREFIX: "${NX_APP_STOREFRONT_API}:"
       NODE_ENV: development
       NODE_OPTIONS: --enable-source-maps
+      INSPECT: "true"
+      INSPECT_PORT: "9229"
       NX_DAEMON: "true"
       NX_DAEMON_SOCKET_DIR: "/workspace/.nx/daemon"
+      NX_WORKSPACE_DATA_DIRECTORY: "/workspace/.nx/workspace-data"
+      NX_PLUGIN_NO_TIMEOUTS: "true" 
     command: ["cmd.nx"]
     ports: 
-      - "9202:9229"
+      - "9003:9229"
     labels:
       - traefik.enable=true      
       - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
@@ -478,8 +489,12 @@ services:
       STOREFRONT_API_BASE_URL: http://storefront-api:${NX_APP_STOREFRONT_API_PORT}
       NODE_ENV: development
       NODE_OPTIONS: --enable-source-maps
+      INSPECT: "false"
+      INSPECT_PORT: "9229"
       NX_DAEMON: "true"
       NX_DAEMON_SOCKET_DIR: "/workspace/.nx/daemon"
+      NX_WORKSPACE_DATA_DIRECTORY: "/workspace/.nx/workspace-data"
+      NX_PLUGIN_NO_TIMEOUTS: "true" 
     command: ["cmd.nx"]
     profiles: ["dev","nest"]
 

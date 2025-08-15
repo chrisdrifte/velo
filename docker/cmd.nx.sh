@@ -3,14 +3,17 @@ set -euo pipefail
 
 APP="${APP:?APP is required}"           # e.g. cms, cms-api, storefront, storefront-worker
 TYPE="${TYPE:?TYPE is required}"        # csr | nest | ssr | worker
-PORT="${PORT:-3000}"
+PORT="${PORT:-3000}"                    # HTTP port for your app (what Nest/Vite uses)
 HOST="${HOST:-0.0.0.0}"
 EXTRA_ARGS="${EXTRA_ARGS:-}"            # optional extra flags per service
+
+# Debugging flags (optional)
+INSPECT="${INSPECT:-false}"             # set INSPECT=true per-service if you want a debugger
+INSPECT_PORT="${INSPECT_PORT:-9229}"    # binds only when INSPECT=true
 
 log() { printf "[cmd.nx] %s\n" "$*"; }
 
 forward_signals() {
-  # forward SIGTERM/SIGINT to child so 'docker stop' is graceful
   trap '[[ -n "${child_pid:-}" ]] && kill -TERM "$child_pid" 2>/dev/null || true' TERM INT
 }
 
@@ -21,42 +24,42 @@ ensure_deps() {
   fi
 }
 
-setup_nx_daemon() {
-  # --- Nx Daemon defaults (dev only) ------------------------------------------
-  # For Vite (csr/ssr) keep daemon off. For Nest/worker turn it on to get restarts.
-  case "$TYPE" in
-    nest|worker) : "${NX_DAEMON:=true}" ;;
-    csr|ssr)     : "${NX_DAEMON:=false}" ;;
-  esac
+setup_nx_env() {
+  # Default OFF for dev reliability; you can still enable per-service via env.
+  : "${NX_DAEMON:=false}"
   export NX_DAEMON
-
-  # Ensure the socket dir lives in the bind mount so restarts are reliable in Docker
   export NX_DAEMON_SOCKET_DIR="${NX_DAEMON_SOCKET_DIR:-/workspace/.nx/daemon}"
-  mkdir -p "$NX_DAEMON_SOCKET_DIR"
-
+  export NX_WORKSPACE_DATA_DIRECTORY="${NX_WORKSPACE_DATA_DIRECTORY:-/workspace/.nx/workspace-data}"
+  mkdir -p "$NX_DAEMON_SOCKET_DIR" "$NX_WORKSPACE_DATA_DIRECTORY"
   log "NX_DAEMON=${NX_DAEMON} NX_DAEMON_SOCKET_DIR=${NX_DAEMON_SOCKET_DIR}"
-
-  # Proactively start (or verify) the daemon so watches hook up immediately
-  if [ "${NX_DAEMON}" = "true" ]; then
-    npx nx daemon >/dev/null 2>&1 || true
-  fi
 }
 
-# Dev-only runner: never builds. Compose prod images handle builds.
 run_dev() {
   case "$TYPE" in
-    # Vite/TanStack/SSR dev servers
+    # Vite/TanStack dev servers (HTTP uses ${PORT})
     csr|ssr)
       exec bash -lc "npx nx run ${APP}:serve --verbose --host=${HOST} --port=${PORT} ${EXTRA_ARGS}"
       ;;
-    # Nest dev servers (often expose HTTP) → pass host/port and watch
+
+    # Nest apps: DO NOT pass --port=${PORT} (that's the INSPECTOR port in Nx).
+    # We keep HTTP on ${PORT} via your app/env, and control inspector separately.
     nest)
-      exec bash -lc "npx nx run ${APP}:serve --verbose --host=${HOST} --port=${PORT} --watch ${EXTRA_ARGS}"
+      if [ "${INSPECT}" = "true" ]; then
+        exec bash -lc "npx nx run ${APP}:serve --verbose --host=${HOST} --watch --inspect=0.0.0.0 --port=${INSPECT_PORT} ${EXTRA_ARGS}"
+      else
+        exec bash -lc "npx nx run ${APP}:serve --verbose --host=${HOST} --watch --inspect=false ${EXTRA_ARGS}"
+      fi
       ;;
-    # Queue/worker processes typically don't take host/port → just watch
+
+    # Workers usually don't need HTTP or an inspector
     worker)
-      exec bash -lc "npx nx run ${APP}:serve --verbose --watch ${EXTRA_ARGS}"
+      if [ "${INSPECT}" = "true" ]; then
+        exec bash -lc "npx nx run ${APP}:serve --verbose --watch --inspect=0.0.0.0 --port=${INSPECT_PORT} ${EXTRA_ARGS}"
+      else
+        exec bash -lc "npx nx run ${APP}:serve --verbose --watch --inspect=false ${EXTRA_ARGS}"
+      fi
       ;;
+
     *)
       log "Unknown TYPE='${TYPE}'"; exit 2 ;;
   esac
@@ -65,7 +68,7 @@ run_dev() {
 main() {
   log "APP=${APP} TYPE=${TYPE} PORT=${PORT} (dev mode)"
   ensure_deps
-  setup_nx_daemon
+  setup_nx_env
   forward_signals
   run_dev
 }
