@@ -70,9 +70,13 @@ ENV NODE_ENV=production
 CMD ["node", "dist/main.js"]
 
 FROM nginx:1.27-alpine AS nginx-runner
-COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+
+# extra tooling
+RUN apk add --no-cache bash curl libc6-compat
+
+COPY --chown=node:node docker/nginx.conf /etc/nginx/conf.d/default.conf
 
 ARG APP
 ENV APP=${APP}
 
-COPY --from=builder /workspace/apps/${APP}/dist/ /usr/share/nginx/html/
+COPY --chown=node:node --from=builder /workspace/apps/${APP}/dist/ /usr/share/nginx/html/
