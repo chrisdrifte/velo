@@ -118,17 +118,27 @@ services:
         condition: service_healthy
     profiles: ["tools"]
 
-  # db-migrate:
-  #   <<: *node-base
-  #   command: ["/bin/sh", "-lc", "./scripts/wait-for-it.sh $POSTGRES_HOST:$POSTGRES_PORT --timeout=30 --strict -- node dist/index.js"]
-  #   restart: "no"
-  #   networks:
-  #     - web
-  #     - monitoring
-  #   depends_on:
-  #     postgres:
-  #       condition: service_healthy
-  #   profiles: ["infra"]
+  db-migrate:
+    build:
+      context: .
+      target: script-runner
+      args:
+        APP: db       
+    networks: [web, monitoring]
+    environment:
+      POSTGRES_HOST: ${POSTGRES_HOST:-postgres}
+      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+      POSTGRES_DB: ${POSTGRES_DB:-app}
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}
+      DBMIG_CWD: /app/dist
+      DBMIG_TIMEOUT: "60"
+      DBMIG_INTERVAL: "2"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+    profiles: ["infra"]
 
   cms-dev:
     <<: *node-base
