@@ -39,24 +39,35 @@ watch_flag() {
 
 # ---------- run modes ----------
 run_watch_with_nx() {
-  # Most Nx serve targets accept host/port and --watch
-  exec bash -lc "npx nx run ${APP}:serve --verbose --host=${HOST} --port=${PORT} --watch ${EXTRA_ARGS}"
-}
-
-run_nowatch_node() {
-  bash -lc "npx nx build ${APP} --verbose --configuration=development ${EXTRA_ARGS}"
-  # Common build output for Nest/SSR/Workers
-  exec node "dist/apps/${APP}/main.js"
+  case "$TYPE" in
+    # Vite projects: NO --watch, pass host/port directly
+    csr|ssr)
+      exec bash -lc "npx nx run ${APP}:serve --verbose --host=${HOST} --port=${PORT} ${EXTRA_ARGS}"
+      ;;
+    # Nest/worker: keep --watch
+    nest|worker)
+      exec bash -lc "npx nx run ${APP}:serve --verbose --host=${HOST} --port=${PORT} --watch ${EXTRA_ARGS}"
+      ;;
+    *)
+      log "Unknown TYPE='${TYPE}'"; exit 2 ;;
+  esac
 }
 
 run_csr_nowatch() {
-  bash -lc "npx nx build ${APP} --verbose --configuration=development ${EXTRA_ARGS}"
-  # Prefer :preview target if project defines it; else fallback to vite preview
+  NX_DAEMON=false bash -lc "npx nx build ${APP} --verbose --configuration=development ${EXTRA_ARGS}"
+  # Prefer a :preview target if present; otherwise vite preview with outDir
   if npx nx show project "${APP}" 2>/dev/null | grep -q ':preview'; then
-    exec bash -lc "npx nx run ${APP}:preview --verbose --host=${HOST} --port=${PORT} -- --strictPort ${EXTRA_ARGS}"
+    exec NX_DAEMON=false bash -lc "npx nx run ${APP}:preview --verbose --host=${HOST} --port=${PORT} -- --strictPort ${EXTRA_ARGS}"
   else
-    exec bash -lc "npx nx preview --verbose --host ${HOST} --port ${PORT} --strictPort --base / --outDir dist/apps/${APP} ${EXTRA_ARGS}"
+    # note: EXTRA_ARGS after '--' so vite gets them (and not Nx)
+    exec NX_DAEMON=false bash -lc "npx vite preview --verbose --host ${HOST} --port ${PORT} --strictPort --base / --outDir apps/${APP}/dist -- ${EXTRA_ARGS}"
   fi
+}
+
+run_nowatch_node() {
+  NX_DAEMON=false bash -lc "npx nx build ${APP} --verbose --configuration=development ${EXTRA_ARGS}"
+  # Nx default build output for server-side apps
+  exec node "apps/${APP}/dist/main.js"
 }
 
 # ---------- main ----------

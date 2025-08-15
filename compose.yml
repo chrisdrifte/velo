@@ -64,9 +64,11 @@ services:
   rabbitmq:
     image: rabbitmq:3.13-management
     environment:
-      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-app}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-app}
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-guest}
       RABBITMQ_URL: ${RABBITMQ_URL:-amqp://guest:guest@rabbitmq:5672} 
+      REDIS_HOST: ${REDIS_HOST:-redis}
+      REDIS_PORT: ${REDIS_PORT:-6379}
     healthcheck:
       test: ["CMD-SHELL", "rabbitmq-diagnostics -q ping"]
       interval: 5s
@@ -152,6 +154,7 @@ services:
       APP: ${NX_APP_CMS}
       TYPE: csr
       PORT: ${NX_APP_CMS_PORT:-5173}
+      REDIS_KEY_PREFIX: "${NX_APP_CMS}:"
     depends_on:
       cms-api:
         condition: service_healthy
@@ -161,7 +164,7 @@ services:
       - traefik.http.routers.cms.rule=Host(`${NX_APP_CMS_HOST:-cms.localhost}`)
       - traefik.http.services.cms.loadbalancer.server.port=${NX_APP_CMS_PORT:-5173}
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://localhost:${NX_APP_CMS_PORT:-5173}/ || exit 1"]
+      test: ["CMD-SHELL", "curl -fsS http://localhost/ || exit 1"]
       interval: 60s
       timeout: 3s
       retries: 20
@@ -175,6 +178,7 @@ services:
       APP: ${NX_APP_CMS_API}
       TYPE: nest
       PORT: ${NX_APP_CMS_API_PORT:-4200}
+      REDIS_KEY_PREFIX: "${NX_APP_CMS_API}:"
     command: ["cmd.nx"]
     labels:
       - traefik.enable=true      
@@ -191,10 +195,12 @@ services:
       args:
         APP: ${NX_APP_CMS_API}
     networks: [web, events, monitoring]
+    env_file: .env
     environment:
       APP: ${NX_APP_CMS_API}
       TYPE: nest
       PORT: ${NX_APP_CMS_API_PORT:-4200}
+      REDIS_KEY_PREFIX: "${NX_APP_CMS_API}:"
     depends_on:
       postgres:
         condition: service_healthy
@@ -250,7 +256,7 @@ services:
       - traefik.http.routers.pim.rule=Host(`${NX_APP_PIM_HOST:-pim.localhost}`)
       - traefik.http.services.pim.loadbalancer.server.port=${NX_APP_PIM_PORT:-5173}
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://localhost:${NX_APP_PIM_PORT:-5173}/ || exit 1"]
+      test: ["CMD-SHELL", "curl -fsS http://localhost/ || exit 1"]
       interval: 60s
       timeout: 3s
       retries: 20
@@ -264,6 +270,7 @@ services:
       APP: ${NX_APP_PIM_API}
       TYPE: nest
       PORT: ${NX_APP_PIM_API_PORT:-4200}
+      REDIS_KEY_PREFIX: "${NX_APP_PIM_API}:"
     command: ["cmd.nx"]
     labels:
       - traefik.enable=true      
@@ -280,10 +287,12 @@ services:
       args:
         APP: ${NX_APP_PIM_API}
     networks: [web, events, monitoring]
+    env_file: .env
     environment:
       APP: ${NX_APP_PIM_API}
       TYPE: nest
       PORT: ${NX_APP_PIM_API_PORT:-4200}
+      REDIS_KEY_PREFIX: "${NX_APP_PIM_API}:"
     depends_on:
       postgres:
         condition: service_healthy
@@ -326,6 +335,7 @@ services:
       args:
         APP: ${NX_APP_STOREFRONT}
     networks: [web, monitoring]
+    env_file: .env
     environment:
       APP: ${NX_APP_STOREFRONT}                 
       TYPE: ssr
@@ -353,6 +363,7 @@ services:
       APP: ${NX_APP_STOREFRONT_API}
       TYPE: nest
       PORT: ${NX_APP_STOREFRONT_API_PORT:-4200}
+      REDIS_KEY_PREFIX: "${NX_APP_STOREFRONT_API}:"
     command: ["cmd.nx"]
     labels:
       - traefik.enable=true      
@@ -369,10 +380,12 @@ services:
       args:
         APP: ${NX_APP_STOREFRONT_API}
     networks: [web, events, monitoring]
+    env_file: .env
     environment:
       APP: ${NX_APP_STOREFRONT_API}
       TYPE: nest
       PORT: ${NX_APP_STOREFRONT_API_PORT:-4200}
+      REDIS_KEY_PREFIX: "${NX_APP_STOREFRONT_API}:"
     depends_on:
       postgres:
         condition: service_healthy
