@@ -16,6 +16,31 @@ import packageJson from '../package.json';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
+  const allowList = ['http://pim.localhost'];
+
+  app.enableCors({
+    origin: (
+      origin: string,
+      cb: (err: Error | null, result?: boolean) => void
+    ) => {
+      if (!origin) return cb(null, true);
+      if (allowList.includes(origin) || origin.endsWith('.localhost'))
+        return cb(null, true);
+      return cb(new Error('Not allowed by CORS'));
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: [
+      'Accept',
+      'Authorization',
+      'Content-Type',
+      'Origin',
+      'X-Requested-With',
+    ],
+    exposedHeaders: ['Content-Length', 'Content-Type'],
+    maxAge: 86400,
+  });
+
   const globalPrefix = process.env.BASE_PATH ?? '';
 
   app.setGlobalPrefix(globalPrefix);

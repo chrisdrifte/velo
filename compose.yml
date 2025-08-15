@@ -52,6 +52,8 @@ services:
 
   postgres:
     image: postgres:16-alpine
+    ports:
+      - "5432:5432"
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-app}
       POSTGRES_USER: ${POSTGRES_USER:-app}
@@ -153,6 +155,7 @@ services:
       TYPE: csr
       PORT: ${NX_APP_CMS_PORT}
       BASE_PATH: "/"
+      VITE_CMS_API_URL: http://cms-api.localhost
       NX_DAEMON: "false"
       NX_DAEMON_SOCKET_DIR: "/workspace/.nx/${NX_APP_CMS}/daemon"
       NX_WORKSPACE_DATA_DIRECTORY: "/workspace/.nx/${NX_APP_CMS}/workspace-data"

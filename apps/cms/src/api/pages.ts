@@ -16,20 +16,20 @@ export type Page = {
 export const fetchPages = async () => {
   const cmsApiUrl = import.meta.env.VITE_CMS_API_URL!;
 
-  console.log(`${cmsApiUrl}/cms-api/pages`);
+  console.log(`${cmsApiUrl}/pages`);
 
   return axios
-    .get<Array<PageSummary>>(`${cmsApiUrl}/cms-api/pages`)
+    .get<Array<PageSummary>>(`${cmsApiUrl}/pages`)
     .then((r) => r.data);
 };
 
 export const fetchPage = async (pageId: string) => {
   const cmsApiUrl = import.meta.env.VITE_CMS_API_URL!;
 
-  console.log(`${cmsApiUrl}/cms-api/pages`);
+  console.log(`${cmsApiUrl}/pages`);
 
   const page = await axios
-    .get<Page>(`${cmsApiUrl}/cms-api/pages/${pageId}`)
+    .get<Page>(`${cmsApiUrl}/pages/${pageId}`)
     .then((r) => r.data);
 
   if (!page) {
