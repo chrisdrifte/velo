@@ -202,8 +202,8 @@ services:
       INSPECT: "true"
       INSPECT_PORT: "9229"
       NX_DAEMON: "true"
-      NX_DAEMON_SOCKET_DIR: "/workspace/.nx/daemon"
-      NX_WORKSPACE_DATA_DIRECTORY: "/workspace/.nx/workspace-data"
+      NX_DAEMON_SOCKET_DIR: "/workspace/.nx/${NX_APP_CMS_API}/daemon"
+      NX_WORKSPACE_DATA_DIRECTORY: "/workspace/.nx/${NX_APP_CMS_API}/workspace-data"
       NX_PLUGIN_NO_TIMEOUTS: "true" 
     command: ["cmd.nx"]
     ports: 
@@ -312,8 +312,8 @@ services:
       INSPECT: "true"
       INSPECT_PORT: "9229"
       NX_DAEMON: "true"
-      NX_DAEMON_SOCKET_DIR: "/workspace/.nx/daemon"
-      NX_WORKSPACE_DATA_DIRECTORY: "/workspace/.nx/workspace-data"
+      NX_DAEMON_SOCKET_DIR: "/workspace/.nx/${NX_APP_PIM_API}/daemon"
+      NX_WORKSPACE_DATA_DIRECTORY: "/workspace/.nx/${NX_APP_PIM_API}/workspace-data"
       NX_PLUGIN_NO_TIMEOUTS: "true" 
     command: ["cmd.nx"]
     ports: 
@@ -424,8 +424,8 @@ services:
       INSPECT: "true"
       INSPECT_PORT: "9229"
       NX_DAEMON: "true"
-      NX_DAEMON_SOCKET_DIR: "/workspace/.nx/daemon"
-      NX_WORKSPACE_DATA_DIRECTORY: "/workspace/.nx/workspace-data"
+      NX_DAEMON_SOCKET_DIR: "/workspace/.nx/${NX_APP_STOREFRONT_API}/daemon"
+      NX_WORKSPACE_DATA_DIRECTORY: "/workspace/.nx/${NX_APP_STOREFRONT_API}/workspace-data"
       NX_PLUGIN_NO_TIMEOUTS: "true" 
     command: ["cmd.nx"]
     ports: 
@@ -492,8 +492,8 @@ services:
       INSPECT: "false"
       INSPECT_PORT: "9229"
       NX_DAEMON: "true"
-      NX_DAEMON_SOCKET_DIR: "/workspace/.nx/daemon"
-      NX_WORKSPACE_DATA_DIRECTORY: "/workspace/.nx/workspace-data"
+      NX_DAEMON_SOCKET_DIR: "/workspace/.nx/${NX_APP_STOREFRONT_WORKER}/daemon"
+      NX_WORKSPACE_DATA_DIRECTORY: "/workspace/.nx/${NX_APP_STOREFRONT_WORKER}/workspace-data"
       NX_PLUGIN_NO_TIMEOUTS: "true" 
     command: ["cmd.nx"]
     profiles: ["dev","nest"]
