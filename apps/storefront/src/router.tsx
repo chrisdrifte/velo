@@ -1,10 +1,21 @@
+import { QueryClient } from '@tanstack/react-query';
 import { createRouter as createTanStackRouter } from '@tanstack/react-router';
 import { routeTree } from './routeTree.gen';
+import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query';
 
 export function createRouter() {
+  const queryClient = new QueryClient();
+
   const router = createTanStackRouter({
     routeTree,
-    scrollRestoration: true,
+    basepath: import.meta.env.VITE_BASE_PATH ?? '/',
+    context: { queryClient },
+    defaultPreload: 'intent',
+  });
+
+  setupRouterSsrQueryIntegration({
+    router,
+    queryClient,
   });
 
   return router;

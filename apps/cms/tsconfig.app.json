@@ -44,6 +44,12 @@
   "references": [
     {
       "path": "../../libs/puck-config/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/i18n/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/internal-layouts/tsconfig.lib.json"
     }
   ]
 }

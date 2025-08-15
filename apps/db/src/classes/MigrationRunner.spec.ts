@@ -1,9 +1,9 @@
 import * as path from 'path';
 
-import { MigrationConfig, MigrationRunner } from './MigrationRunner';
+import { MigrationConfig, MigrationRunner } from './MigrationRunner.js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { Logger } from '../types/Logger';
+import { Logger } from '../types/Logger.js';
 
 vi.mock('pg');
 

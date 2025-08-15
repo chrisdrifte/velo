@@ -1,469 +1,598 @@
-x-logging: &default-logging
-  driver: "json-file"
-  options:
-    max-size: "10m"
-    max-file: "3"
+x-node-base: &node-base
+  build:
+    context: .
+    target: dev
+    args:
+      UID: ${UID:-1000}
+      GID: ${GID:-1000}
+  image: ${COMPOSE_PROJECT_NAME:-nx-mono}/node-dev:latest
+  working_dir: /workspace
+  user: "${UID:-1000}:${GID:-1000}"
+  env_file: .env
+  environment:
+    NX_DAEMON: "false" 
+    NX_DAEMON_SOCKET_DIR: "/workspace/.nx/node-base/daemon"
+    NX_WORKSPACE_DATA_DIRECTORY: "/workspace/.nx/node-base/workspace-data"
+    NX_PLUGIN_NO_TIMEOUTS: "true" 
+    CHOKIDAR_USEPOLLING: "true"
+    WATCHPACK_POLLING: "true"
+  volumes:
+    - .:/workspace:cached
+    - mono_node_modules:/workspace/node_modules
+    - mono_dist:/workspace/dist
+    - mono_nx:/workspace/.nx
+  networks:
+    - web
+    - monitoring
+  depends_on:
+    postgres:
+      condition: service_healthy
+    rabbitmq:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
 
 services:
   traefik:
-    image: traefik:v3.0
+    image: traefik:v3.1
     command:
-      - --api.dashboard=true
-      - --api.insecure=true
       - --providers.docker=true
       - --providers.docker.exposedbydefault=false
       - --entrypoints.web.address=:80
+      - --api.dashboard=true
+      - --api.insecure=true
     ports:
-      - '3000:80'
-      - '8080:8080'
+      - "80:80"
+      - "8080:8080"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     networks:
-      - traefik
-    labels:
-      - 'traefik.enable=false'
+      - web
+    profiles: ["infra"]
 
   postgres:
-    image: postgres:15
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: velo
-      POSTGRES_PASSWORD: velo
-      POSTGRES_DB: velo
-    healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
-      interval: 5s
-      timeout: 3s
-      retries: 20
-    volumes:
-      - postgres-data:/var/lib/postgresql/data
+    image: postgres:16-alpine
     ports:
       - "5432:5432"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-app}
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "${POSTGRES_USER:-app}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     networks:
-      - internal
-    labels:
-      - 'traefik.enable=false'
+      - web
+    profiles: ["infra"]
 
   rabbitmq:
     image: rabbitmq:3.13-management
-    restart: unless-stopped
     environment:
-      RABBITMQ_DEFAULT_USER: velo
-      RABBITMQ_DEFAULT_PASS: velo
-      RABBITMQ_URL: amqp://velo:velo@rabbitmq:5672
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-guest}
+      RABBITMQ_URL: ${RABBITMQ_URL:-amqp://guest:guest@rabbitmq:5672} 
+      REDIS_HOST: ${REDIS_HOST:-redis}
+      REDIS_PORT: ${REDIS_PORT:-6379}
     healthcheck:
       test: ["CMD-SHELL", "rabbitmq-diagnostics -q ping"]
       interval: 5s
       timeout: 3s
       retries: 20
     volumes:
-      - rabbitmq-data:/var/lib/rabbitmq
+      - rabbitmq_data:/var/lib/rabbitmq
     networks:
-      - internal
+      - events
     ports:
       - "15672:15672"
       - "5672:5672"
-    labels:
-      - "traefik.enable=false"
+    profiles: ["infra"]
 
   redis:
     image: redis:7-alpine
-    restart: unless-stopped
-    command: >
-      redis-server
-      --appendonly yes
-      --save 60 1000
-    healthcheck:
-      test: ["CMD-SHELL", "redis-cli ping | grep PONG"]
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:                   
+      test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 3s
       retries: 20
     volumes:
-      - redis-data:/data
+      - redis_data:/data
     networks:
-      - internal
-    ports:
-      - "6379:6379"  
-    labels:
-      - "traefik.enable=false"
+      - web
+    profiles: ["infra"]
 
   redisinsight:
-    profiles: ["tools"]
     image: redis/redisinsight:latest
-    restart: unless-stopped
     environment:
+      RI_REDIS_ALIAS: ${COMPOSE_PROJECT_NAME:-App}
+      RI_REDIS_HOST: ${REDIS_HOST:-redis}
+      RI_REDIS_PORT: ${REDIS_PORT:-6379}
       RI_ACCEPT_TERMS_AND_CONDITIONS: "true"
-      RI_REDIS_HOST: "redis"
-      RI_REDIS_PORT: "6379"
-      RI_REDIS_ALIAS: "Velo"
       RI_DATABASE_MANAGEMENT: "false"
     volumes:
       - redisinsight-data:/data
     ports:
       - "5540:5540"
     networks:
-      - internal
-    labels:
-      - "traefik.enable=false"
+      - web
     depends_on:
       redis:
         condition: service_healthy
+    profiles: ["tools"]
 
-  cms:
-    init: true
-    restart: unless-stopped
-    tty: true
+  db-migrate:
+    image: ${COMPOSE_PROJECT_NAME}/db-migrate:latest
     build:
       context: .
-      dockerfile: apps/cms/Dockerfile
-      target: dev
+      target: script-runner
       args:
-        BASE_PATH: /cms
-        PORT: "3000"
+        APP: db       
+    networks: [web, monitoring]
     environment:
-      BASE_PATH: /cms
-      PORT: "3000"
+      POSTGRES_HOST: ${POSTGRES_HOST:-postgres}
+      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+      POSTGRES_DB: ${POSTGRES_DB:-app}
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}
+      DBMIG_CWD: /app/dist
+      DBMIG_TIMEOUT: "60"
+      DBMIG_INTERVAL: "2"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+    profiles: ["infra"]
+
+  cms-dev:
+    image: ${COMPOSE_PROJECT_NAME}/${NX_APP_CMS}:dev
+    <<: *node-base
+    environment:
+      APP: ${NX_APP_CMS}
+      TYPE: csr
+      PORT: ${NX_APP_CMS_PORT}
+      BASE_PATH: "/"
+      VITE_CMS_API_URL: http://cms-api.localhost
       NX_DAEMON: "false"
-      CHOKIDAR_USEPOLLING: "1"
-      CHOKIDAR_INTERVAL: "300"
-    healthcheck:
-      test: ['CMD-SHELL', 'curl -fsS "http://localhost:$${PORT}$${BASE_PATH}" || exit 1']
-      interval: 10s
-      timeout: 3s
-      retries: 20
-    volumes:
-      - .:/app              
-      - /app/node_modules   
+      NX_DAEMON_SOCKET_DIR: "/workspace/.nx/${NX_APP_CMS}/daemon"
+      NX_WORKSPACE_DATA_DIRECTORY: "/workspace/.nx/${NX_APP_CMS}/workspace-data"
+      NX_PLUGIN_NO_TIMEOUTS: "true" 
+    command: ["cmd.nx"]
     labels:
-      - "traefik.enable=true"
-      - "traefik.docker.network=velo_traefik"
-      - "traefik.http.routers.cms.rule=Path(`/cms`) || PathPrefix(`/cms/`)"
-      - "traefik.http.routers.cms.entrypoints=web"
-      - "traefik.http.routers.cms.priority=10"
-      - "traefik.http.services.cms.loadbalancer.server.port=3000"
-    networks:
-      - traefik
-      - sentry_net
+      - traefik.enable=true      
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.cms-dev.rule=Host(`${NX_APP_CMS_HOST}`)
+      - traefik.http.services.cms-dev.loadbalancer.server.port=${NX_APP_CMS_PORT}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:${NX_APP_CMS_PORT}/ || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+    profiles: ["dev","csr"]
+
+  cms:
+    image: ${COMPOSE_PROJECT_NAME}/${NX_APP_CMS}:prod
+    build:
+      context: .
+      target: nginx-runner
+      args:
+        APP: ${NX_APP_CMS}
+    networks: [web, monitoring]
+    environment:
+      APP: ${NX_APP_CMS}
+      TYPE: csr
+      PORT: 80
+      BASE_PATH: "/"
+      VITE_CMS_API_URL: http://cms-api.localhost
     depends_on:
       cms-api:
         condition: service_healthy
-    logging: *default-logging
-
-
-  cms-api:
-    init: true
-    restart: unless-stopped
-    tty: true
-    build:
-      context: .
-      dockerfile: apps/cms-api/Dockerfile
-      target: dev
-      args:
-        BASE_PATH: /cms-api
-        PORT: "3000"
-    environment:
-      BASE_PATH: /cms-api
-      PORT: "3000"
-      POSTGRES_HOST: postgres
-      POSTGRES_PORT: "5432"
-      POSTGRES_USER: velo
-      POSTGRES_PASSWORD: velo
-      POSTGRES_DB: velo
-      RABBITMQ_URL: amqp://velo:velo@rabbitmq:5672
-      RABBITMQ_EXCHANGE: cms.events
-      RABBITMQ_QUEUE: storefront-worker.cms-page-published.v1
-      RABBITMQ_ROUTING_KEY: cms.page.published.v1
-      REDIS_URL: redis://redis:6379
-      REDIS_KEY_PREFIX: cms_
-      NX_DAEMON: "true"
-      CHOKIDAR_USEPOLLING: "1"
-      CHOKIDAR_INTERVAL: "300"
-      WATCHPACK_POLLING: "true"
+    labels:
+      - traefik.enable=true      
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.cms.rule=Host(`${NX_APP_CMS_HOST:-cms.localhost}`)
+      - traefik.http.services.cms.loadbalancer.server.port=80
     healthcheck:
-      test: ['CMD-SHELL', 'curl -fsS "http://localhost:$${PORT}$${BASE_PATH}" || exit 1']
-      interval: 10s
+      test: ["CMD-SHELL", "curl -fsS http://localhost/ || exit 1"]
+      interval: 60s
       timeout: 3s
       retries: 20
-    volumes:
-      - .:/app                 
-      - /app/node_modules      
-      - nx-cms-api:/app/.nx  
+      start_period: 30s
+    profiles: ["prod"]
+
+  cms-api-dev:
+    image: ${COMPOSE_PROJECT_NAME}/${NX_APP_CMS_API}:dev
+    <<: *node-base
+    networks: [web, events, monitoring]
+    environment:
+      APP: ${NX_APP_CMS_API}
+      TYPE: nest
+      PORT: ${NX_APP_CMS_API_PORT}
+      BASE_PATH: "/"
+      REDIS_KEY_PREFIX: "${NX_APP_CMS_API}:"
+      NODE_ENV: development
+      NODE_OPTIONS: --enable-source-maps    
+      INSPECT: "true"
+      INSPECT_PORT: "9229"
+      NX_DAEMON: "true"
+      NX_DAEMON_SOCKET_DIR: "/workspace/.nx/${NX_APP_CMS_API}/daemon"
+      NX_WORKSPACE_DATA_DIRECTORY: "/workspace/.nx/${NX_APP_CMS_API}/workspace-data"
+      NX_PLUGIN_NO_TIMEOUTS: "true" 
+    command: ["cmd.nx"]
+    ports: 
+      - "9001:9229"
     labels:
-      - "traefik.enable=true"
-      - "traefik.docker.network=velo_traefik"
-      - "traefik.http.routers.cms-api.rule=Path(`/cms-api`) || PathPrefix(`/cms-api/`)"
-      - "traefik.http.routers.cms-api.entrypoints=web"
-      - "traefik.http.routers.cms-api.priority=5"
-      - "traefik.http.services.cms-api.loadbalancer.server.port=3000"
-      - "traefik.http.routers.cms-api.service=cms-api"
-    networks:
-      - traefik
-      - internal
-      - sentry_net
+      - traefik.enable=true      
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.cms-api-dev.rule=Host(`${NX_APP_CMS_API_HOST}`)
+      - traefik.http.services.cms-api-dev.loadbalancer.server.port=${NX_APP_CMS_API_PORT}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:${NX_APP_CMS_API_PORT}/ || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+    profiles: ["dev","nest"]
+
+  cms-api:
+    image: ${COMPOSE_PROJECT_NAME}/${NX_APP_CMS_API}:prod
+    build:
+      context: .
+      target: runner
+      args:
+        APP: ${NX_APP_CMS_API}
+    networks: [web, events, monitoring]
+    env_file: .env
+    environment:
+      APP: ${NX_APP_CMS_API}
+      TYPE: nest
+      PORT: ${NX_APP_CMS_API_PORT}
+      BASE_PATH: "/"
+      REDIS_KEY_PREFIX: "${NX_APP_CMS_API}:"
+      NODE_ENV: production
+      NODE_OPTIONS: ""
     depends_on:
       postgres:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
       redis:
         condition: service_healthy
-    logging: *default-logging
-
-  db-migrate:
-    restart: "no"
-    build:
-      context: .
-      dockerfile: apps/db/Dockerfile
-      target: runner
-    environment:
-      POSTGRES_HOST: postgres
-      POSTGRES_PORT: "5432"
-      POSTGRES_USER: velo
-      POSTGRES_PASSWORD: velo
-      POSTGRES_DB: velo
-    networks:
-      - internal
-      - sentry_net
-    depends_on:
-      postgres:
-        condition: service_healthy
-    logging: *default-logging
-
-  pim:
-    init: true
-    restart: unless-stopped
-    tty: true
-    build:
-      context: .
-      dockerfile: apps/pim/Dockerfile
-      target: dev
-      args:
-        BASE_PATH: /pim
-        PORT: "3000"
-    environment:
-      BASE_PATH: /pim
-      PORT: "3000"
-      NX_DAEMON: "false"
-      CHOKIDAR_USEPOLLING: "1"
-      CHOKIDAR_INTERVAL: "300"
+    labels:
+      - traefik.enable=true      
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.cms-api.rule=Host(`${NX_APP_CMS_API_HOST}`)
+      - traefik.http.services.cms-api.loadbalancer.server.port=${NX_APP_CMS_API_PORT}
     healthcheck:
-      test: ['CMD-SHELL', 'curl -fsS "http://localhost:$${PORT}$${BASE_PATH}" || exit 1']
-      interval: 10s
+      test: ["CMD-SHELL", "curl -fsS http://localhost:${NX_APP_CMS_API_PORT}/ || exit 1"]
+      interval: 60s
       timeout: 3s
       retries: 20
-    volumes:
-      - .:/app              
-      - /app/node_modules   
+      start_period: 30s
+    profiles: ["prod"]
+
+  pim-dev:
+    image: ${COMPOSE_PROJECT_NAME}/${NX_APP_PIM}:dev
+    <<: *node-base
+    environment:
+      APP: ${NX_APP_PIM}
+      TYPE: csr
+      PORT: ${NX_APP_PIM_PORT}
+      BASE_PATH: "/"
+      NX_DAEMON: "false"
+      NX_DAEMON_SOCKET_DIR: "/workspace/.nx/${NX_APP_PIM}/daemon"
+      NX_WORKSPACE_DATA_DIRECTORY: "/workspace/.nx/${NX_APP_PIM}/workspace-data"
+      NX_PLUGIN_NO_TIMEOUTS: "true" 
+    command: ["cmd.nx"]
     labels:
-      - "traefik.enable=true"
-      - "traefik.docker.network=velo_traefik"
-      - "traefik.http.routers.pim.rule=Path(`/pim`) || PathPrefix(`/pim/`)"
-      - "traefik.http.routers.pim.entrypoints=web"
-      - "traefik.http.routers.pim.priority=10"
-      - "traefik.http.services.pim.loadbalancer.server.port=3000"
-    networks:
-      - traefik
-      - sentry_net
+      - traefik.enable=true      
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.pim-dev.rule=Host(`${NX_APP_PIM_HOST}`)
+      - traefik.http.services.pim-dev.loadbalancer.server.port=${NX_APP_PIM_PORT}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:${NX_APP_PIM_PORT}/ || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+    profiles: ["dev","csr"]
+
+  pim:
+    image: ${COMPOSE_PROJECT_NAME}/${NX_APP_PIM}:prod
+    build:
+      context: .
+      target: nginx-runner
+      args:
+        APP: ${NX_APP_PIM}
+    networks: [web, monitoring]
+    environment:
+      APP: ${NX_APP_PIM}
+      TYPE: csr
+      PORT: 80
+      BASE_PATH: "/"
     depends_on:
       pim-api:
         condition: service_healthy
-    logging: *default-logging
-
-  pim-api:
-    init: true
-    restart: unless-stopped
-    tty: true
-    build:
-      context: .
-      dockerfile: apps/pim-api/Dockerfile
-      target: dev
-      args:
-        BASE_PATH: /pim-api
-        PORT: "3000"
-    environment:
-      BASE_PATH: /pim-api
-      PORT: "3000"
-      POSTGRES_HOST: postgres
-      POSTGRES_PORT: "5432"
-      POSTGRES_USER: velo
-      POSTGRES_PASSWORD: velo
-      POSTGRES_DB: velo
-      REDIS_URL: redis://redis:6379
-      REDIS_KEY_PREFIX: pim_
-      NX_DAEMON: "true"
-      CHOKIDAR_USEPOLLING: "1"
-      CHOKIDAR_INTERVAL: "300"
-      WATCHPACK_POLLING: "true"
+    labels:
+      - traefik.enable=true      
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.pim.rule=Host(`${NX_APP_PIM_HOST}`)
+      - traefik.http.services.pim.loadbalancer.server.port=80
     healthcheck:
-      test: ['CMD-SHELL', 'curl -fsS "http://localhost:$${PORT}$${BASE_PATH}" || exit 1']
-      interval: 10s
+      test: ["CMD-SHELL", "curl -fsS http://localhost/ || exit 1"]
+      interval: 60s
       timeout: 3s
       retries: 20
-    volumes:
-      - .:/app                 
-      - /app/node_modules      
-      - nx-pim-api:/app/.nx  
+      start_period: 30s
+    profiles: ["prod"]
+
+  pim-api-dev:
+    image: ${COMPOSE_PROJECT_NAME}/${NX_APP_PIM_API}:dev
+    <<: *node-base
+    networks: [web, events, monitoring]
+    environment:
+      APP: ${NX_APP_PIM_API}
+      TYPE: nest
+      PORT: ${NX_APP_PIM_API_PORT}
+      BASE_PATH: "/"
+      REDIS_KEY_PREFIX: "${NX_APP_PIM_API}:"
+      NODE_ENV: development
+      INSPECT: "true"
+      INSPECT_PORT: "9229"
+      NX_DAEMON: "true"
+      NX_DAEMON_SOCKET_DIR: "/workspace/.nx/${NX_APP_PIM_API}/daemon"
+      NX_WORKSPACE_DATA_DIRECTORY: "/workspace/.nx/${NX_APP_PIM_API}/workspace-data"
+      NX_PLUGIN_NO_TIMEOUTS: "true" 
+    command: ["cmd.nx"]
+    ports: 
+      - "9002:9229"
     labels:
-      - "traefik.enable=true"
-      - "traefik.docker.network=velo_traefik"
-      - "traefik.http.routers.pim-api.rule=Path(`/pim-api`) || PathPrefix(`/pim-api/`)"
-      - "traefik.http.routers.pim-api.entrypoints=web"
-      - "traefik.http.routers.pim-api.priority=5"
-      - "traefik.http.services.pim-api.loadbalancer.server.port=3000"
-      - "traefik.http.routers.pim-api.service=pim-api"
-    networks:
-      - traefik
-      - internal
-      - sentry_net
+      - traefik.enable=true      
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.pim-api-dev.rule=Host(`${NX_APP_PIM_API_HOST}`)
+      - traefik.http.services.pim-api-dev.loadbalancer.server.port=${NX_APP_PIM_API_PORT}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:${NX_APP_PIM_API_PORT}/ || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+    profiles: ["dev","nest"]
+
+  pim-api:
+    image: ${COMPOSE_PROJECT_NAME}/${NX_APP_PIM_API}:prod
+    build:
+      context: .
+      target: runner
+      args:
+        APP: ${NX_APP_PIM_API}
+    networks: [web, events, monitoring]
+    env_file: .env
+    environment:
+      APP: ${NX_APP_PIM_API}
+      TYPE: nest
+      PORT: ${NX_APP_PIM_API_PORT}
+      BASE_PATH: "/"
+      REDIS_KEY_PREFIX: "${NX_APP_PIM_API}:"
+      NODE_ENV: production
+      NODE_OPTIONS: ""
     depends_on:
       postgres:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
       redis:
         condition: service_healthy
-    logging: *default-logging
-
-  storefront:
-    init: true
-    restart: unless-stopped
-    tty: true
-    build:
-      context: .
-      dockerfile: apps/storefront/Dockerfile
-      target: dev
-      args:
-        BASE_PATH: /
-        PORT: "3000"
-    environment:
-      BASE_PATH: /
-      PORT: "3000"
-      NX_DAEMON: "false"
-      CHOKIDAR_USEPOLLING: "1"
-      CHOKIDAR_INTERVAL: "300"
+    labels:
+      - traefik.enable=true      
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.pim-api.rule=Host(`${NX_APP_PIM_API_HOST}`)
+      - traefik.http.services.pim-api.loadbalancer.server.port=${NX_APP_PIM_API_PORT}
     healthcheck:
-      test: ['CMD-SHELL', 'curl -fsS "http://localhost:$${PORT}$${BASE_PATH}" || exit 1']
-      interval: 10s
+      test: ["CMD-SHELL", "curl -fsS http://localhost:${NX_APP_PIM_API_PORT}/ || exit 1"]
+      interval: 60s
       timeout: 3s
       retries: 20
-    volumes:
-      - .:/app              
-      - /app/node_modules   
+      start_period: 30s
+    profiles: ["prod"]
+
+  storefront-dev:
+    image: ${COMPOSE_PROJECT_NAME}/${NX_APP_STOREFRONT}:dev
+    <<: *node-base
+    environment:
+      APP: ${NX_APP_STOREFRONT}                 
+      TYPE: ssr
+      PORT: ${NX_APP_STOREFRONT_PORT}
+      BASE_PATH: "/"
+      STOREFRONT_API_URL: http://storefront-api-dev:${NX_APP_STOREFRONT_API_PORT}
+      VITE_STOREFRONT_API_URL: http://storefront-api.localhost
+      NX_DAEMON: "false"
+      NX_DAEMON_SOCKET_DIR: "/workspace/.nx/${NX_APP_STOREFRONT}/daemon"
+      NX_WORKSPACE_DATA_DIRECTORY: "/workspace/.nx/${NX_APP_STOREFRONT}/workspace-data"
+      NX_PLUGIN_NO_TIMEOUTS: "true" 
+    command: ["cmd.nx"]
     labels:
-      - 'traefik.enable=true'
-      - 'traefik.http.routers.storefront.rule=PathPrefix(`/`)'
-      - 'traefik.http.routers.storefront.entrypoints=web'
-      - 'traefik.http.routers.storefront.priority=1'
-      - 'traefik.http.services.storefront.loadbalancer.server.port=3000'
-    networks:
-      - traefik
-      - sentry_net
-      - plausible_net
+      - traefik.enable=true      
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.storefront-dev.rule=Host(`${NX_APP_STOREFRONT_HOST}`)
+      - traefik.http.services.storefront-dev.loadbalancer.server.port=${NX_APP_STOREFRONT_PORT}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:${NX_APP_STOREFRONT_PORT}/ || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+    profiles: ["dev","ssr"]    
+    
+  storefront:
+    image: ${COMPOSE_PROJECT_NAME}/${NX_APP_STOREFRONT}:prod
+    build:
+      context: .
+      target: ssr-runner
+      args:
+        APP: ${NX_APP_STOREFRONT}
+    networks: [web, monitoring]
+    env_file: .env
+    environment:
+      APP: ${NX_APP_STOREFRONT}                 
+      TYPE: ssr
+      PORT: ${NX_APP_STOREFRONT_PORT}
+      NITRO_PORT: ${NX_APP_STOREFRONT_PORT}
+      BASE_PATH: "/"      
+      STOREFRONT_API_URL: http://storefront-api:${NX_APP_STOREFRONT_API_PORT}
     depends_on:
       storefront-api:
         condition: service_healthy
-    logging: *default-logging
-
-  storefront-api:
-    init: true
-    restart: unless-stopped
-    tty: true
-    build:
-      context: .
-      dockerfile: apps/storefront-api/Dockerfile
-      target: dev
-      args:
-        BASE_PATH: /storefront-api
-        PORT: "3000"
-    environment:
-      BASE_PATH: /storefront-api
-      PORT: "3000"
-      POSTGRES_HOST: postgres
-      POSTGRES_PORT: "5432"
-      POSTGRES_USER: velo
-      POSTGRES_PASSWORD: velo
-      POSTGRES_DB: velo
-      REDIS_URL: redis://redis:6379
-      REDIS_KEY_PREFIX: storefront_
-      NX_DAEMON: "true"
-      CHOKIDAR_USEPOLLING: "1"
-      CHOKIDAR_INTERVAL: "300"
-      WATCHPACK_POLLING: "true"
+    labels:
+      - traefik.enable=true      
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.storefront.rule=Host(`${NX_APP_STOREFRONT_HOST}`)
+      - traefik.http.services.storefront.loadbalancer.server.port=${NX_APP_STOREFRONT_PORT}
     healthcheck:
-      test: ['CMD-SHELL', 'curl -fsS "http://localhost:$${PORT}$${BASE_PATH}" || exit 1']
-      interval: 10s
+      test: ["CMD-SHELL", "curl -fsS http://localhost:${NX_APP_STOREFRONT_PORT}/ || exit 1"]
+      interval: 60s
       timeout: 3s
       retries: 20
-    volumes:
-      - .:/app                 
-      - /app/node_modules      
-      - nx-storefront-api:/app/.nx  
+      start_period: 30s
+    profiles: ["prod"]
+
+  storefront-api-dev:
+    image: ${COMPOSE_PROJECT_NAME}/${NX_APP_STOREFRONT_API}:dev
+    <<: *node-base
+    networks: [web, events, monitoring]
+    environment:
+      APP: ${NX_APP_STOREFRONT_API}
+      TYPE: nest
+      PORT: ${NX_APP_STOREFRONT_API_PORT}
+      BASE_PATH: "/"
+      REDIS_KEY_PREFIX: "${NX_APP_STOREFRONT_API}:"
+      NODE_ENV: development
+      NODE_OPTIONS: --enable-source-maps
+      INSPECT: "true"
+      INSPECT_PORT: "9229"
+      NX_DAEMON: "true"
+      NX_DAEMON_SOCKET_DIR: "/workspace/.nx/${NX_APP_STOREFRONT_API}/daemon"
+      NX_WORKSPACE_DATA_DIRECTORY: "/workspace/.nx/${NX_APP_STOREFRONT_API}/workspace-data"
+      NX_PLUGIN_NO_TIMEOUTS: "true" 
+    command: ["cmd.nx"]
+    ports: 
+      - "9003:9229"
     labels:
-      - "traefik.enable=true"
-      - "traefik.docker.network=velo_traefik"
-      - "traefik.http.routers.storefront-api.rule=Path(`/storefront-api`) || PathPrefix(`/storefront-api/`)"
-      - "traefik.http.routers.storefront-api.entrypoints=web"
-      - "traefik.http.routers.storefront-api.priority=5"
-      - "traefik.http.services.storefront-api.loadbalancer.server.port=3000"
-      - "traefik.http.routers.storefront-api.service=storefront-api"
-    networks:
-      - traefik
-      - internal
-      - sentry_net
+      - traefik.enable=true      
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.storefront-api-dev.rule=Host(`${NX_APP_STOREFRONT_API_HOST}`)
+      - traefik.http.services.storefront-api-dev.loadbalancer.server.port=${NX_APP_STOREFRONT_API_PORT}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:${NX_APP_STOREFRONT_API_PORT}/ || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+    profiles: ["dev","nest"]
+
+  storefront-api:
+    image: ${COMPOSE_PROJECT_NAME}/${NX_APP_STOREFRONT_API}:prod
+    build:
+      context: .
+      target: runner
+      args:
+        APP: ${NX_APP_STOREFRONT_API}
+    networks: [web, events, monitoring]
+    env_file: .env
+    environment:
+      APP: ${NX_APP_STOREFRONT_API}
+      TYPE: nest
+      PORT: ${NX_APP_STOREFRONT_API_PORT}
+      BASE_PATH: "/"
+      REDIS_KEY_PREFIX: "${NX_APP_STOREFRONT_API}:"
+      NODE_ENV: production
+      NODE_OPTIONS: ""
     depends_on:
       postgres:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
       redis:
         condition: service_healthy
-    logging: *default-logging
+    labels:
+      - traefik.enable=true      
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.storefront-api.rule=Host(`${NX_APP_STOREFRONT_API_HOST}`)
+      - traefik.http.services.storefront-api.loadbalancer.server.port=${NX_APP_STOREFRONT_API_PORT}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:${NX_APP_STOREFRONT_API_PORT}/ || exit 1"]
+      interval: 60s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
+    profiles: ["prod"]
+
+  storefront-worker-dev:
+    image: ${COMPOSE_PROJECT_NAME}/${NX_APP_STOREFRONT_WORKER}:dev
+    <<: *node-base
+    networks: [web, events, monitoring]
+    environment:
+      APP: ${NX_APP_STOREFRONT_WORKER}
+      TYPE: worker
+      RABBITMQ_URL: ${RABBITMQ_URL:-amqp://guest:guest@rabbitmq:5672}
+      RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE:-cms.events}
+      RABBITMQ_QUEUE: ${RABBITMQ_QUEUE:-storefront-worker.cms-page-published.v1}
+      RABBITMQ_ROUTING_KEY: ${RABBITMQ_ROUTING_KEY:-cms.page.published.v1}
+      WORKER_PREFETCH: ${WORKER_PREFETCH:-16}
+      STOREFRONT_API_URL: http://storefront-api-dev:${NX_APP_STOREFRONT_API_PORT}
+      NODE_ENV: development
+      NODE_OPTIONS: --enable-source-maps
+      INSPECT: "false"
+      INSPECT_PORT: "9229"
+      NX_DAEMON: "true"
+      NX_DAEMON_SOCKET_DIR: "/workspace/.nx/${NX_APP_STOREFRONT_WORKER}/daemon"
+      NX_WORKSPACE_DATA_DIRECTORY: "/workspace/.nx/${NX_APP_STOREFRONT_WORKER}/workspace-data"
+      NX_PLUGIN_NO_TIMEOUTS: "true" 
+    command: ["cmd.nx"]
+    profiles: ["dev","nest"]
 
   storefront-worker:
-    init: true
+    image: ${COMPOSE_PROJECT_NAME}/${NX_APP_STOREFRONT_WORKER}:prod
     build:
       context: .
-      dockerfile: apps/storefront-worker/Dockerfile
-      target: dev
+      target: runner
+      args:
+        APP: ${NX_APP_STOREFRONT_WORKER}
+    networks: [web, events, monitoring]
+    env_file: .env
     environment:
-      RABBITMQ_URL: amqp://velo:velo@rabbitmq:5672
-      RABBITMQ_EXCHANGE: cms.events
-      RABBITMQ_QUEUE: storefront-worker.cms-page-published.v1
-      RABBITMQ_ROUTING_KEY: cms.page.published.v1
-      WORKER_PREFETCH: "16"
-      STOREFRONT_API_BASE_URL: http://storefront-api:3000/storefront-api
-      NODE_ENV: development
-      NX_DAEMON: "true"
-      CHOKIDAR_USEPOLLING: "1"
-      CHOKIDAR_INTERVAL: "300"
-      WATCHPACK_POLLING: "true"
+      APP: ${NX_APP_STOREFRONT_WORKER}
+      TYPE: worker
+      NODE_ENV: production
+      RABBITMQ_URL: ${RABBITMQ_URL:-amqp://guest:guest@rabbitmq:5672}
+      RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE:-cms.events}
+      RABBITMQ_QUEUE: ${RABBITMQ_QUEUE:-storefront-worker.cms-page-published.v1}
+      RABBITMQ_ROUTING_KEY: ${RABBITMQ_ROUTING_KEY:-cms.page.published.v1}
+      WORKER_PREFETCH: ${WORKER_PREFETCH:-16}
+      STOREFRONT_API_URL: http://storefront-api:${NX_APP_STOREFRONT_API_PORT}
       NODE_OPTIONS: --enable-source-maps
-    volumes:
-      - .:/app
-      - /app/node_modules
-      - nx-storefront-worker:/app/.nx
-    networks:
-      - internal
-      - sentry_net
     depends_on:
       storefront-api:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
-    logging: *default-logging
-
-volumes:
-  nx-cms-api:
-  nx-db-migrate:
-  nx-pim-api:
-  nx-storefront-api:
-  nx-storefront-worker:
-  postgres-data:
-  rabbitmq-data:
-  redis-data:
-  redisinsight-data:
+    restart: unless-stopped
+    profiles: ["prod"]
 
 networks:
-  traefik:
-    name: velo_traefik
-    driver: bridge
-  internal:
-    driver: bridge
-  sentry_net:
+  web:
+  events:
+  monitoring:
     external: true
-  plausible_net:
-    external: true
+
+volumes:
+  mono_node_modules:
+  mono_dist:
+  mono_nx:
+  pg_data:
+  rabbitmq_data:
+  redis_data:

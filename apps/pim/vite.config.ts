@@ -1,51 +1,53 @@
-/// <reference types='vitest' />
+/// <reference types="vitest" />
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 
-export default defineConfig(() => ({
-  base: process.env.VITE_BASE_PATH || '/',
-  root: __dirname,
-  cacheDir: '../../node_modules/.vite/apps/pim',
-  server: {
-    port: 3000,
-    host: 'dev.shopvelo.io',
-  },
-  preview: {
-    port: 3000,
-    host: 'dev.shopvelo.io',
-  },
-  plugins: [
-    // Please make sure that '@tanstack/router-plugin' is passed before '@vitejs/plugin-react'
-    tanstackRouter({
-      target: 'react',
-      autoCodeSplitting: true,
-    }),
-    react(),
-    tailwindcss(),
-  ],
-  // Uncomment this if you are using workers.
-  // worker: {
-  //  plugins: [ nxViteTsPaths() ],
-  // },
-  build: {
-    outDir: './dist',
-    emptyOutDir: true,
-    reportCompressedSize: true,
-    commonjsOptions: {
-      transformMixedEsModules: true,
+export default defineConfig(() => {
+  const rawBase = process.env.BASE_PATH || '/';
+  const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+  const host = process.env.HOST ?? '0.0.0.0';
+  const port = Number(process.env.PORT ?? 3000);
+
+  return {
+    base,
+    root: __dirname,
+    cacheDir: '../../node_modules/.vite/apps/cms',
+    server: {
+      host,
+      port,
+      strictPort: true,
     },
-  },
-  test: {
-    watch: false,
-    globals: true,
-    environment: 'jsdom',
-    include: ['{src,tests}/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
-    reporters: ['default'],
-    coverage: {
-      reportsDirectory: './test-output/vitest/coverage',
-      provider: 'v8' as const,
+    preview: {
+      host,
+      port,
+      strictPort: true,
     },
-  },
-}));
+    define: {
+      'import.meta.env.VITE_BASE_PATH': JSON.stringify(base),
+    },
+    plugins: [
+      tanstackRouter({ target: 'react', autoCodeSplitting: true }), // before react
+      react(),
+      tailwindcss(),
+    ],
+    build: {
+      outDir: './dist',
+      emptyOutDir: true,
+      reportCompressedSize: true,
+      commonjsOptions: { transformMixedEsModules: true },
+    },
+    test: {
+      watch: false,
+      globals: true,
+      environment: 'jsdom',
+      include: ['{src,tests}/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
+      reporters: ['default'],
+      coverage: {
+        reportsDirectory: './test-output/vitest/coverage',
+        provider: 'v8' as const,
+      },
+    },
+  };
+});

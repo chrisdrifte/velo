@@ -10,53 +10,53 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as PagePreviewSplatRouteImport } from './routes/page-preview/$'
-import { Route as PageEditSplatRouteImport } from './routes/page-edit/$'
+import { Route as PagePreviewPageIdRouteImport } from './routes/page-preview/$pageId'
+import { Route as PageEditPageIdRouteImport } from './routes/page-edit/$pageId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PagePreviewSplatRoute = PagePreviewSplatRouteImport.update({
-  id: '/page-preview/$',
-  path: '/page-preview/$',
+const PagePreviewPageIdRoute = PagePreviewPageIdRouteImport.update({
+  id: '/page-preview/$pageId',
+  path: '/page-preview/$pageId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PageEditSplatRoute = PageEditSplatRouteImport.update({
-  id: '/page-edit/$',
-  path: '/page-edit/$',
+const PageEditPageIdRoute = PageEditPageIdRouteImport.update({
+  id: '/page-edit/$pageId',
+  path: '/page-edit/$pageId',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/page-edit/$': typeof PageEditSplatRoute
-  '/page-preview/$': typeof PagePreviewSplatRoute
+  '/page-edit/$pageId': typeof PageEditPageIdRoute
+  '/page-preview/$pageId': typeof PagePreviewPageIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/page-edit/$': typeof PageEditSplatRoute
-  '/page-preview/$': typeof PagePreviewSplatRoute
+  '/page-edit/$pageId': typeof PageEditPageIdRoute
+  '/page-preview/$pageId': typeof PagePreviewPageIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/page-edit/$': typeof PageEditSplatRoute
-  '/page-preview/$': typeof PagePreviewSplatRoute
+  '/page-edit/$pageId': typeof PageEditPageIdRoute
+  '/page-preview/$pageId': typeof PagePreviewPageIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/page-edit/$' | '/page-preview/$'
+  fullPaths: '/' | '/page-edit/$pageId' | '/page-preview/$pageId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/page-edit/$' | '/page-preview/$'
-  id: '__root__' | '/' | '/page-edit/$' | '/page-preview/$'
+  to: '/' | '/page-edit/$pageId' | '/page-preview/$pageId'
+  id: '__root__' | '/' | '/page-edit/$pageId' | '/page-preview/$pageId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  PageEditSplatRoute: typeof PageEditSplatRoute
-  PagePreviewSplatRoute: typeof PagePreviewSplatRoute
+  PageEditPageIdRoute: typeof PageEditPageIdRoute
+  PagePreviewPageIdRoute: typeof PagePreviewPageIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -68,18 +68,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/page-preview/$': {
-      id: '/page-preview/$'
-      path: '/page-preview/$'
-      fullPath: '/page-preview/$'
-      preLoaderRoute: typeof PagePreviewSplatRouteImport
+    '/page-preview/$pageId': {
+      id: '/page-preview/$pageId'
+      path: '/page-preview/$pageId'
+      fullPath: '/page-preview/$pageId'
+      preLoaderRoute: typeof PagePreviewPageIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/page-edit/$': {
-      id: '/page-edit/$'
-      path: '/page-edit/$'
-      fullPath: '/page-edit/$'
-      preLoaderRoute: typeof PageEditSplatRouteImport
+    '/page-edit/$pageId': {
+      id: '/page-edit/$pageId'
+      path: '/page-edit/$pageId'
+      fullPath: '/page-edit/$pageId'
+      preLoaderRoute: typeof PageEditPageIdRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -87,8 +87,8 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  PageEditSplatRoute: PageEditSplatRoute,
-  PagePreviewSplatRoute: PagePreviewSplatRoute,
+  PageEditPageIdRoute: PageEditPageIdRoute,
+  PagePreviewPageIdRoute: PagePreviewPageIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

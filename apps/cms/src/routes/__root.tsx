@@ -1,18 +1,30 @@
 /// <reference types="vite/client" />
 
+import { Box, Flex, Text } from '@radix-ui/themes';
 import {
   HeadContent,
   Link,
   Outlet,
   Scripts,
-  createRootRoute,
+  createRootRouteWithContext,
+  useMatches,
+  useNavigate,
 } from '@tanstack/react-router';
 
+import { AdminLayout } from '@velo/internal-layouts';
+import { Language } from '@velo/i18n';
+import { PageEditButton } from '../components/PageEditButton';
+import { PagePreviewButton } from '../components/PagePreviewButton';
+import { QueryClient } from '@tanstack/react-query';
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
 import puckCss from '@measured/puck/puck.css?url';
 import tailwindCss from '../styles/tailwind.css?url';
+import { useState } from 'react';
 
-export const Route = createRootRoute({
+export const Route = createRootRouteWithContext<{
+  queryClient: QueryClient;
+}>()({
   head: () => ({
     meta: [
       {
@@ -35,16 +47,80 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
+  const [currentLanguage, setCurrentLanguage] = useState<Language>('en');
+  const navigate = useNavigate();
+
+  const matches = useMatches();
+
+  const getContextNav = () => {
+    const current = matches.at(-1);
+
+    if (!current) {
+      return;
+    }
+
+    switch (current?.routeId) {
+      case '/page-edit/$pageId':
+        return (
+          <Flex gap="2" align="center">
+            <Box px="4">
+              <Link to="/">
+                <Text size="2" className="hover:underline">
+                  Back to dashboard
+                </Text>
+              </Link>
+            </Box>
+
+            <Link
+              to={`/page-preview/$pageId`}
+              params={{ pageId: current.params.pageId }}
+            >
+              <PagePreviewButton />
+            </Link>
+          </Flex>
+        );
+
+      case '/page-preview/$pageId':
+        return (
+          <Flex gap="2" align="center">
+            <Box px="4">
+              <Link to="/">
+                <Text size="2" className="hover:underline">
+                  Back to dashboard
+                </Text>
+              </Link>
+            </Box>
+
+            <Link
+              to={`/page-edit/$pageId`}
+              params={{ pageId: current.params.pageId }}
+            >
+              <PageEditButton />
+            </Link>
+          </Flex>
+        );
+
+      default:
+        return;
+    }
+  };
+
   return (
-    <>
+    <AdminLayout
+      contextNav={getContextNav()}
+      currentScope="cms"
+      currentLanguage={currentLanguage}
+      onLogoClick={() => {
+        navigate({ to: '/' });
+      }}
+      onLanguageChange={setCurrentLanguage}
+    >
+      <ReactQueryDevtools buttonPosition="bottom-left" />
+      <TanStackRouterDevtools position="bottom-right" />
+
       <HeadContent />
-      <div>
-        <Link to="/">Home</Link>
-      </div>
-      <hr />
       <Outlet />
-      <TanStackRouterDevtools />
       <Scripts />
-    </>
+    </AdminLayout>
   );
 }

@@ -56,6 +56,7 @@ docker compose -v --remove-orphans
 
 # ensure correct file ownership
 sudo chown -R $(id -u):$(id -g) .
+chmod +x docker/cmd.nx.sh
 
 # reset repo to known probably working state
 git stash -u

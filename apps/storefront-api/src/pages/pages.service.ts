@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Page } from '../common/entities/page.entity';
@@ -62,7 +62,25 @@ export class PagesService {
       .orderBy('p.publishedAt', 'DESC')
       .getOne();
 
-    if (!row) throw new NotFoundException('Page not found');
+    // custom 404
+    if (!row) {
+      return {
+        language: language,
+        path: path,
+        name: '404',
+        data: {
+          content: [
+            {
+              type: 'HeadingBlock',
+              props: { children: 'Not found', id: 'h1' },
+            },
+          ],
+          root: {},
+        },
+        contentHash: 'not-found',
+        publishedAt: new Date(0).toISOString(),
+      };
+    }
 
     return {
       language: row.language,

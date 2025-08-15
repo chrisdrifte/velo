@@ -2,17 +2,23 @@
 
 import {
   HeadContent,
-  Link,
   Outlet,
   Scripts,
-  createRootRoute,
+  createRootRouteWithContext,
+  useNavigate,
 } from '@tanstack/react-router';
 
-import type { ReactNode } from 'react';
-import tailwindCss from '../styles/tailwind.css?url';
+import { AdminLayout } from '@velo/internal-layouts';
+import { Language } from '@velo/i18n';
+import { QueryClient } from '@tanstack/react-query';
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
+import tailwindCss from '../styles/tailwind.css?url';
+import { useState } from 'react';
 
-export const Route = createRootRoute({
+export const Route = createRootRouteWithContext<{
+  queryClient: QueryClient;
+}>()({
   head: () => ({
     meta: [
       {
@@ -32,28 +38,25 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
-  return (
-    <RootDocument>
-      <div>
-        <Link to="/">Home</Link> <Link to="/about">About</Link>
-      </div>
-      <hr />
-      <Outlet />
-      <TanStackRouterDevtools />
-    </RootDocument>
-  );
-}
+  const [currentLanguage, setCurrentLanguage] = useState<Language>('en');
 
-function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
+  const navigate = useNavigate();
+
   return (
-    <html>
-      <head>
-        <HeadContent />
-      </head>
-      <body className="bg-white text-black">
-        {children}
-        <Scripts />
-      </body>
-    </html>
+    <AdminLayout
+      currentScope="pim"
+      currentLanguage={currentLanguage}
+      onLogoClick={() => {
+        navigate({ to: '/' });
+      }}
+      onLanguageChange={setCurrentLanguage}
+    >
+      <ReactQueryDevtools buttonPosition="bottom-left" />
+      <TanStackRouterDevtools position="bottom-right" />
+
+      <HeadContent />
+      <Outlet />
+      <Scripts />
+    </AdminLayout>
   );
 }

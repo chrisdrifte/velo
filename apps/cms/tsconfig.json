@@ -6,6 +6,12 @@
       "path": "../../libs/puck-config"
     },
     {
+      "path": "../../libs/i18n"
+    },
+    {
+      "path": "../../libs/internal-layouts"
+    },
+    {
       "path": "./tsconfig.app.json"
     },
     {

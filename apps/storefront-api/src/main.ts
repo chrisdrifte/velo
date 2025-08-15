@@ -16,6 +16,31 @@ import packageJson from '../package.json';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
+  const allowList = ['http://storefront.localhost'];
+
+  app.enableCors({
+    origin: (
+      origin: string,
+      cb: (err: Error | null, result?: boolean) => void
+    ) => {
+      if (!origin) return cb(null, true);
+      if (allowList.includes(origin) || origin.endsWith('.localhost'))
+        return cb(null, true);
+      return cb(new Error('Not allowed by CORS'));
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: [
+      'Accept',
+      'Authorization',
+      'Content-Type',
+      'Origin',
+      'X-Requested-With',
+    ],
+    exposedHeaders: ['Content-Length', 'Content-Type'],
+    maxAge: 86400,
+  });
+
   const globalPrefix = process.env.BASE_PATH ?? '';
 
   app.setGlobalPrefix(globalPrefix);
@@ -30,7 +55,7 @@ async function bootstrap() {
 
   if (process.env.NODE_ENV === 'development') {
     const config = new DocumentBuilder()
-      .setTitle('Velo CMS API')
+      .setTitle('Velo Storefront API')
       .setVersion(packageJson.version)
       .build();
 
@@ -38,11 +63,12 @@ async function bootstrap() {
     SwaggerModule.setup(`${globalPrefix}/swagger`, app, document);
   }
 
-  const port = 3000;
-  await app.listen(port, '0.0.0.0');
+  const port = process.env.PORT || 4200;
+  const host = process.env.HOST || '0.0.0.0';
+  await app.listen(port, host);
 
   Logger.log(
-    `🚀 Application is running on: http://dev.shopvelo.io:${port}${globalPrefix}`
+    `🚀 Application is running on: http://${host}:${port}${globalPrefix}`
   );
 }
 

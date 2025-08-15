@@ -5,6 +5,7 @@ import packageJson from '../../package.json';
 export class AppService {
   getData() {
     return {
+      app: 'pim-api',
       version: packageJson.version,
     };
   }

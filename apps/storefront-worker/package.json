@@ -22,7 +22,13 @@
           "bundle": true,
           "main": "apps/storefront-worker/src/main.ts",
           "tsConfig": "apps/storefront-worker/tsconfig.app.json",
-          "assets": []
+          "assets": [
+            {
+              "input": "apps/storefront-worker",
+              "glob": "package.json",
+              "output": "."
+            }
+          ]
         },
         "configurations": {
           "development": {
