@@ -1,1 +1,0 @@
-{"indexes":[{"v":{"$numberInt":"2"},"key":{"_id":{"$numberInt":"1"}},"name":"_id_"},{"v":{"$numberInt":"2"},"key":{"id":{"$numberInt":"1"},"organization":{"$numberInt":"1"}},"name":"id_1_organization_1","unique":true}],"uuid":"87ddf37f785948fd8cf101bf1cd7a662","collectionName":"factmetrics","type":"collection"}

@@ -1,1 +1,0 @@
-{"indexes":[{"v":{"$numberInt":"2"},"key":{"_id":{"$numberInt":"1"}},"name":"_id_"},{"v":{"$numberInt":"2"},"key":{"id":{"$numberInt":"1"},"organization":{"$numberInt":"1"}},"name":"id_1_organization_1","unique":true}],"uuid":"3ec6fa0539544e16afe3611a4c78cde6","collectionName":"decisioncriteria","type":"collection"}
