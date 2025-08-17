@@ -22,15 +22,15 @@ services:
       - "9000:80"
     networks:
       - default     
-      - sentry_net   
+      - monitoring   
     volumes:
       - ../sentry-overlay/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       
   relay:
     networks:
       - default
-      - sentry_net
+      - monitoring
 
 networks:
-  sentry_net:
+  monitoring:
     external: true
