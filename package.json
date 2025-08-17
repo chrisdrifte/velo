@@ -19,6 +19,8 @@
     "db-reset": "docker compose down -v postgres && docker compose up --build --force-recreate --abort-on-container-exit db-migrate",
     "db-migrate": "docker compose up --build --force-recreate --abort-on-container-exit db-migrate",
     "sync": "nx sync && nx sync-up i18n-scripts",
+    "elasticsearch": "./scripts/elasticsearch.sh",
+    "elasticsearch:init": "./scripts/elasticsearch-init.sh",
     "growthbook": "./scripts/growthbook.sh",
     "growthbook:init": "./scripts/growthbook-init.sh",
     "growthbook:build": "./scripts/growthbook-build.sh",
