@@ -5,4 +5,4 @@ services:
       API_HOST: ${GROWTHBOOK_API_HOST}
   mongo:
     volumes:
-      - ./vendor/growthbook/mongo-init:/docker-entrypoint-initdb.d:ro
+      - /home/chris-drifte/velo/./vendor/growthbook/mongo-init:/docker-entrypoint-initdb.d:ro
