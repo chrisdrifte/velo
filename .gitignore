@@ -38,6 +38,7 @@ yarn-error.log
 testem.log
 /typings
 mongo-init
+docker-compose.init.override.yml
 
 # System Files
 .DS_Store
