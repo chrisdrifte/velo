@@ -12,6 +12,7 @@ import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import packageJson from '../package.json';
+import path from 'node:path';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -41,7 +42,7 @@ async function bootstrap() {
     maxAge: 86400,
   });
 
-  const globalPrefix = process.env.BASE_PATH ?? '';
+  const globalPrefix = process.env.BASE_PATH ?? '/';
 
   app.setGlobalPrefix(globalPrefix);
 
@@ -60,7 +61,7 @@ async function bootstrap() {
       .build();
 
     const document = SwaggerModule.createDocument(app, config);
-    SwaggerModule.setup(`${globalPrefix}/swagger`, app, document);
+    SwaggerModule.setup(path.join(globalPrefix, './swagger'), app, document);
   }
 
   const port = process.env.PORT || 4200;
