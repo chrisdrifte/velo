@@ -105,6 +105,7 @@
     "libs/*"
   ],
   "dependencies": {
+    "@growthbook/growthbook-react": "^1.6.1",
     "@measured/puck": "^0.19.3",
     "@nestjs/cache-manager": "^3.0.1",
     "@nestjs/common": "^11.0.0",

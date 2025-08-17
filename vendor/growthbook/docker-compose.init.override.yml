@@ -1,0 +1,8 @@
+services:
+  growthbook:
+    environment:
+      APP_ORIGIN: ${GROWTHBOOK_APP_ORIGIN}
+      API_HOST: ${GROWTHBOOK_API_HOST}
+  mongo:
+    volumes:
+      - ./vendor/growthbook/mongo-init:/docker-entrypoint-initdb.d:ro
