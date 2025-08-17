@@ -5,7 +5,7 @@ services:
     ports:
       - "9999:8000"
     networks:
-      - plausible_net
+      - monitoring
     depends_on:
       - plausible_db
       - plausible_events_db
@@ -18,7 +18,7 @@ services:
     env_file:
       - ../plausible-overlay/.env
     networks:
-      - plausible_net
+      - monitoring
     volumes:
       - plausible-db-data:/var/lib/postgresql/data
 
@@ -26,7 +26,7 @@ services:
     env_file:
       - ../plausible-overlay/.env
     networks:
-      - plausible_net
+      - monitoring
     volumes:
       - plausible-clickhouse-data:/var/lib/clickhouse
       - plausible-clickhouse-logs:/var/log/clickhouse-server
@@ -41,7 +41,7 @@ services:
       - CLICKHOUSE_SKIP_USER_SETUP=1
 
 networks:
-  plausible_net:
+  monitoring:
     external: true
 
 volumes:

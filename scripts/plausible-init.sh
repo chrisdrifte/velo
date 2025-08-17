@@ -28,7 +28,7 @@ grep -qE '^BASE_URL=' "$ENV_FILE" || { echo "ERROR: BASE_URL missing in $ENV_FIL
 grep -qE '^SECRET_KEY_BASE=' "$ENV_FILE" || { echo "ERROR: SECRET_KEY_BASE missing in $ENV_FILE"; exit 1; }
 
 # Ensure network exists
-docker network inspect plausible_net >/dev/null 2>&1 || docker network create plausible_net >/dev/null 2>&1
+docker network inspect monitoring >/dev/null 2>&1 || docker network create monitoring >/dev/null 2>&1
 
 echo "==> Bringing down existing Plausible stack and removing named volumes…"
 compose down -v || true

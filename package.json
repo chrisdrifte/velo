@@ -19,6 +19,10 @@
     "db-reset": "docker compose down -v postgres && docker compose up --build --force-recreate --abort-on-container-exit db-migrate",
     "db-migrate": "docker compose up --build --force-recreate --abort-on-container-exit db-migrate",
     "sync": "nx sync && nx sync-up i18n-scripts",
+    "growthbook": "./scripts/growthbook.sh",
+    "growthbook:init": "./scripts/growthbook-init.sh",
+    "growthbook:build": "./scripts/growthbook-build.sh",
+    "growthbook:stop": "./scripts/growthbook-stop.sh",
     "plausible": "./scripts/plausible.sh",
     "plausible:init": "./scripts/plausible-init.sh",
     "plausible:build": "./scripts/plausible-build.sh",
@@ -101,6 +105,7 @@
     "libs/*"
   ],
   "dependencies": {
+    "@growthbook/growthbook-react": "^1.6.1",
     "@measured/puck": "^0.19.3",
     "@nestjs/cache-manager": "^3.0.1",
     "@nestjs/common": "^11.0.0",
