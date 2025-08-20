@@ -60,11 +60,17 @@ services:
       - --providers.docker.exposedbydefault=false
       - --entrypoints.web.address=:80
       - --api.dashboard=true
-      - --api.insecure=true
-    ports: ["80:80", "8080:8080"]
+    ports:
+      - "80:80"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     networks: [web]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.traefik.rule=Host(`traefik.${COMPOSE_PROJECT_NAME}.localhost`)
+      - traefik.http.routers.traefik.entrypoints=web
+      - traefik.http.routers.traefik.service=api@internal
     profiles: ["infra"]
 
   postgres:
@@ -85,7 +91,12 @@ services:
     env_file: .env
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}?sslmode=disable
-    ports: ["127.0.0.1:8081:8081"]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.pgweb.rule=Host(`postgres.${COMPOSE_PROJECT_NAME}.localhost`)
+      - traefik.http.routers.pgweb.entrypoints=web
+      - traefik.http.services.pgweb.loadbalancer.server.port=8081
     networks: [web]
     depends_on: { postgres: { condition: service_healthy } }
     profiles: ["tools"]
@@ -99,8 +110,13 @@ services:
       timeout: 3s
       retries: 20
     volumes: [rabbitmq_data:/var/lib/rabbitmq]
-    networks: [events]
-    ports: ["15672:15672", "5672:5672"]
+    networks: [events, web]  
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.rabbitmq.rule=Host(`rabbitmq.${COMPOSE_PROJECT_NAME}.localhost`)
+      - traefik.http.routers.rabbitmq.entrypoints=web
+      - traefik.http.services.rabbitmq.loadbalancer.server.port=15672
     profiles: ["infra"]
 
   redis:
@@ -120,7 +136,12 @@ services:
     image: redis/redisinsight:latest
     env_file: .env
     volumes: [redisinsight_data:/data]
-    ports: ["5540:5540"]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.redisinsight.rule=Host(`redis.${COMPOSE_PROJECT_NAME}.localhost`)
+      - traefik.http.routers.redisinsight.entrypoints=web
+      - traefik.http.services.redisinsight.loadbalancer.server.port=5540
     networks: [web]
     depends_on: { redis: { condition: service_healthy } }
     profiles: ["tools"]
@@ -188,33 +209,33 @@ services:
   #     start_period: 30s
   #   profiles: ["prod"]
 
-  # cms-api-dev:
-  #   image: ${COMPOSE_PROJECT_NAME}/${CMS_API}:dev
-  #   <<: *node-base
-  #   networks: [web, events, monitoring]
-  #   environment:
-  #     APP: ${CMS_API}
-  #     TYPE: nest
-  #     PORT: ${CMS_API_PORT}
-  #     REDIS_KEY_PREFIX: "${CMS_API}:"
-  #     NODE_ENV: development
-  #     NODE_OPTIONS: --enable-source-maps
-  #     INSPECT: "true"
-  #     INSPECT_PORT: "9229"
-  #   command: ["start"]
-  #   ports: ["9001:9229"]
-  #   labels:
-  #     - traefik.enable=true
-  #     - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
-  #     - traefik.http.routers.cms-api-dev.rule=Host(`${CMS_API_HOST}`)
-  #     - traefik.http.services.cms-api-dev.loadbalancer.server.port=${CMS_API_PORT}
-  #   healthcheck:
-  #     test: ["CMD-SHELL", "curl -fsS http://localhost:${CMS_API_PORT}/ || exit 1"]
-  #     interval: 5s
-  #     timeout: 3s
-  #     retries: 30
-  #     start_period: 20s
-  #   profiles: ["dev","nest"]
+  cms-api-dev:
+    image: ${COMPOSE_PROJECT_NAME}/${CMS_API}:dev
+    <<: *node-base
+    networks: [web, events, monitoring]
+    environment:
+      APP: ${CMS_API}
+      TYPE: nest
+      PORT: ${CMS_API_PORT}
+      REDIS_KEY_PREFIX: "${CMS_API}:"
+      NODE_ENV: development
+      NODE_OPTIONS: --enable-source-maps
+      INSPECT: "true"
+      INSPECT_PORT: "9229"
+    command: ["start"]
+    ports: ["9001:9229"]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.cms-api-dev.rule=Host(`${CMS_API_HOST}`)
+      - traefik.http.services.cms-api-dev.loadbalancer.server.port=${CMS_API_PORT}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:${CMS_API_PORT}/ || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+    profiles: ["dev","nest"]
 
   # cms-api:
   #   image: ${COMPOSE_PROJECT_NAME}/${CMS_API}:prod

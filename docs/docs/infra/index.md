@@ -7,11 +7,11 @@ sidebar_position: 1
 In the dev environment, the base infrastructure is configured in `.env` and
 launched with docker via either `npm start` or `npm run dev`.
 
-## [Traefik](http://localhost:8080/)
+## [Traefik](http://traefik.velo.localhost/)
 
 Reverse proxy/ingress for development environment.
 
-## [Postgres](http://localhost:8081/)
+## [Postgres](http://postgres.velo.localhost/)
 
 SQL database. Used by api services to store long-lived data.
 
@@ -31,7 +31,7 @@ running `npm run db-migrate`.
 Reset the database to the default seeded state with
 `npm run db-reset`.
 
-## [RabbitMQ](http://localhost:15672/)
+## [RabbitMQ](http://rabbitmq.velo.localhost/)
 
 Events broker. Used by api services to talk to one another in a decoupled manner.
 
@@ -41,7 +41,7 @@ RABBITMQ_DEFAULT_PASS=velo
 RABBITMQ_URL=amqp://velo:velo@rabbitmq:5672
 ```
 
-## [Redis](http://localhost:5540/)
+## [Redis](http://redis.velo.localhost/)
 
 Cache. Used by api services to store short-lived data.
 

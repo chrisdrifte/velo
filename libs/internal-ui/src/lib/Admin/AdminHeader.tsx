@@ -16,6 +16,7 @@ export type AdminHeaderProps = React.PropsWithChildren<{
   currentScope?: string;
   languageNamesById?: Record<string, string>;
   currentLanguage?: string;
+  devLinks: { url: string; label: string }[];
   avatar?: string;
   avatarFallback?: string;
   onLogoClick?: () => void;
@@ -31,6 +32,7 @@ export const AdminHeader = ({
   currentScope,
   languageNamesById = {},
   currentLanguage,
+  devLinks = [],
   avatar,
   avatarFallback = 'V',
   onLogoClick = noop,
@@ -93,6 +95,25 @@ export const AdminHeader = ({
 
         <Flex justify="start" align="center" gap="4">
           <Box>{children}</Box>
+
+          <DropdownMenu.Root>
+            <DropdownMenu.Trigger>
+              <Button variant="soft" color="gray">
+                Services
+                <DropdownMenu.TriggerIcon />
+              </Button>
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Content>
+              {Object.values(devLinks).map((infraLink) => (
+                <DropdownMenu.Item
+                  key={infraLink.url}
+                  onClick={() => window.open(infraLink.url, '_blank')?.focus()}
+                >
+                  {infraLink.label}
+                </DropdownMenu.Item>
+              ))}
+            </DropdownMenu.Content>
+          </DropdownMenu.Root>
 
           <Button variant="soft" color="gray" onClick={() => onDocsClick()}>
             <FileTextIcon />

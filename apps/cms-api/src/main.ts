@@ -17,7 +17,7 @@ import path from 'node:path';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  const allowList = ['http://cms.localhost'];
+  const allowList: string[] = [];
 
   app.enableCors({
     origin: (

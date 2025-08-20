@@ -39,17 +39,23 @@ export const AdminLayout = ({
           currentScope={currentScope}
           languageNamesById={languageNamesById}
           currentLanguage={currentLanguage}
+          devLinks={[
+            { url: 'http://traefik.velo.localhost/', label: 'Traefik' },
+            { url: 'http://postgres.velo.localhost/', label: 'Postgres' },
+            { url: 'http://rabbitmq.velo.localhost/', label: 'RabbitMQ' },
+            { url: 'http://redis.velo.localhost/', label: 'Redis' },
+          ]}
           onLogoClick={onLogoClick}
           onScopeChange={(scope) => {
             switch (scope) {
               case 'storefront':
-                return (window.location.href = '/');
+                return (window.location.href = 'http://velo.localhost');
 
               case 'cms':
-                return (window.location.href = '/cms');
+                return (window.location.href = 'http://cms.velo.localhost');
 
               case 'pim':
-                return (window.location.href = '/pim');
+                return (window.location.href = 'http://pim.velo.localhost');
 
               default:
                 return;
@@ -57,6 +63,9 @@ export const AdminLayout = ({
           }}
           onLanguageChange={(language) =>
             onLanguageChange(language as Language)
+          }
+          onDocsClick={() =>
+            window.open('http://docs.velo.localhost/', '_blank')
           }
         >
           {contextNav}

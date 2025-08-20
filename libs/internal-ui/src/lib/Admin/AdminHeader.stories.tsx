@@ -18,6 +18,13 @@ const languageNamesById = {
   pl: 'PL',
 };
 
+const devLinks: { url: string; label: string }[] = [
+  {
+    url: 'http://traefik.velo.localhost',
+    label: 'Traefik',
+  },
+];
+
 const meta = {
   title: 'Components/AdminHeader',
   component: AdminHeader,
@@ -84,6 +91,7 @@ export const Primary: Story = {
   args: {
     currentScope: Object.keys(scopeNamesById)[0],
     currentLanguage: Object.keys(languageNamesById)[0],
+    devLinks,
     avatar: 'https://i.pravatar.cc/300',
   },
 };
