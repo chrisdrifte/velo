@@ -88,10 +88,6 @@ fi
 chmod +x docker/start.sh || true
 chmod +x docker/db-migrate-entry.sh || true
 
-# --- Ensure custom Docker network exists (idempotent) --------------------------
-echo "ℹ️  Creating external networks"
-docker network inspect "$NETWORK_NAME" >/dev/null 2>&1 || docker network create "$NETWORK_NAME" >/dev/null 2>&1 || true
-
 # --- Git: only do what’s needed -----------------------------------------------
 if $HAS_CHANGES; then git stash -u -m "init-script auto-stash $(date -Iseconds)" || true; fi
 
@@ -145,6 +141,10 @@ if $HAS_COMPOSE_CONTAINERS || $HAS_PROJECT_NETWORKS || $HAS_PROJECT_VOLUMES; the
   $HAS_PROJECT_VOLUMES && DOWN_ARGS="-v $DOWN_ARGS"
   docker compose down $DOWN_ARGS || true
 fi
+
+# --- Ensure custom Docker network exists (idempotent) --------------------------
+echo "ℹ️  Creating external networks"
+docker network inspect "$NETWORK_NAME" >/dev/null 2>&1 || docker network create "$NETWORK_NAME" >/dev/null 2>&1 || true
 
 # --- Docker build + migrations -------------------------------------------------
 echo "ℹ️  Initializing main project"
