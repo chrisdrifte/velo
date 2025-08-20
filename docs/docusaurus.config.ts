@@ -54,8 +54,8 @@ const config: Config = {
       title: 'Velo',
       items: [
         {
-          href: '/docs/infra',
-          label: 'Infra',
+          href: '/docs/arch',
+          label: 'Architecture',
           position: 'left',
         },
         {
