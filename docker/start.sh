@@ -13,7 +13,7 @@ EXTRA_ARGS="${EXTRA_ARGS:-}"
 # Dev niceties
 INSPECT="${INSPECT:-false}"             # false | true | brk
 INSPECT_PORT="${INSPECT_PORT:-9229}"
-RESET_NX="${RESET_NX:-false}"           # rarely needed; default off
+RESET_NX="${RESET_NX:-true}"           # rarely needed; default off
 
 # --- Watch mode: read WATCH_<APP> (cms -> WATCH_CMS, cms-api -> WATCH_CMS_API), or fallback to WATCH / WATCH_DEFAULT
 WATCH_DEFAULT="${WATCH_DEFAULT:-true}"

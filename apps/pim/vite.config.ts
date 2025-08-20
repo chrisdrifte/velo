@@ -13,7 +13,7 @@ export default defineConfig(() => {
   return {
     base,
     root: __dirname,
-    cacheDir: '../../node_modules/.vite/apps/cms',
+    cacheDir: '../../node_modules/.vite/apps/pim',
     server: {
       host,
       port,

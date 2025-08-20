@@ -24,9 +24,14 @@ async function bootstrap() {
       origin: string,
       cb: (err: Error | null, result?: boolean) => void
     ) => {
-      if (!origin) return cb(null, true);
-      if (allowList.includes(origin) || origin.endsWith('.localhost'))
+      if (!origin) {
         return cb(null, true);
+      }
+
+      if (allowList.includes(origin) || origin.endsWith('.localhost')) {
+        return cb(null, true);
+      }
+
       return cb(new Error('Not allowed by CORS'));
     },
     credentials: true,

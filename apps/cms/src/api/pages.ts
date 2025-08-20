@@ -13,24 +13,19 @@ export type Page = {
   data: object;
 };
 
+const cmsApiUrl = import.meta.env.VITE_CMS_API_URL;
+const pagesUrl = new URL('pages', cmsApiUrl).toString();
+
 export const fetchPages = async () => {
-  const cmsApiUrl = import.meta.env.VITE_CMS_API_URL!;
+  console.log('Fetch', pagesUrl);
 
-  console.log(`${cmsApiUrl}/pages`);
-
-  return axios
-    .get<Array<PageSummary>>(`${cmsApiUrl}/pages`)
-    .then((r) => r.data);
+  return axios.get<Array<PageSummary>>(pagesUrl).then((r) => r.data);
 };
 
 export const fetchPage = async (pageId: string) => {
-  const cmsApiUrl = import.meta.env.VITE_CMS_API_URL!;
+  const pageUrl = new URL(pageId, pagesUrl).toString();
 
-  console.log(`${cmsApiUrl}/pages`);
-
-  const page = await axios
-    .get<Page>(`${cmsApiUrl}/pages/${pageId}`)
-    .then((r) => r.data);
+  const page = await axios.get<Page>(pageUrl).then((r) => r.data);
 
   if (!page) {
     throw new NotFoundError();

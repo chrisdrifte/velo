@@ -44,8 +44,33 @@ function RootComponent() {
 
   return (
     <AdminLayout
-      currentScope="pim"
+      scopeLinks={[
+        { url: import.meta.env.VITE_CMS_URL, label: 'CMS' },
+        { url: import.meta.env.VITE_PIM_URL, label: 'PIM' },
+        { url: import.meta.env.VITE_STOREFRONT_URL, label: 'Storefront' },
+      ]}
+      currentScopeLabel="PIM"
       currentLanguage={currentLanguage}
+      devLinks={
+        import.meta.env.VITE_IS_DEV
+          ? [
+              {
+                url: import.meta.env.VITE_TRAEFIK_DASHBOARD_URL,
+                label: 'Traefik',
+              },
+              {
+                url: import.meta.env.VITE_POSTGRES_DASHBOARD_URL,
+                label: 'Postgres',
+              },
+              {
+                url: import.meta.env.VITE_RABBITMQ_DASHBOARD_URL,
+                label: 'RabbitMQ',
+              },
+              { url: import.meta.env.VITE_REDIS_DASHBOARD_URL, label: 'Redis' },
+            ]
+          : undefined
+      }
+      docsLink={{ url: import.meta.env.VITE_DOCS_URL, label: 'Docs' }}
       onLogoClick={() => {
         navigate({ to: '/' });
       }}

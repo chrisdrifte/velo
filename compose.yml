@@ -20,37 +20,42 @@ x-node-base: &node-base
     rabbitmq: { condition: service_healthy }
     redis: { condition: service_healthy }
 
-x-vite-dev: &vite-dev
-  environment:
-    VITE_CMS_URL: ${CMS_URL_PUBLIC}
-    VITE_CMS_API_URL: ${CMS_API_URL_PUBLIC}
-    VITE_PIM_URL: ${PIM_URL_PUBLIC}
-    VITE_PIM_API_URL: ${PIM_API_URL_PUBLIC}
-    VITE_STOREFRONT_URL: ${STOREFRONT_URL_PUBLIC}
-    VITE_STOREFRONT_API_URL: ${STOREFRONT_API_URL_PUBLIC}
+x-vite-dev-env: &vite_dev_env
+  VITE_IS_DEV: true
+  VITE_DOCS_URL: ${DOCS_URL}
+  VITE_TRAEFIK_DASHBOARD_URL: ${TRAEFIK_DASHBOARD_URL}
+  VITE_POSTGRES_DASHBOARD_URL: ${POSTGRES_DASHBOARD_URL}
+  VITE_RABBITMQ_DASHBOARD_URL: ${RABBITMQ_DASHBOARD_URL}
+  VITE_REDIS_DASHBOARD_URL: ${REDIS_DASHBOARD_URL}
 
-    CMS_URL: ${CMS_URL_DOCKER_DEV}
-    CMS_API_URL: ${CMS_API_URL_DOCKER_DEV}
-    PIM_URL: ${PIM_URL_DOCKER_DEV}
-    PIM_API_URL: ${PIM_API_URL_DOCKER_DEV}
-    STOREFRONT_URL: ${STOREFRONT_URL_DOCKER_DEV}
-    STOREFRONT_API_URL: ${STOREFRONT_API_URL_DOCKER_DEV}
+  VITE_CMS_URL: ${CMS_URL_PUBLIC}
+  VITE_CMS_API_URL: ${CMS_API_URL_PUBLIC}
+  VITE_PIM_URL: ${PIM_URL_PUBLIC}
+  VITE_PIM_API_URL: ${PIM_API_URL_PUBLIC}
+  VITE_STOREFRONT_URL: ${STOREFRONT_URL_PUBLIC}
+  VITE_STOREFRONT_API_URL: ${STOREFRONT_API_URL_PUBLIC}
 
-x-vite: &vite
-  environment:
-    VITE_CMS_URL: ${CMS_URL_PUBLIC}
-    VITE_CMS_API_URL: ${CMS_API_URL_PUBLIC}
-    VITE_PIM_URL: ${PIM_URL_PUBLIC}
-    VITE_PIM_API_URL: ${PIM_API_URL_PUBLIC}
-    VITE_STOREFRONT_URL: ${STOREFRONT_URL_PUBLIC}
-    VITE_STOREFRONT_API_URL: ${STOREFRONT_API_URL_PUBLIC}
+  CMS_URL: ${CMS_URL_DOCKER_DEV}
+  CMS_API_URL: ${CMS_API_URL_DOCKER_DEV}
+  PIM_URL: ${PIM_URL_DOCKER_DEV}
+  PIM_API_URL: ${PIM_API_URL_DOCKER_DEV}
+  STOREFRONT_URL: ${STOREFRONT_URL_DOCKER_DEV}
+  STOREFRONT_API_URL: ${STOREFRONT_API_URL_DOCKER_DEV}
 
-    CMS_URL: ${CMS_URL_DOCKER}
-    CMS_API_URL: ${CMS_API_URL_DOCKER}
-    PIM_URL: ${PIM_URL_DOCKER}
-    PIM_API_URL: ${PIM_API_URL_DOCKER}
-    STOREFRONT_URL: ${STOREFRONT_URL_DOCKER}
-    STOREFRONT_API_URL: ${STOREFRONT_API_URL_DOCKER}
+x-vite-env: &vite_env
+  VITE_CMS_URL: ${CMS_URL_PUBLIC}
+  VITE_CMS_API_URL: ${CMS_API_URL_PUBLIC}
+  VITE_PIM_URL: ${PIM_URL_PUBLIC}
+  VITE_PIM_API_URL: ${PIM_API_URL_PUBLIC}
+  VITE_STOREFRONT_URL: ${STOREFRONT_URL_PUBLIC}
+  VITE_STOREFRONT_API_URL: ${STOREFRONT_API_URL_PUBLIC}
+
+  CMS_URL: ${CMS_URL_DOCKER}
+  CMS_API_URL: ${CMS_API_URL_DOCKER}
+  PIM_URL: ${PIM_URL_DOCKER}
+  PIM_API_URL: ${PIM_API_URL_DOCKER}
+  STOREFRONT_URL: ${STOREFRONT_URL_DOCKER}
+  STOREFRONT_API_URL: ${STOREFRONT_API_URL_DOCKER}
 
 services:
   traefik:
@@ -161,53 +166,54 @@ services:
     restart: "no"
     profiles: ["infra"]
 
-  # cms-dev:
-  #   image: ${COMPOSE_PROJECT_NAME}/${CMS}:dev
-  #   <<: [*node-base, *vite-dev]
-  #   environment:
-  #     APP: ${CMS}
-  #     TYPE: csr
-  #     PORT: ${CMS_PORT}
-  #   command: ["start"]
-  #   labels:
-  #     - traefik.enable=true
-  #     - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
-  #     - traefik.http.routers.cms-dev.rule=Host(`${CMS_HOST}`)
-  #     - traefik.http.services.cms-dev.loadbalancer.server.port=${CMS_PORT}
-  #   healthcheck:
-  #     test: ["CMD-SHELL", "curl -fsS http://localhost:${CMS_PORT}/ || exit 1"]
-  #     interval: 5s
-  #     timeout: 3s
-  #     retries: 30
-  #     start_period: 20s
-  #   profiles: ["dev","csr"]
+  cms-dev:
+    image: ${COMPOSE_PROJECT_NAME}/${CMS}:dev
+    <<: *node-base
+    environment:
+      <<: *vite_dev_env
+      APP: ${CMS}
+      TYPE: csr
+      PORT: ${CMS_PORT}
+    command: ["start"]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.cms-dev.rule=Host(`${CMS_HOST}`)
+      - traefik.http.services.cms-dev.loadbalancer.server.port=${CMS_PORT}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:${CMS_PORT}/ || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+    profiles: ["dev","csr"]
 
-  # cms:
-  #   image: ${COMPOSE_PROJECT_NAME}/${CMS}:prod
-  #   build:
-  #     context: .
-  #     target: nginx-runner
-  #     args:
-  #       APP: ${CMS}
-  #   <<: *vite
-  #   networks: [web, monitoring]
-  #   environment:
-  #     APP: ${CMS}
-  #     TYPE: csr
-  #     PORT: 80
-  #   depends_on: { cms-api: { condition: service_healthy } }
-  #   labels:
-  #     - traefik.enable=true
-  #     - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
-  #     - traefik.http.routers.cms.rule=Host(`${CMS_HOST}`)
-  #     - traefik.http.services.cms.loadbalancer.server.port=80
-  #   healthcheck:
-  #     test: ["CMD-SHELL", "curl -fsS http://localhost/ || exit 1"]
-  #     interval: 60s
-  #     timeout: 3s
-  #     retries: 20
-  #     start_period: 30s
-  #   profiles: ["prod"]
+  cms:
+    image: ${COMPOSE_PROJECT_NAME}/${CMS}:prod
+    build:
+      context: .
+      target: nginx-runner
+      args:
+        APP: ${CMS}
+    networks: [web, monitoring]
+    environment:
+      <<: *vite_env
+      APP: ${CMS}
+      TYPE: csr
+      PORT: 80
+    depends_on: { cms-api: { condition: service_healthy } }
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.cms.rule=Host(`${CMS_HOST}`)
+      - traefik.http.services.cms.loadbalancer.server.port=80
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost/ || exit 1"]
+      interval: 60s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
+    profiles: ["prod"]
 
   cms-api-dev:
     image: ${COMPOSE_PROJECT_NAME}/${CMS_API}:dev
@@ -237,293 +243,295 @@ services:
       start_period: 20s
     profiles: ["dev","nest"]
 
-  # cms-api:
-  #   image: ${COMPOSE_PROJECT_NAME}/${CMS_API}:prod
-  #   build:
-  #     context: .
-  #     target: runner
-  #     args:
-  #       APP: ${CMS_API}
-  #   networks: [web, events, monitoring]
-  #   env_file: .env
-  #   environment:
-  #     APP: ${CMS_API}
-  #     TYPE: nest
-  #     PORT: ${CMS_API_PORT}
-  #     REDIS_KEY_PREFIX: "${CMS_API}:"
-  #     NODE_ENV: production
-  #     NODE_OPTIONS: ""
-  #   depends_on:
-  #     postgres: { condition: service_healthy }
-  #     rabbitmq: { condition: service_healthy }
-  #     redis: { condition: service_healthy }
-  #   labels:
-  #     - traefik.enable=true
-  #     - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
-  #     - traefik.http.routers.cms-api.rule=Host(`${CMS_API_HOST}`)
-  #     - traefik.http.services.cms-api.loadbalancer.server.port=${CMS_API_PORT}
-  #   healthcheck:
-  #     test: ["CMD-SHELL", "curl -fsS http://localhost:${CMS_API_PORT}/ || exit 1"]
-  #     interval: 60s
-  #     timeout: 3s
-  #     retries: 20
-  #     start_period: 30s
-  #   profiles: ["prod"]
+  cms-api:
+    image: ${COMPOSE_PROJECT_NAME}/${CMS_API}:prod
+    build:
+      context: .
+      target: runner
+      args:
+        APP: ${CMS_API}
+    networks: [web, events, monitoring]
+    env_file: .env
+    environment:
+      APP: ${CMS_API}
+      TYPE: nest
+      PORT: ${CMS_API_PORT}
+      REDIS_KEY_PREFIX: "${CMS_API}:"
+      NODE_ENV: production
+      NODE_OPTIONS: ""
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.cms-api.rule=Host(`${CMS_API_HOST}`)
+      - traefik.http.services.cms-api.loadbalancer.server.port=${CMS_API_PORT}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:${CMS_API_PORT}/ || exit 1"]
+      interval: 60s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
+    profiles: ["prod"]
 
-  # pim-dev:
-  #   image: ${COMPOSE_PROJECT_NAME}/${PIM}:dev
-  #   <<: [*node-base, *vite-dev]
-  #   environment:
-  #     APP: ${PIM}
-  #     TYPE: csr
-  #     PORT: ${PIM_PORT}
-  #   command: ["start"]
-  #   labels:
-  #     - traefik.enable=true
-  #     - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
-  #     - traefik.http.routers.pim-dev.rule=Host(`${PIM_HOST}`)
-  #     - traefik.http.services.pim-dev.loadbalancer.server.port=${PIM_PORT}
-  #   healthcheck:
-  #     test: ["CMD-SHELL", "curl -fsS http://localhost:${PIM_PORT}/ || exit 1"]
-  #     interval: 5s
-  #     timeout: 3s
-  #     retries: 30
-  #     start_period: 20s
-  #   profiles: ["dev","csr"]
+  pim-dev:
+    image: ${COMPOSE_PROJECT_NAME}/${PIM}:dev
+    <<: *node-base
+    environment:
+      <<: *vite_dev_env
+      APP: ${PIM}
+      TYPE: csr
+      PORT: ${PIM_PORT}
+    command: ["start"]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.pim-dev.rule=Host(`${PIM_HOST}`)
+      - traefik.http.services.pim-dev.loadbalancer.server.port=${PIM_PORT}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:${PIM_PORT}/ || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+    profiles: ["dev","csr"]
 
-  # pim:
-  #   image: ${COMPOSE_PROJECT_NAME}/${PIM}:prod
-  #   build:
-  #     context: .
-  #     target: nginx-runner
-  #     args:
-  #       APP: ${PIM}
-  #   <<: *vite
-  #   networks: [web, monitoring]
-  #   environment:
-  #     APP: ${PIM}
-  #     TYPE: csr
-  #     PORT: 80
-  #   depends_on: { pim-api: { condition: service_healthy } }
-  #   labels:
-  #     - traefik.enable=true
-  #     - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
-  #     - traefik.http.routers.pim.rule=Host(`${PIM_HOST}`)
-  #     - traefik.http.services.pim.loadbalancer.server.port=80
-  #   healthcheck:
-  #     test: ["CMD-SHELL", "curl -fsS http://localhost/ || exit 1"]
-  #     interval: 60s
-  #     timeout: 3s
-  #     retries: 20
-  #     start_period: 30s
-  #   profiles: ["prod"]
+  pim:
+    image: ${COMPOSE_PROJECT_NAME}/${PIM}:prod
+    build:
+      context: .
+      target: nginx-runner
+      args:
+        APP: ${PIM}
+    networks: [web, monitoring]
+    environment:
+      <<: *vite_env
+      APP: ${PIM}
+      TYPE: csr
+      PORT: 80
+    depends_on: { pim-api: { condition: service_healthy } }
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.pim.rule=Host(`${PIM_HOST}`)
+      - traefik.http.services.pim.loadbalancer.server.port=80
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost/ || exit 1"]
+      interval: 60s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
+    profiles: ["prod"]
 
-  # pim-api-dev:
-  #   image: ${COMPOSE_PROJECT_NAME}/${PIM_API}:dev
-  #   <<: *node-base
-  #   networks: [web, events, monitoring]
-  #   environment:
-  #     APP: ${PIM_API}
-  #     TYPE: nest
-  #     PORT: ${PIM_API_PORT}
-  #     REDIS_KEY_PREFIX: "${PIM_API}:"
-  #     NODE_ENV: development
-  #     NODE_OPTIONS: --enable-source-maps
-  #     INSPECT: "true"
-  #     INSPECT_PORT: "9229"
-  #   command: ["start"]
-  #   ports: ["9002:9229"]
-  #   labels:
-  #     - traefik.enable=true
-  #     - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
-  #     - traefik.http.routers.pim-api-dev.rule=Host(`${PIM_API_HOST}`)
-  #     - traefik.http.services.pim-api-dev.loadbalancer.server.port=${PIM_API_PORT}
-  #   healthcheck:
-  #     test: ["CMD-SHELL", "curl -fsS http://localhost:${PIM_API_PORT}/ || exit 1"]
-  #     interval: 5s
-  #     timeout: 3s
-  #     retries: 30
-  #     start_period: 20s
-  #   profiles: ["dev","nest"]
+  pim-api-dev:
+    image: ${COMPOSE_PROJECT_NAME}/${PIM_API}:dev
+    <<: *node-base
+    networks: [web, events, monitoring]
+    environment:
+      APP: ${PIM_API}
+      TYPE: nest
+      PORT: ${PIM_API_PORT}
+      REDIS_KEY_PREFIX: "${PIM_API}:"
+      NODE_ENV: development
+      NODE_OPTIONS: --enable-source-maps
+      INSPECT: "true"
+      INSPECT_PORT: "9229"
+    command: ["start"]
+    ports: ["9002:9229"]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.pim-api-dev.rule=Host(`${PIM_API_HOST}`)
+      - traefik.http.services.pim-api-dev.loadbalancer.server.port=${PIM_API_PORT}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:${PIM_API_PORT}/ || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+    profiles: ["dev","nest"]
 
-  # pim-api:
-  #   image: ${COMPOSE_PROJECT_NAME}/${PIM_API}:prod
-  #   build:
-  #     context: .
-  #     target: runner
-  #     args:
-  #       APP: ${PIM_API}
-  #   networks: [web, events, monitoring]
-  #   env_file: .env
-  #   environment:
-  #     APP: ${PIM_API}
-  #     TYPE: nest
-  #     PORT: ${PIM_API_PORT}
-  #     REDIS_KEY_PREFIX: "${PIM_API}:"
-  #     NODE_ENV: production
-  #     NODE_OPTIONS: ""
-  #   depends_on:
-  #     postgres: { condition: service_healthy }
-  #     rabbitmq: { condition: service_healthy }
-  #     redis: { condition: service_healthy }
-  #   labels:
-  #     - traefik.enable=true
-  #     - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
-  #     - traefik.http.routers.pim-api.rule=Host(`${PIM_API_HOST}`)
-  #     - traefik.http.services.pim-api.loadbalancer.server.port=${PIM_API_PORT}
-  #   healthcheck:
-  #     test: ["CMD-SHELL", "curl -fsS http://localhost:${PIM_API_PORT}/ || exit 1"]
-  #     interval: 60s
-  #     timeout: 3s
-  #     retries: 20
-  #     start_period: 30s
-  #   profiles: ["prod"]
+  pim-api:
+    image: ${COMPOSE_PROJECT_NAME}/${PIM_API}:prod
+    build:
+      context: .
+      target: runner
+      args:
+        APP: ${PIM_API}
+    networks: [web, events, monitoring]
+    env_file: .env
+    environment:
+      APP: ${PIM_API}
+      TYPE: nest
+      PORT: ${PIM_API_PORT}
+      REDIS_KEY_PREFIX: "${PIM_API}:"
+      NODE_ENV: production
+      NODE_OPTIONS: ""
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.pim-api.rule=Host(`${PIM_API_HOST}`)
+      - traefik.http.services.pim-api.loadbalancer.server.port=${PIM_API_PORT}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:${PIM_API_PORT}/ || exit 1"]
+      interval: 60s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
+    profiles: ["prod"]
 
-  # storefront-dev:
-  #   image: ${COMPOSE_PROJECT_NAME}/${STOREFRONT}:dev
-  #   <<: [*node-base, *vite-dev]
-  #   environment:
-  #     APP: ${STOREFRONT}
-  #     TYPE: ssr
-  #     PORT: ${STOREFRONT_PORT}
-  #     # server-to-server:
-  #     STOREFRONT_API_URL: ${STOREFRONT_API_URL_DOCKER_DEV}
-  #   command: ["start"]
-  #   labels:
-  #     - traefik.enable=true
-  #     - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
-  #     - traefik.http.routers.storefront-dev.rule=Host(`${STOREFRONT_HOST}`)
-  #     - traefik.http.services.storefront-dev.loadbalancer.server.port=${STOREFRONT_PORT}
-  #   healthcheck:
-  #     test: ["CMD-SHELL", "curl -fsS http://localhost:${STOREFRONT_PORT}/ || exit 1"]
-  #   profiles: ["dev","ssr"]
+  storefront-dev:
+    image: ${COMPOSE_PROJECT_NAME}/${STOREFRONT}:dev
+    <<: *node-base
+    environment:
+      <<: *vite_dev_env
+      APP: ${STOREFRONT}
+      TYPE: ssr
+      PORT: ${STOREFRONT_PORT}
+      # server-to-server:
+      STOREFRONT_API_URL: ${STOREFRONT_API_URL_DOCKER_DEV}
+    command: ["start"]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.storefront-dev.rule=Host(`${STOREFRONT_HOST}`)
+      - traefik.http.services.storefront-dev.loadbalancer.server.port=${STOREFRONT_PORT}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:${STOREFRONT_PORT}/ || exit 1"]
+    profiles: ["dev","ssr"]
 
-  # storefront:
-  #   image: ${COMPOSE_PROJECT_NAME}/${STOREFRONT}:prod
-  #   build:
-  #     context: .
-  #     target: ssr-runner
-  #     args:
-  #       APP: ${STOREFRONT}
-  #   <<: *vite
-  #   networks: [web, monitoring]
-  #   env_file: .env
-  #   environment:
-  #     APP: ${STOREFRONT}
-  #     TYPE: ssr
-  #     PORT: ${STOREFRONT_PORT}
-  #     NITRO_PORT: ${STOREFRONT_PORT}
-  #     # server-to-server:
-  #     STOREFRONT_API_URL: ${STOREFRONT_API_URL_DOCKER}
-  #   depends_on: { storefront-api: { condition: service_healthy } }
-  #   labels:
-  #     - traefik.enable=true
-  #     - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
-  #     - traefik.http.routers.storefront.rule=Host(`${STOREFRONT_HOST}`)
-  #     - traefik.http.services.storefront.loadbalancer.server.port=${STOREFRONT_PORT}
-  #   healthcheck:
-  #     test: ["CMD-SHELL", "curl -fsS http://localhost:${STOREFRONT_PORT}/ || exit 1"]
-  #   profiles: ["prod"]
+  storefront:
+    image: ${COMPOSE_PROJECT_NAME}/${STOREFRONT}:prod
+    build:
+      context: .
+      target: ssr-runner
+      args:
+        APP: ${STOREFRONT}
+    networks: [web, monitoring]
+    env_file: .env
+    environment:      
+      <<: *vite_env
+      APP: ${STOREFRONT}
+      TYPE: ssr
+      PORT: ${STOREFRONT_PORT}
+      NITRO_PORT: ${STOREFRONT_PORT}
+      # server-to-server:
+      STOREFRONT_API_URL: ${STOREFRONT_API_URL_DOCKER}
+    depends_on: { storefront-api: { condition: service_healthy } }
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.storefront.rule=Host(`${STOREFRONT_HOST}`)
+      - traefik.http.services.storefront.loadbalancer.server.port=${STOREFRONT_PORT}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:${STOREFRONT_PORT}/ || exit 1"]
+    profiles: ["prod"]
 
-  # storefront-api-dev:
-  #   image: ${COMPOSE_PROJECT_NAME}/${STOREFRONT_API}:dev
-  #   <<: *node-base
-  #   networks: [web, events, monitoring]
-  #   environment:
-  #     APP: ${STOREFRONT_API}
-  #     TYPE: nest
-  #     PORT: ${STOREFRONT_API_PORT}
-  #     REDIS_KEY_PREFIX: "${STOREFRONT_API}:"
-  #     NODE_ENV: development
-  #     NODE_OPTIONS: --enable-source-maps
-  #     INSPECT: "true"
-  #     INSPECT_PORT: "9229"
-  #   command: ["start"]
-  #   ports: ["9003:9229"]
-  #   labels:
-  #     - traefik.enable=true
-  #     - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
-  #     - traefik.http.routers.storefront-api-dev.rule=Host(`${STOREFRONT_API_HOST}`)
-  #     - traefik.http.services.storefront-api-dev.loadbalancer.server.port=${STOREFRONT_API_PORT}
-  #   healthcheck:
-  #     test: ["CMD-SHELL", "curl -fsS http://localhost:${STOREFRONT_API_PORT}/ || exit 1"]
-  #   profiles: ["dev","nest"]
+  storefront-api-dev:
+    image: ${COMPOSE_PROJECT_NAME}/${STOREFRONT_API}:dev
+    <<: *node-base
+    networks: [web, events, monitoring]
+    environment:
+      APP: ${STOREFRONT_API}
+      TYPE: nest
+      PORT: ${STOREFRONT_API_PORT}
+      REDIS_KEY_PREFIX: "${STOREFRONT_API}:"
+      NODE_ENV: development
+      NODE_OPTIONS: --enable-source-maps
+      INSPECT: "true"
+      INSPECT_PORT: "9229"
+    command: ["start"]
+    ports: ["9003:9229"]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.storefront-api-dev.rule=Host(`${STOREFRONT_API_HOST}`)
+      - traefik.http.services.storefront-api-dev.loadbalancer.server.port=${STOREFRONT_API_PORT}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:${STOREFRONT_API_PORT}/ || exit 1"]
+    profiles: ["dev","nest"]
 
-  # storefront-api:
-  #   image: ${COMPOSE_PROJECT_NAME}/${STOREFRONT_API}:prod
-  #   build:
-  #     context: .
-  #     target: runner
-  #     args: 
-  #       APP: ${STOREFRONT_API} 
-  #   networks: [web, events, monitoring]
-  #   env_file: .env
-  #   environment:
-  #     APP: ${STOREFRONT_API}
-  #     TYPE: nest
-  #     PORT: ${STOREFRONT_API_PORT}
-  #     REDIS_KEY_PREFIX: "${STOREFRONT_API}:"
-  #     NODE_ENV: production
-  #     NODE_OPTIONS: ""
-  #   depends_on:
-  #     postgres: { condition: service_healthy }
-  #     rabbitmq: { condition: service_healthy }
-  #     redis: { condition: service_healthy }
-  #   labels:
-  #     - traefik.enable=true
-  #     - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
-  #     - traefik.http.routers.storefront-api.rule=Host(`${STOREFRONT_API_HOST}`)
-  #     - traefik.http.services.storefront-api.loadbalancer.server.port=${STOREFRONT_API_PORT}
-  #   healthcheck:
-  #     test: ["CMD-SHELL", "curl -fsS http://localhost:${STOREFRONT_API_PORT}/ || exit 1"]
-  #   profiles: ["prod"]
+  storefront-api:
+    image: ${COMPOSE_PROJECT_NAME}/${STOREFRONT_API}:prod
+    build:
+      context: .
+      target: runner
+      args: 
+        APP: ${STOREFRONT_API} 
+    networks: [web, events, monitoring]
+    env_file: .env
+    environment:
+      APP: ${STOREFRONT_API}
+      TYPE: nest
+      PORT: ${STOREFRONT_API_PORT}
+      REDIS_KEY_PREFIX: "${STOREFRONT_API}:"
+      NODE_ENV: production
+      NODE_OPTIONS: ""
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.storefront-api.rule=Host(`${STOREFRONT_API_HOST}`)
+      - traefik.http.services.storefront-api.loadbalancer.server.port=${STOREFRONT_API_PORT}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:${STOREFRONT_API_PORT}/ || exit 1"]
+    profiles: ["prod"]
 
 
-  # storefront-worker-dev:
-  #   image: ${COMPOSE_PROJECT_NAME}/${STOREFRONT_WORKER}:dev
-  #   <<: *node-base
-  #   networks: [web, events, monitoring]
-  #   environment:
-  #     APP: ${STOREFRONT_WORKER}
-  #     TYPE: worker
-  #     NODE_ENV: development
-  #     NODE_OPTIONS: --enable-source-maps
-  #     INSPECT: "false"
-  #     INSPECT_PORT: "9229"
-  #     RABBITMQ_URL: ${RABBITMQ_URL}
-  #     RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE:-cms.events}
-  #     RABBITMQ_QUEUE: ${RABBITMQ_QUEUE:-storefront-worker.cms-page-published.v1}
-  #     RABBITMQ_ROUTING_KEY: ${RABBITMQ_ROUTING_KEY:-cms.page.published.v1}
-  #     WORKER_PREFETCH: ${WORKER_PREFETCH:-16}
-  #     STOREFRONT_API_URL: ${STOREFRONT_API_URL_DOCKER_DEV}
-  #   command: ["start"]
-  #   profiles: ["dev","nest"]
+  storefront-worker-dev:
+    image: ${COMPOSE_PROJECT_NAME}/${STOREFRONT_WORKER}:dev
+    <<: *node-base
+    networks: [web, events, monitoring]
+    environment:
+      APP: ${STOREFRONT_WORKER}
+      TYPE: worker
+      NODE_ENV: development
+      NODE_OPTIONS: --enable-source-maps
+      INSPECT: "false"
+      INSPECT_PORT: "9229"
+      RABBITMQ_URL: ${RABBITMQ_URL}
+      RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE:-cms.events}
+      RABBITMQ_QUEUE: ${RABBITMQ_QUEUE:-storefront-worker.cms-page-published.v1}
+      RABBITMQ_ROUTING_KEY: ${RABBITMQ_ROUTING_KEY:-cms.page.published.v1}
+      WORKER_PREFETCH: ${WORKER_PREFETCH:-16}
+      STOREFRONT_API_URL: ${STOREFRONT_API_URL_DOCKER_DEV}
+    command: ["start"]
+    profiles: ["dev","nest"]
 
-  # storefront-worker:
-  #   image: ${COMPOSE_PROJECT_NAME}/${STOREFRONT_WORKER}:prod
-  #   build:
-  #     context: .
-  #     target: runner
-  #     args: 
-  #       APP: ${STOREFRONT_WORKER}
-  #   networks: [web, events, monitoring]
-  #   env_file: .env
-  #   environment:
-  #     APP: ${STOREFRONT_WORKER}
-  #     TYPE: worker
-  #     NODE_ENV: production
-  #     NODE_OPTIONS: --enable-source-maps
-  #     RABBITMQ_URL: ${RABBITMQ_URL}
-  #     RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE:-cms.events}
-  #     RABBITMQ_QUEUE: ${RABBITMQ_QUEUE:-storefront-worker.cms-page-published.v1}
-  #     RABBITMQ_ROUTING_KEY: ${RABBITMQ_ROUTING_KEY:-cms.page.published.v1}
-  #     WORKER_PREFETCH: ${WORKER_PREFETCH:-16}
-  #     STOREFRONT_API_URL: ${STOREFRONT_API_URL_DOCKER}
-  #   depends_on:
-  #     storefront-api: { condition: service_healthy }
-  #     rabbitmq: { condition: service_healthy }
-  #   restart: unless-stopped
-  #   profiles: ["prod"]
+  storefront-worker:
+    image: ${COMPOSE_PROJECT_NAME}/${STOREFRONT_WORKER}:prod
+    build:
+      context: .
+      target: runner
+      args: 
+        APP: ${STOREFRONT_WORKER}
+    networks: [web, events, monitoring]
+    env_file: .env
+    environment:
+      APP: ${STOREFRONT_WORKER}
+      TYPE: worker
+      NODE_ENV: production
+      NODE_OPTIONS: --enable-source-maps
+      RABBITMQ_URL: ${RABBITMQ_URL}
+      RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE:-cms.events}
+      RABBITMQ_QUEUE: ${RABBITMQ_QUEUE:-storefront-worker.cms-page-published.v1}
+      RABBITMQ_ROUTING_KEY: ${RABBITMQ_ROUTING_KEY:-cms.page.published.v1}
+      WORKER_PREFETCH: ${WORKER_PREFETCH:-16}
+      STOREFRONT_API_URL: ${STOREFRONT_API_URL_DOCKER}
+    depends_on:
+      storefront-api: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    restart: unless-stopped
+    profiles: ["prod"]
 
 networks:
   web:
