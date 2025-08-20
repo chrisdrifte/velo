@@ -128,12 +128,6 @@ echo "ℹ️  Running nx sync"
 "$NX" reset
 "$NX" sync --yes
 
-# --- Build + Lint --------------------------------------------------------------
-echo "ℹ️  Building apps"
-"$NX" run-many --parallel=3 -t lint
-"$NX" run-many --parallel=3 -t build
-
-
 # --- Docker: only do what’s needed --------------------------------------------
 if $HAS_COMPOSE_CONTAINERS || $HAS_PROJECT_NETWORKS || $HAS_PROJECT_VOLUMES; then
   echo "ℹ️  Resetting docker"
