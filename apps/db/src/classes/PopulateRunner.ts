@@ -66,7 +66,7 @@ export class PopulateRunner {
 
   private getSqlFiles(): string[] {
     if (!this.fs.existsSync(this.config.dataDir)) {
-      throw new Error(`sampledata directory not found: ${this.config.dataDir}`);
+      throw new Error(`seed directory not found: ${this.config.dataDir}`);
     }
 
     return this.fs

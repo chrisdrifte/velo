@@ -32,7 +32,7 @@ import path from 'node:path';
   await new PopulateRunner(populateClient, {
     dataDir: process.env.DATA_DIR
       ? path.resolve(process.env.DATA_DIR)
-      : path.resolve(__dirname, 'sampledata'),
+      : path.resolve(__dirname, 'seed'),
   }).run();
 })().catch((err) => {
   console.error('❌ failed:', err);

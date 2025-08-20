@@ -11,36 +11,36 @@ import {
 import { FileTextIcon } from '@radix-ui/react-icons';
 import { noop } from '@velo/helpers';
 
+export type AdminHeaderLink = { url: string; label: string };
+
 export type AdminHeaderProps = React.PropsWithChildren<{
-  scopeNamesById?: Record<string, string>;
-  currentScope?: string;
+  scopeLinks?: AdminHeaderLink[];
+  currentScopeLabel?: string;
   languageNamesById?: Record<string, string>;
   currentLanguage?: string;
+  devLinks?: AdminHeaderLink[];
+  docsLink?: AdminHeaderLink;
   avatar?: string;
   avatarFallback?: string;
   onLogoClick?: () => void;
   onLanguageChange?: (language: string) => void;
-  onScopeChange?: (scope: string) => void;
-  onDocsClick?: () => void;
   onAvatarClick?: () => void;
 }>;
 
 export const AdminHeader = ({
   children,
-  scopeNamesById = {},
-  currentScope,
+  scopeLinks = [],
+  currentScopeLabel,
   languageNamesById = {},
   currentLanguage,
+  devLinks = [],
+  docsLink,
   avatar,
   avatarFallback = 'V',
   onLogoClick = noop,
-  onScopeChange = noop,
   onLanguageChange = noop,
-  onDocsClick = noop,
   onAvatarClick = noop,
 }: AdminHeaderProps) => {
-  const selectedScope = currentScope ? scopeNamesById[currentScope] : undefined;
-
   return (
     <Section
       p="4"
@@ -55,27 +55,26 @@ export const AdminHeader = ({
             Velo
           </Heading>
 
-          <DropdownMenu.Root>
-            <DropdownMenu.Trigger>
-              <Button variant="soft">
-                {selectedScope}
-                <DropdownMenu.TriggerIcon />
-              </Button>
-            </DropdownMenu.Trigger>
-            <DropdownMenu.Content>
-              {Object.keys(scopeNamesById).map(
-                (scope) =>
-                  selectedScope !== scope && (
-                    <DropdownMenu.Item
-                      key={scope}
-                      onClick={() => onScopeChange(scope)}
-                    >
-                      {scopeNamesById[scope]}
-                    </DropdownMenu.Item>
-                  )
-              )}
-            </DropdownMenu.Content>
-          </DropdownMenu.Root>
+          {!!scopeLinks.length && (
+            <DropdownMenu.Root>
+              <DropdownMenu.Trigger>
+                <Button variant="soft">
+                  {currentScopeLabel}
+                  <DropdownMenu.TriggerIcon />
+                </Button>
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Content>
+                {scopeLinks.map((link) => (
+                  <DropdownMenu.Item
+                    key={link.url}
+                    onClick={() => (window.location.href = link.url)}
+                  >
+                    {link.label}
+                  </DropdownMenu.Item>
+                ))}
+              </DropdownMenu.Content>
+            </DropdownMenu.Root>
+          )}
 
           <Flex gap="2">
             {Object.keys(languageNamesById).map((language) => (
@@ -94,10 +93,37 @@ export const AdminHeader = ({
         <Flex justify="start" align="center" gap="4">
           <Box>{children}</Box>
 
-          <Button variant="soft" color="gray" onClick={() => onDocsClick()}>
-            <FileTextIcon />
-            Docs
-          </Button>
+          {!!devLinks.length && (
+            <DropdownMenu.Root>
+              <DropdownMenu.Trigger>
+                <Button variant="soft" color="gray">
+                  Dev
+                  <DropdownMenu.TriggerIcon />
+                </Button>
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Content>
+                {devLinks.map((link) => (
+                  <DropdownMenu.Item
+                    key={link.url}
+                    onClick={() => window.open(link.url, '_blank')?.focus()}
+                  >
+                    {link.label}
+                  </DropdownMenu.Item>
+                ))}
+              </DropdownMenu.Content>
+            </DropdownMenu.Root>
+          )}
+
+          {!!docsLink && (
+            <Button
+              variant="soft"
+              color="gray"
+              onClick={() => window.open(docsLink.url, '_blank')?.focus()}
+            >
+              <FileTextIcon />
+              {docsLink.label}
+            </Button>
+          )}
 
           {avatar && (
             <Avatar

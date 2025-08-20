@@ -30,7 +30,7 @@ describe('PopulateRunner', () => {
     };
 
     config = {
-      dataDir: path.resolve(process.cwd(), 'sampledata'),
+      dataDir: path.resolve(process.cwd(), 'seed'),
     };
   });
 
@@ -84,7 +84,7 @@ describe('PopulateRunner', () => {
     expect(mockClient.end).toHaveBeenCalled();
   });
 
-  it('throws if sampledata directory does not exist', async () => {
+  it('throws if seed directory does not exist', async () => {
     mockFs.existsSync.mockReturnValue(false);
     mockClient.query
       .mockResolvedValueOnce({}) // SET search_path
@@ -93,9 +93,7 @@ describe('PopulateRunner', () => {
       });
 
     const runner = new PopulateRunner(mockClient, config, mockFs, mockLogger);
-    await expect(runner.run()).rejects.toThrow(
-      /sampledata directory not found/
-    );
+    await expect(runner.run()).rejects.toThrow(/seed directory not found/);
   });
 
   it('skips empty SQL files', async () => {

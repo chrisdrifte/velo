@@ -9,17 +9,18 @@ export type PageRoute = {
   pageId: string;
 };
 
-export const fetchPageRoutes = async () => {
-  const cmsApiUrl = import.meta.env.VITE_CMS_API_URL!;
+const cmsApiUrl = import.meta.env.VITE_CMS_API_URL!;
+const pageRoutesUrl = new URL('page-routes', cmsApiUrl).toString();
 
-  return axios.get<Array<PageRoute>>(`${cmsApiUrl}/page-routes`);
+export const fetchPageRoutes = async () => {
+  return axios.get<Array<PageRoute>>(pageRoutesUrl);
 };
 
 export const fetchPageRoute = async (pageRouteId: string) => {
-  const cmsApiUrl = import.meta.env.VITE_CMS_API_URL!;
+  const pageRouteUrl = new URL(pageRouteId, pageRoutesUrl).toString();
 
   const pageRoute = await axios
-    .get<PageRoute>(`${cmsApiUrl}/page-routes/${pageRouteId}`)
+    .get<PageRoute>(pageRouteUrl)
     .then((r) => r.data);
 
   if (!pageRoute) {

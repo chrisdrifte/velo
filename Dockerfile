@@ -19,8 +19,8 @@ RUN --mount=type=cache,target=/home/node/.npm,uid=1000,gid=1000 \
     npm ci
 
 USER root
-COPY docker/cmd.nx.sh /usr/local/bin/cmd.nx
-RUN chmod +x /usr/local/bin/cmd.nx
+COPY docker/start.sh /usr/local/bin/start
+RUN chmod +x /usr/local/bin/start
 USER node
 
 CMD ["bash", "-lc", "npm --version && node --version"]

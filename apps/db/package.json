@@ -27,9 +27,9 @@
               "output": "migrations"
             },
             {
-              "input": "apps/db/src/sampledata",
+              "input": "apps/db/src/seed",
               "glob": "**/*",
-              "output": "sampledata"
+              "output": "seed"
             },
             {
               "input": "apps/db",

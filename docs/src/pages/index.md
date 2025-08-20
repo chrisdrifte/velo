@@ -4,15 +4,12 @@ title: Welcome
 
 # Velo
 
-Velo is a full stack e-commerce platform focused on performance and long-term
-maintainability.
-
-# Requirements
+## Requirements
 
 - Node v20
 - Docker v28
 
-# Installation
+## Installation
 
 Clone the repo and run
 
@@ -22,4 +19,4 @@ npm ci
 npm run init
 ```
 
-Then navigate to [`http://storefront.localhost:3000`](http://storefront.localhost:3000).
+Then navigate to [`http://velo.localhost`](http://velo.localhost).

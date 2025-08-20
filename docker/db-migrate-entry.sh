@@ -46,7 +46,7 @@ fi
 
 # These envs let your code override its own defaults if present
 export MIGRATIONS_DIR="${MIGRATIONS_DIR:-${DBMIG_CWD}/migrations}"
-export DATA_DIR="${DATA_DIR:-${DBMIG_CWD}/sampledata}"
+export DATA_DIR="${DATA_DIR:-${DBMIG_CWD}/seed}"
 
 cd "${DBMIG_CWD}"
 log "CWD=$(pwd)"
