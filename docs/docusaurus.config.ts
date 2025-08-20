@@ -21,7 +21,7 @@ const config: Config = {
 
   // GitHub pages deployment config.
   // If you aren't using GitHub pages, you don't need these.
-  organizationName: 'chris-drifte', // Usually your GitHub org/user name.
+  organizationName: 'chrisdrifte', // Usually your GitHub org/user name.
   projectName: 'velo', // Usually your repo name.
 
   onBrokenLinks: 'throw',
@@ -69,7 +69,7 @@ const config: Config = {
           position: 'left',
         },
         {
-          href: 'https://github.com/chris-drifte/velo',
+          href: 'https://github.com/chrisdrifte/velo',
           label: 'GitHub',
           position: 'right',
         },
