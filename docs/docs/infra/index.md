@@ -1,0 +1,52 @@
+---
+sidebar_position: 1
+---
+
+# Infra
+
+In the dev environment, the base infrastructure is configured in `.env` and
+launched with docker via either `npm start` or `npm run dev`.
+
+## [Traefik](http://localhost:8080/)
+
+Reverse proxy/ingress for development environment.
+
+## [Postgres](http://localhost:8081/)
+
+SQL database. Used by api services to store long-lived data.
+
+```env
+POSTGRES_HOST=postgres
+POSTGRES_PORT=5432
+POSTGRES_DB=velo
+POSTGRES_USER=velo
+POSTGRES_PASSWORD=velo
+```
+
+Data is seeded automatically during start up. Seed data is defined in `/apps/db/src/seed`.
+
+Migrations are handled by adding data to `/apps/db/src/migrations` and then
+running `npm run db-migrate`.
+
+Reset the database to the default seeded state with
+`npm run db-reset`.
+
+## [RabbitMQ](http://localhost:15672/)
+
+Events broker. Used by api services to talk to one another in a decoupled manner.
+
+```env
+RABBITMQ_DEFAULT_USER=velo
+RABBITMQ_DEFAULT_PASS=velo
+RABBITMQ_URL=amqp://velo:velo@rabbitmq:5672
+```
+
+## [Redis](http://localhost:5540/)
+
+Cache. Used by api services to store short-lived data.
+
+```env
+REDIS_HOST=redis
+REDIS_PORT=6379
+REDIS_URL=redis://redis:6379
+```
