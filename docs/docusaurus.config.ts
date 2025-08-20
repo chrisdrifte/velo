@@ -54,10 +54,19 @@ const config: Config = {
       title: 'Velo',
       items: [
         {
-          type: 'docSidebar',
-          sidebarId: 'tutorialSidebar',
+          href: '/docs/cms',
+          label: 'CMS',
           position: 'left',
-          label: 'Tutorial',
+        },
+        {
+          href: '/docs/pim',
+          label: 'PIM',
+          position: 'left',
+        },
+        {
+          href: '/docs/storefront',
+          label: 'Storefront',
+          position: 'left',
         },
         {
           href: 'https://github.com/chris-drifte/velo',
