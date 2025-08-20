@@ -21,12 +21,6 @@ fi
 # --- Move to repo root ---------------------------------------------------------
 cd "$(dirname "$0")/.."
 
-# --- Prepare .env --------------------------------------------------------------
-if [ -f "template.env" ] && [ ! -f ".env" ]; then
-  cp template.env .env
-  echo "📝 Created .env from template.env"
-fi
-
 # --- Detect what will actually happen -----------------------------------------
 # Git state
 HAS_CHANGES=false
@@ -85,7 +79,17 @@ else
   echo "ℹ️  Skipping sudo-only steps."
 fi
 
+# --- Ownership fix (optional) --------------------------------------------------
+echo "ℹ️  Setting permissions"
+
+if [ "$USE_SUDO" = true ]; then
+  sudo chown -R "$(id -u):$(id -g)" .
+fi
+chmod +x docker/start.sh || true
+chmod +x docker/db-migrate-entry.sh || true
+
 # --- Ensure custom Docker network exists (idempotent) --------------------------
+echo "ℹ️  Creating external networks"
 docker network inspect "$NETWORK_NAME" >/dev/null 2>&1 || docker network create "$NETWORK_NAME" >/dev/null 2>&1 || true
 
 # --- Git: only do what’s needed -----------------------------------------------
@@ -114,35 +118,41 @@ fi
 git pull --ff-only || true
 if $HAS_IGNORED; then git clean -Xfd; fi
 
+# --- Prepare .env --------------------------------------------------------------
+if [ -f "template.env" ] && [ ! -f ".env" ]; then
+  cp template.env .env
+  echo "📝 Created .env from template.env"
+fi
+
+# --- Dependencies & workspace --------------------------------------------------
+echo "ℹ️  Installing deps"
+npm ci || npm i
+
+echo "ℹ️  Running nx sync"
+"$NX" reset
+"$NX" sync --yes
+
+# --- Build + Lint --------------------------------------------------------------
+echo "ℹ️  Building apps"
+"$NX" run-many --parallel=3 -t lint
+"$NX" run-many --parallel=3 -t build
+
+
 # --- Docker: only do what’s needed --------------------------------------------
 if $HAS_COMPOSE_CONTAINERS || $HAS_PROJECT_NETWORKS || $HAS_PROJECT_VOLUMES; then
+  echo "ℹ️  Resetting docker"
   DOWN_ARGS="--remove-orphans"
   $HAS_PROJECT_VOLUMES && DOWN_ARGS="-v $DOWN_ARGS"
   docker compose down $DOWN_ARGS || true
 fi
 
-# --- Ownership fix (optional) --------------------------------------------------
-if [ "$USE_SUDO" = true ]; then
-  sudo chown -R "$(id -u):$(id -g)" .
-fi
-chmod +x docker/cmd.nx.sh || true
-
-# --- Dependencies & workspace --------------------------------------------------
-npm ci || npm i
-"$NX" reset
-"$NX" g @nx/js:typescript-sync --yes
-"$NX" format --fix
-
-# --- Build + Lint --------------------------------------------------------------
-"$NX" run-many --parallel=3 -t build
-./scripts/cleanup.sh || true
-"$NX" run-many --parallel=3 -t lint -- --fix
-
 # --- Docker build + migrations -------------------------------------------------
-docker compose build --no-cache
-docker compose up --force-recreate --abort-on-container-exit db-migrate
+echo "ℹ️  Initializing main project"
+docker compose --env-file .env build --no-cache
+docker compose --env-file .env up --force-recreate --abort-on-container-exit db-migrate
 
 # --- Additional service init scripts ------------------------------------------
+echo "ℹ️  Initializing vendor projects"
 for s in elasticsearch-init.sh growthbook-init.sh plausible-init.sh sentry-init.sh; do
   if [ -f "./scripts/$s" ]; then
     echo "🔧 Running $s…"
@@ -153,8 +163,8 @@ for s in elasticsearch-init.sh growthbook-init.sh plausible-init.sh sentry-init.
 done
 
 # --- Dev containers + QA + run -------------------------------------------------
-npm run dev:build
-echo "✅ Build finished. Running QA…"
+echo "ℹ️  Checking everything works"
 npm run qa
+npm run e2e
 echo "🚀 Starting dev…"
 npm run dev
