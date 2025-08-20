@@ -1,34 +1,34 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# ===== Config you can tweak =====
+APP_ORIGIN="http://localhost:3000"
+API_HOST="http://localhost:3100"
+
+# Paths
 BASE_COMPOSE="./vendor/growthbook/docker-compose.yml"
 SEED_DIR="./vendor/growthbook/seed/growthbook"
 SEED_ARCHIVE="./vendor/growthbook/seed/growthbook.archive.gz"
 MONGO_INIT_DIR="./vendor/growthbook/mongo-init"
 OVERRIDE_FILE="./vendor/growthbook/docker-compose.init.override.yml"
 
-# Defaults for app URLs (can override via env before running)
-export GROWTHBOOK_APP_ORIGIN="${GROWTHBOOK_APP_ORIGIN:-http://localhost:3000}"
-export GROWTHBOOK_API_HOST="${GROWTHBOOK_API_HOST:-http://localhost:3100}"
-
 abspath() { case "$1" in /*) printf "%s\n" "$1";; *) printf "%s\n" "$PWD/$1";; esac; }
 
-# Ensure external network used by compose exists
+# Ensure external network expected by compose exists (no-op if present)
 docker network inspect monitoring >/dev/null 2>&1 || docker network create monitoring >/dev/null 2>&1
 
 prepare_mongo_init() {
   local have_seed="no"
   mkdir -p "$MONGO_INIT_DIR/seed"
 
-  # Prefer archive, fall back to folder
+  # Prefer archive, else copy folder (no rsync dependency)
   if [[ -f "$SEED_ARCHIVE" ]]; then
     cp -f "$SEED_ARCHIVE" "$MONGO_INIT_DIR/seed/growthbook.archive.gz"
     have_seed="yes"
   fi
   if [[ -d "$SEED_DIR" ]]; then
+    rm -rf "$MONGO_INIT_DIR/seed/growthbook"
     mkdir -p "$MONGO_INIT_DIR/seed/growthbook"
-    rsync -a --delete "$SEED_DIR"/ "$MONGO_INIT_DIR/seed/growthbook/"
+    cp -a "$SEED_DIR"/. "$MONGO_INIT_DIR/seed/growthbook/"
     have_seed="yes"
   fi
 
@@ -88,22 +88,19 @@ EOSH
 }
 
 generate_override() {
-  local have_seed="$1"
-  local host_init_abs
-  host_init_abs="$(abspath "$MONGO_INIT_DIR")"
+  local with_seed="$1"
+  local host_init_abs; host_init_abs="$(abspath "$MONGO_INIT_DIR")"
 
-  # growthbook env is always injected
-  cat > "$OVERRIDE_FILE" <<'EOY'
+  # Write a minimal override with literal values (no env interpolation)
+  cat > "$OVERRIDE_FILE" <<EOY
 services:
   growthbook:
     environment:
-      APP_ORIGIN: ${GROWTHBOOK_APP_ORIGIN}
-      API_HOST: ${GROWTHBOOK_API_HOST}
+      APP_ORIGIN: "$APP_ORIGIN"
+      API_HOST: "$API_HOST"
 EOY
 
-  # Only mount the init dir if we actually have a seed
-  if [[ "$have_seed" == "yes" ]]; then
-    # Use an ABSOLUTE path so it works regardless of which compose file defines it
+  if [[ "$with_seed" == "yes" ]]; then
     cat >> "$OVERRIDE_FILE" <<EOY
   mongo:
     volumes:
@@ -113,30 +110,27 @@ EOY
 }
 
 main() {
-  echo "→ Looking for seed at:"
+  echo "→ Checking for seed:"
   echo "   - $SEED_ARCHIVE"
   echo "   - $SEED_DIR"
+
   if prepare_mongo_init; then
-    echo "✔ Seed found (archive and/or folder) and mongo-init prepared."
-    echo "   Contents of mongo-init:"
-    ls -la "$MONGO_INIT_DIR" || true
-    ls -la "$MONGO_INIT_DIR/seed" || true
+    echo "✔ Seed found; prepared mongo-init."
     generate_override "yes"
-    echo "→ Bringing up GrowthBook with seeding enabled…"
-    docker compose -f "$BASE_COMPOSE" -f "$OVERRIDE_FILE" up -d
   else
-    echo "⚠ No seed found. Starting without auto-onboarding."
+    echo "⚠ No seed found; starting without auto-onboarding."
     generate_override "no"
-    docker compose -f "$BASE_COMPOSE" -f "$OVERRIDE_FILE" up -d
   fi
 
-  echo "✓ Done. GrowthBook is starting."
-  echo "   APP_ORIGIN=${GROWTHBOOK_APP_ORIGIN}"
-  echo "   API_HOST=${GROWTHBOOK_API_HOST}"
+  echo "→ Bringing up GrowthBook…"
+  docker compose -f "$BASE_COMPOSE" -f "$OVERRIDE_FILE" up -d
+
   echo
-  echo "Notes:"
-  echo " - Seeding runs only on first initialization of the Mongo data volume."
-  echo " - To re-seed, remove the Mongo volume (e.g. 'docker volume rm <project>_mongodata') and re-run."
+  echo "✓ Done. GrowthBook is starting."
+  echo "  APP_ORIGIN = $APP_ORIGIN"
+  echo "  API_HOST   = $API_HOST"
+  echo
+  echo "Note: Seeding runs only on first initialization of the Mongo data volume."
 }
 
 main "$@"

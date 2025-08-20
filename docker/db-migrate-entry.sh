@@ -3,66 +3,31 @@ set -euo pipefail
 
 log() { printf "[db-migrate] %s\n" "$*"; }
 
-# ---------- DB config (from env) ----------
-PGHOST="${POSTGRES_HOST:-postgres}"
-PGPORT="${POSTGRES_PORT:-5432}"
-PGDATABASE="${POSTGRES_DB:-app}"
-PGUSER="${POSTGRES_USER:-app}"
-PGPASSWORD="${POSTGRES_PASSWORD:-app}"
-export PGPASSWORD
+: "${POSTGRES_HOST:?POSTGRES_HOST is required}"
+: "${POSTGRES_PORT:?POSTGRES_PORT is required}"
+: "${POSTGRES_DB:?POSTGRES_DB is required}"
+: "${POSTGRES_USER:?POSTGRES_USER is required}"
+: "${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}"
 
-TIMEOUT_SEC="${DBMIG_TIMEOUT:-60}"
-SLEEP_SEC="${DBMIG_INTERVAL:-2}"
+export PGPASSWORD="$POSTGRES_PASSWORD"
 
-# ---------- Script config ----------
-# Work from the compiled output directory so relative paths match the build layout
-DBMIG_CWD="${DBMIG_CWD:-/app/dist}"
-
-# Default command runs the compiled entry (ESM)
-SCRIPT_CMD="${DBMIG_CMD:-node index.js}"
-
-# If you want this job to never fail the Compose up (e.g. seed-only), set to "true"
-IGNORE_ERRORS="${DBMIG_IGNORE_ERRORS:-false}"
-
-# ---------- Wait for Postgres ----------
-log "Waiting for Postgres ${PGUSER}@${PGHOST}:${PGPORT}/${PGDATABASE} (timeout ${TIMEOUT_SEC}s)..."
-end_ts=$(( $(date +%s) + TIMEOUT_SEC ))
-until pg_isready -h "${PGHOST}" -p "${PGPORT}" -U "${PGUSER}" >/dev/null 2>&1 && \
-     psql "postgresql://${PGUSER}:${PGPASSWORD}@${PGHOST}:${PGPORT}/${PGDATABASE}" -c 'SELECT 1;' >/dev/null 2>&1
+# --- Wait for Postgres (60s timeout, poll every 2s) ---
+log "Waiting for Postgres ${POSTGRES_USER}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB} (timeout 60s)..."
+deadline=$(( $(date +%s) + 60 ))
+until pg_isready -h "$POSTGRES_HOST" -p "$POSTGRES_PORT" -U "$POSTGRES_USER" -d "$POSTGRES_DB" >/dev/null 2>&1 && \
+     psql -h "$POSTGRES_HOST" -p "$POSTGRES_PORT" -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c 'SELECT 1;' >/dev/null 2>&1
 do
-  if (( $(date +%s) >= end_ts )); then
+  if (( $(date +%s) >= deadline )); then
     log "Timed out waiting for Postgres."
-    [[ "${IGNORE_ERRORS}" == "true" ]] && exit 0 || exit 1
+    exit 1
   fi
-  sleep "${SLEEP_SEC}"
+  sleep 2
 done
-log "Postgres is ready and credentials validated."
+log "Postgres is ready."
 
-# ---------- Ensure correct working dir + env defaults for paths ----------
-if [[ ! -d "${DBMIG_CWD}" ]]; then
-  log "Expected directory not found: ${DBMIG_CWD}"
-  [[ "${IGNORE_ERRORS}" == "true" ]] && exit 0 || exit 1
-fi
-
-# These envs let your code override its own defaults if present
-export MIGRATIONS_DIR="${MIGRATIONS_DIR:-${DBMIG_CWD}/migrations}"
-export DATA_DIR="${DATA_DIR:-${DBMIG_CWD}/seed}"
-
-cd "${DBMIG_CWD}"
+# --- Run from build output ---
+cd /app/dist || { log "Expected directory not found: /app/dist"; exit 1; }
 log "CWD=$(pwd)"
-log "MIGRATIONS_DIR=${MIGRATIONS_DIR}"
-log "DATA_DIR=${DATA_DIR}"
-log "Running: ${SCRIPT_CMD}"
+log "Running: node index.js"
 
-set +e
-bash -lc "${SCRIPT_CMD}"
-status=$?
-set -e
-
-if [[ "${IGNORE_ERRORS}" == "true" ]]; then
-  log "Completed with status ${status}, but DBMIG_IGNORE_ERRORS=true → exiting 0"
-  exit 0
-fi
-
-log "Completed with status ${status}"
-exit "${status}"
+exec node index.js

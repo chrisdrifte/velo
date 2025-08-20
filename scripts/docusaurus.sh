@@ -1,5 +1,10 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
-cd ./docs
+cd "$(dirname "$0")/docs"
 
-npm start
+if [ ! -d node_modules ]; then
+  npm ci
+fi
+
+exec npm start
