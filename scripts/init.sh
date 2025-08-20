@@ -153,7 +153,7 @@ docker compose --env-file .env up --force-recreate --abort-on-container-exit db-
 
 # --- Additional service init scripts ------------------------------------------
 echo "ℹ️  Initializing vendor projects"
-for s in elasticsearch-init.sh growthbook-init.sh plausible-init.sh sentry-init.sh; do
+for s in elasticsearch-init.sh growthbook-init.sh; do
   if [ -f "./scripts/$s" ]; then
     echo "🔧 Running $s…"
     bash "./scripts/$s"
