@@ -7,7 +7,6 @@ import {
   createRootRouteWithContext,
   useNavigate,
 } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
 
 import { AdminLayout } from '@velo/internal-layouts';
 import { Language } from '@velo/i18n';
@@ -17,6 +16,7 @@ import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
 import puckCss from '@measured/puck/puck.css?url';
 import radixCss from '@radix-ui/themes/styles.css?url';
 import tailwindCss from '../styles/tailwind.css?url';
+import { useState } from 'react';
 
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;

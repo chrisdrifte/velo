@@ -38,6 +38,9 @@ yarn-error.log
 testem.log
 /typings
 docker-compose.init.override.yml
+build
+.docusaurus
+.cache-loader
 
 # System Files
 .DS_Store
