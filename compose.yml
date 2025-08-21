@@ -3,11 +3,11 @@ x-node-base: &node-base
     context: .
     target: dev
     args:
-      UID: ${UID}
-      GID: ${GID}
+      UID: ${CUSTOM_UID}
+      GID: ${CUSTOM_GID}
   image: ${COMPOSE_PROJECT_NAME:-nx-mono}/node-dev:latest
   working_dir: /workspace
-  user: "${UID}:${GID}"
+  user: "${CUSTOM_UID}:${CUSTOM_GID}"
   env_file: .env
   volumes:
     - .:/workspace:cached
@@ -22,7 +22,7 @@ x-node-base: &node-base
 
 x-vite-dev-env: &vite_dev_env
   VITE_IS_DEV: true
-  VITE_DOCS_URL: ${DOCS_URL}
+  VITE_DOCS_URL: ${DOCS_URL_PUBLIC}
   VITE_TRAEFIK_DASHBOARD_URL: ${TRAEFIK_DASHBOARD_URL}
   VITE_POSTGRES_DASHBOARD_URL: ${POSTGRES_DASHBOARD_URL}
   VITE_RABBITMQ_DASHBOARD_URL: ${RABBITMQ_DASHBOARD_URL}

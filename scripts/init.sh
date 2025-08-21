@@ -148,4 +148,106 @@ docker compose --env-file .env up --force-recreate --abort-on-container-exit db-
 echo "ℹ️  Checking everything works"
 npm run qa
 echo "🚀 Starting dev…"
-npm run dev
+docker compose --env-file .env --profile infra --profile tools --profile dev --profile nest --profile csr --profile ssr up -d
+
+# ---- Wait only on the URLs you care about ------------------------------------
+WAIT_ENV_VARS=(
+  TRAEFIK_DASHBOARD_URL
+  POSTGRES_DASHBOARD_URL
+  RABBITMQ_DASHBOARD_URL
+  REDIS_DASHBOARD_URL
+  DOCS_URL_PUBLIC
+  CMS_URL_PUBLIC
+  CMS_API_URL_PUBLIC
+  PIM_URL_PUBLIC
+  PIM_API_URL_PUBLIC
+  STOREFRONT_URL_PUBLIC
+  STOREFRONT_API_URL_PUBLIC
+)
+
+URL_WAIT_TIMEOUT="${URL_WAIT_TIMEOUT:-300}"  # seconds
+POLL_INTERVAL="${POLL_INTERVAL:-2}"          # seconds
+
+# Load .env so the variables above are available in this shell
+if [ -f .env ]; then
+  set -a
+  # shellcheck disable=SC1091
+  . ./.env
+  set +a
+fi
+
+wait_http() {
+  local url="$1" key="$2"
+  local start=$SECONDS
+  local deadline=$((start + URL_WAIT_TIMEOUT))
+  local spin='-\|/'
+  local i=0
+
+  printf "⏳ Waiting for %s … " "$key"
+  while :; do
+    # Quiet probe: no stderr logs; print only the HTTP code to stdout.
+    # If curl itself fails (DNS/conn timeout), we treat it as 000.
+    local code
+    code="$(curl -s -o /dev/null -m 3 -w '%{http_code}' "$url" || echo 000)"
+
+    # ready on 2xx/3xx (tweak this if you want to consider 404 as 'alive')
+    if [[ "$code" =~ ^(2|3)[0-9][0-9]$ ]]; then
+      printf "\r\033[K✅ %s is up: %s\n" "$key" "$url"
+      return 0
+    fi
+
+    if (( SECONDS >= deadline )); then
+      printf "\r\033[K❌ Timed out waiting for %s (%s)\n" "$key" "$url"
+      return 1
+    fi
+
+    # spinner + brief status on one updating line
+    i=$(((i+1)%4))
+    printf "\r\033[K⏳ Waiting for %s … %s (HTTP %s, %ds)" \
+      "$key" "${spin:$i:1}" "$code" "$((SECONDS-start))"
+    sleep "${POLL_INTERVAL:-2}"
+  done
+}
+
+failures=0
+for var in "${WAIT_ENV_VARS[@]}"; do
+  val="${!var-}"  # safe with `set -u`
+  if [[ -z "$val" ]]; then
+    echo "↷ Skipping $var (unset or empty in .env)"
+    continue
+  fi
+  if [[ "$val" =~ ^https?:// ]]; then
+    wait_http "$val" "$var" || failures=$((failures+1))
+  else
+    echo "↷ $var is not an http(s) URL ($val) — skipping check"
+  fi
+done
+
+if (( failures == 0 )); then
+  echo "🎉 All URLs are reachable."
+else
+  echo "⚠️  Some URLs didn’t respond before timeout; proceeding."
+fi
+
+# Always open DOCS_URL_PUBLIC
+OPEN_URL="${DOCS_URL_PUBLIC:-}"
+if [[ -n "$OPEN_URL" ]]; then
+  echo "🌐 Opening $OPEN_URL ..."
+  if command -v xdg-open >/dev/null 2>&1; then
+    xdg-open "$OPEN_URL" >/dev/null 2>&1 || true
+  elif command -v open >/dev/null 2>&1; then
+    open "$OPEN_URL" >/dev/null 2>&1 || true
+  elif command -v cmd.exe >/dev/null 2>&1; then
+    cmd.exe /c start "" "$OPEN_URL" >/dev/null 2>&1 || true
+  elif command -v powershell.exe >/dev/null 2>&1; then
+    powershell.exe -NoProfile -Command "Start-Process '$OPEN_URL'" >/dev/null 2>&1 || true
+  else
+    echo "ℹ️  No known opener found (xdg-open/open)."
+  fi
+else
+  echo "ℹ️  DOCS_URL_PUBLIC is not set; nothing to open."
+fi
+
+echo "📝 Streaming logs (Ctrl+C to stop)…"
+docker compose --env-file .env logs -f
+
