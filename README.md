@@ -15,5 +15,5 @@ Clone the repo and run
 ```sh
 nvm use
 npm ci
-npm run docs
+npm run init
 ```
