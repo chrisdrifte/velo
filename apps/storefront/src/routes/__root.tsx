@@ -10,14 +10,10 @@ import {
 import { useEffect, useState } from 'react';
 
 import { AdminLayout } from '@velo/internal-layouts';
-import { GrowthBookProvider } from '@growthbook/growthbook-react';
 import { Language } from '@velo/i18n';
-import { PlausibleScript } from '@velo/tracker-react';
 import { QueryClient } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
-import { env } from '../env';
-import { growthbook } from '../clients/growthbook';
 import puckCss from '@measured/puck/puck.css?url';
 import radixCss from '@radix-ui/themes/styles.css?url';
 import tailwindCss from '../styles/tailwind.css?url';
@@ -51,11 +47,6 @@ function RootComponent() {
   const [currentLanguage, setCurrentLanguage] = useState<Language>('en');
 
   const navigate = useNavigate();
-
-  useEffect(() => {
-    // Load features asynchronously when the app renders
-    growthbook.init({ streaming: true });
-  }, []);
 
   return (
     <html lang={currentLanguage}>
@@ -102,17 +93,9 @@ function RootComponent() {
           <ReactQueryDevtools buttonPosition="bottom-left" />
           <TanStackRouterDevtools position="bottom-right" />
 
-          <GrowthBookProvider growthbook={growthbook}>
-            <Outlet />
-          </GrowthBookProvider>
+          <Outlet />
 
           <Scripts />
-
-          <PlausibleScript
-            hasConsent={true}
-            src={env.optional('VITE_PLAUSIBLE_SRC')}
-            dataDomain={env.optional('VITE_PLAUSIBLE_DATA_DOMAIN')}
-          />
         </AdminLayout>
       </body>
     </html>

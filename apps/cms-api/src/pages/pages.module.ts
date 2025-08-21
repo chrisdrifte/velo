@@ -1,24 +1,17 @@
 import { Logger, Module } from '@nestjs/common';
-import { SentryGlobalFilter, SentryModule } from '@sentry/nestjs/setup';
 
-import { APP_FILTER } from '@nestjs/core';
 import { Page } from '../common/entities/page.entity';
 import { PageRoute } from '../common/entities/page-route.entity';
 import { PagesController } from './pages.controller';
 import { PagesService } from './pages.service';
 import { RABBIT_CLIENT } from './rabbit.tokens';
-// rabbit client
 import { RabbitClient } from '@velo/rabbitmq';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 @Module({
-  imports: [
-    SentryModule.forRoot(),
-    TypeOrmModule.forFeature([Page, PageRoute]),
-  ],
+  imports: [TypeOrmModule.forFeature([Page, PageRoute])],
   controllers: [PagesController],
   providers: [
-    { provide: APP_FILTER, useClass: SentryGlobalFilter },
     {
       provide: RABBIT_CLIENT,
       useFactory: (): RabbitClient => {

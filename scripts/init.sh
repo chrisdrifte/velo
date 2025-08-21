@@ -56,7 +56,6 @@ fi
 # Always happens (non-destructive)
 echo "• Build Docker images (no cache)"
 echo "• Run DB migrations"
-echo "• Initialize: Elasticsearch, GrowthBook, Plausible, Sentry"
 echo "• Start dev server"
 
 echo
@@ -144,17 +143,6 @@ docker network inspect "$NETWORK_NAME" >/dev/null 2>&1 || docker network create 
 echo "ℹ️  Initializing main project"
 docker compose --env-file .env build --no-cache
 docker compose --env-file .env up --force-recreate --abort-on-container-exit db-migrate
-
-# --- Additional service init scripts ------------------------------------------
-echo "ℹ️  Initializing vendor projects"
-for s in elasticsearch-init.sh growthbook-init.sh; do
-  if [ -f "./scripts/$s" ]; then
-    echo "🔧 Running $s…"
-    bash "./scripts/$s"
-  else
-    echo "ℹ️  ./scripts/$s not found; skipping."
-  fi
-done
 
 # --- Dev containers + QA + run -------------------------------------------------
 echo "ℹ️  Checking everything works"

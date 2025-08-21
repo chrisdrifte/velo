@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 import axios from 'axios';
 import { rootUrl } from '../../helpers/root';
-import { setupBasePath } from '../../helpers/setupBasePath';
+import { setupBaseUrl } from '../../helpers/setupBasePath';
 
 const genEan13 = (() => {
   let seq = 0;
@@ -11,7 +11,7 @@ const genEan13 = (() => {
 const iso = (s: string) => new Date(s).toISOString();
 
 describe('sellables', () => {
-  setupBasePath('/pim-api/sellables');
+  setupBaseUrl('http://pim-api.velo.localhost/pages/sellables');
 
   let PROD_ID: string;
   let PROD_EAN: string;

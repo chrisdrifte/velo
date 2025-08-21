@@ -1,9 +1,9 @@
 import axios from 'axios';
 import { genZone } from '../../helpers/genZone';
-import { setupBasePath } from '../../helpers/setupBasePath';
+import { setupBaseUrl } from '../../helpers/setupBasePath';
 
 describe('shipping-zones', () => {
-  setupBasePath('/pim-api/shipping-zones');
+  setupBaseUrl('http://pim-api.velo.localhost/pages/shipping-zones');
 
   describe('create & read (happy path)', () => {
     const code = genZone(); // e.g., 'QXZ'

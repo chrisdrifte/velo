@@ -1,9 +1,9 @@
 import axios from 'axios';
 import { isIsoNum } from '../../helpers/isIsoNum';
-import { setupBasePath } from '../../helpers/setupBasePath';
+import { setupBaseUrl } from '../../helpers/setupBasePath';
 
 describe('tax-groups', () => {
-  setupBasePath('/pim-api/tax-groups');
+  setupBaseUrl('http://pim-api.velo.localhost/pages/tax-groups');
 
   describe('create & read (happy path)', () => {
     const body = {

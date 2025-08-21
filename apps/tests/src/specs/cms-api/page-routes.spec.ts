@@ -2,7 +2,7 @@ import axios from 'axios';
 import { genPath } from '../../helpers/genPath';
 import { isUuidV4 } from '../../helpers/isUuidV4';
 import { rootUrl } from '../../helpers/root';
-import { setupBasePath } from '../../helpers/setupBasePath';
+import { setupBaseUrl } from '../../helpers/setupBasePath';
 
 const NON_EXISTENT_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 
@@ -22,7 +22,7 @@ const createTestPage = async () => {
 };
 
 describe('page-routes', () => {
-  setupBasePath('/cms-api/page-routes');
+  setupBaseUrl('http://cms-api.velo.localhost/page-routes');
 
   let pageId: string;
   let routeId: string;

@@ -1,5 +1,3 @@
-import './instrument.js';
-
 import { RabbitClient } from '@velo/rabbitmq';
 import { StorefrontApiClient } from './classes/StorefrontApiClient.js';
 import { env } from './env.js';

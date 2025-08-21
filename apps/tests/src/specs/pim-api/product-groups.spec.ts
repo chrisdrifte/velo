@@ -1,14 +1,14 @@
 import axios from 'axios';
 import { isIsoDatetime } from '../../helpers/isIsoDatetime';
 import { isUuidV4 } from '../../helpers/isUuidV4';
-import { setupBasePath } from '../../helpers/setupBasePath';
+import { setupBaseUrl } from '../../helpers/setupBasePath';
 
 const P1 = '11111111-1111-4111-8111-111111111111';
 const P2 = '22222222-2222-4222-8222-222222222222';
 const P3 = '33333333-3333-4333-8333-333333333333';
 
 describe('product-groups', () => {
-  setupBasePath('/pim-api/product-groups');
+  setupBaseUrl('http://pim-api.velo.localhost/pages/product-groups');
 
   // Ensure a clean slate: P1 must not already belong to any VARIANT group
   beforeAll(async () => {

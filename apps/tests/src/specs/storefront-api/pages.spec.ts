@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { genHex64 } from '../../helpers/genHex64';
 import { genIsoDatetime } from '../../helpers/genIsoDatetime';
-import { setupBasePath } from '../../helpers/setupBasePath';
+import { setupBaseUrl } from '../../helpers/setupBasePath';
 
 const sampleData = (text: string, id = 'id') => ({
   content: [{ type: 'HeadingBlock', props: { children: text, id } }],
@@ -10,7 +10,7 @@ const sampleData = (text: string, id = 'id') => ({
 
 describe('pages', () => {
   describe('insert', () => {
-    setupBasePath('/storefront-api/pages');
+    setupBaseUrl('/storefront-api/pages');
 
     const lang = 'en-GB';
     const path = `/E2E-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
@@ -162,7 +162,7 @@ describe('pages', () => {
   });
 
   describe('read', () => {
-    setupBasePath('/storefront-api/pages');
+    setupBaseUrl('/storefront-api/pages');
 
     const lang = 'es-ES';
     const path1 = `/E2E-Resolve-${Date.now()}-${Math.floor(

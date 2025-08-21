@@ -5,12 +5,12 @@ set -eu
 
 PROJECT='@velo/tests:e2e'
 URLS='
-https://velo.localhost/
-https://storefront-api.velo.localhost/
-https://cms.velo.localhost
-https://cms-api.velo.localhost
-https://pim.velo.localhost
-https://pim-api.velo.localhost
+http://velo.localhost/
+http://storefront-api.velo.localhost/
+http://cms.velo.localhost
+http://cms-api.velo.localhost
+http://pim.velo.localhost
+http://pim-api.velo.localhost
 '
 WAIT_MS=120000
 
@@ -61,7 +61,7 @@ trap cleanup_on_exit EXIT
 log "Resetting containers…"
 docker compose down -v || true
 log "Starting containers…"
-docker compose up -d
+docker compose --env-file .env up -d
 
 log "Will wait for these URLs:"
 printf '%s\n' "$URLS" | sed 's/^/  • /'

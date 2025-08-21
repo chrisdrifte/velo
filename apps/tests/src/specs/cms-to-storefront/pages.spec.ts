@@ -1,10 +1,10 @@
 import { publishPageAndWaitLive } from '../../dsl/publishPage';
 import { routeForTest } from '../../fixtures/routeForTest';
-import { setupBasePath } from '../../helpers/setupBasePath';
+import { setupBaseUrl } from '../../helpers/setupBasePath';
 import { storefront } from '../../clients/storefront';
 
 describe('cms to storefront', () => {
-  setupBasePath('/');
+  setupBaseUrl('/');
 
   it('publishes a page in cms → views the page in storefront', async () => {
     const language = 'en-GB';

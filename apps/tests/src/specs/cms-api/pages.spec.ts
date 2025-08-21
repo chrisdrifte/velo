@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { isUuidV4 } from '../../helpers/isUuidV4';
-import { setupBasePath } from '../../helpers/setupBasePath';
+import { setupBaseUrl } from '../../helpers/setupBasePath';
 
 const NON_EXISTENT_PAGE_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 
@@ -15,7 +15,7 @@ const sampleContent = (text: string, id = 'id') => ({
 });
 
 describe('pages', () => {
-  setupBasePath('/cms-api/pages');
+  setupBaseUrl('http://cms-api.velo.localhost/pages');
 
   describe('create → patch → read', () => {
     const initialBody = {

@@ -1,9 +1,9 @@
 import axios from 'axios';
 import packageJson from '../../../package.json';
-import { setupBasePath } from '../../helpers/setupBasePath';
+import { setupBaseUrl } from '../../helpers/setupBasePath';
 
 describe('app', async () => {
-  setupBasePath('/cms-api');
+  setupBaseUrl('http://cms-api.velo.localhost');
 
   describe('show version at root', () => {
     it('should return same version as package.json', async () => {
