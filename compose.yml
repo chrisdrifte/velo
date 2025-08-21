@@ -3,11 +3,11 @@ x-node-base: &node-base
     context: .
     target: dev
     args:
-      UID: ${UID}
-      GID: ${GID}
+      UID: ${CUSTOM_UID}
+      GID: ${CUSTOM_GID}
   image: ${COMPOSE_PROJECT_NAME:-nx-mono}/node-dev:latest
   working_dir: /workspace
-  user: "${UID}:${GID}"
+  user: "${CUSTOM_UID}:${CUSTOM_GID}"
   env_file: .env
   volumes:
     - .:/workspace:cached
@@ -22,7 +22,7 @@ x-node-base: &node-base
 
 x-vite-dev-env: &vite_dev_env
   VITE_IS_DEV: true
-  VITE_DOCS_URL: ${DOCS_URL}
+  VITE_DOCS_URL: ${DOCS_URL_PUBLIC}
   VITE_TRAEFIK_DASHBOARD_URL: ${TRAEFIK_DASHBOARD_URL}
   VITE_POSTGRES_DASHBOARD_URL: ${POSTGRES_DASHBOARD_URL}
   VITE_RABBITMQ_DASHBOARD_URL: ${RABBITMQ_DASHBOARD_URL}
@@ -56,6 +56,14 @@ x-vite-env: &vite_env
   PIM_API_URL: ${PIM_API_URL_DOCKER}
   STOREFRONT_URL: ${STOREFRONT_URL_DOCKER}
   STOREFRONT_API_URL: ${STOREFRONT_API_URL_DOCKER}
+
+x-node-env: &node_env
+  CMS_URL: ${CMS_URL_PUBLIC}
+  CMS_API_URL: ${CMS_API_URL_PUBLIC}
+  PIM_URL: ${PIM_URL_PUBLIC}
+  PIM_API_URL: ${PIM_API_URL_PUBLIC}
+  STOREFRONT_URL: ${STOREFRONT_URL_PUBLIC}
+  STOREFRONT_API_URL: ${STOREFRONT_API_URL_PUBLIC}
 
 services:
   traefik:
@@ -166,6 +174,54 @@ services:
     restart: "no"
     profiles: ["infra"]
 
+  docs-dev:
+    image: ${COMPOSE_PROJECT_NAME}/${DOCS}:dev
+    <<: *node-base
+    environment:
+      <<: *node_env
+      APP: ${DOCS}
+      TYPE: ssr
+      PORT: ${DOCS_PORT}
+    command: ["start"]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.docs-dev.rule=Host(`${DOCS_HOST}`)
+      - traefik.http.services.docs-dev.loadbalancer.server.port=${DOCS_PORT}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:${DOCS_PORT}/ || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+    profiles: ["docs", "dev","ssr"]
+
+  docs:
+    image: ${COMPOSE_PROJECT_NAME}/${DOCS}:prod
+    build:
+      context: .
+      target: nginx-runner
+      args:
+        APP: ${DOCS}
+    networks: [web]
+    environment:
+      <<: *node_env
+      APP: ${DOCS}
+      TYPE: ssr
+      PORT: 80
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.docs.rule=Host(`${DOCS_HOST}`)
+      - traefik.http.services.docs.loadbalancer.server.port=80
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost/ || exit 1"]
+      interval: 60s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
+    profiles: ["docs", "prod"]
+
   cms-dev:
     image: ${COMPOSE_PROJECT_NAME}/${CMS}:dev
     <<: *node-base
@@ -247,7 +303,7 @@ services:
     image: ${COMPOSE_PROJECT_NAME}/${CMS_API}:prod
     build:
       context: .
-      target: runner
+      target: node-runner
       args:
         APP: ${CMS_API}
     networks: [web, events, monitoring]
@@ -357,7 +413,7 @@ services:
     image: ${COMPOSE_PROJECT_NAME}/${PIM_API}:prod
     build:
       context: .
-      target: runner
+      target: node-runner
       args:
         APP: ${PIM_API}
     networks: [web, events, monitoring]
@@ -461,7 +517,7 @@ services:
     image: ${COMPOSE_PROJECT_NAME}/${STOREFRONT_API}:prod
     build:
       context: .
-      target: runner
+      target: node-runner
       args: 
         APP: ${STOREFRONT_API} 
     networks: [web, events, monitoring]
@@ -511,7 +567,7 @@ services:
     image: ${COMPOSE_PROJECT_NAME}/${STOREFRONT_WORKER}:prod
     build:
       context: .
-      target: runner
+      target: node-runner
       args: 
         APP: ${STOREFRONT_WORKER}
     networks: [web, events, monitoring]

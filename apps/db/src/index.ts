@@ -18,10 +18,7 @@ import path from 'node:path';
   });
 
   await new MigrationRunner(migrationClient, {
-    migrationsDir: path.resolve(
-      process.cwd(),
-      process.env.MIGRATIONS_DIR || 'migrations'
-    ),
+    migrationsDir: path.resolve(process.cwd(), 'migrations'),
   }).run();
 
   const populateClient = new Client({
@@ -30,9 +27,7 @@ import path from 'node:path';
   });
 
   await new PopulateRunner(populateClient, {
-    dataDir: process.env.DATA_DIR
-      ? path.resolve(process.env.DATA_DIR)
-      : path.resolve(__dirname, 'seed'),
+    dataDir: path.resolve(process.cwd(), 'seed'),
   }).run();
 })().catch((err) => {
   console.error('❌ failed:', err);

@@ -1,6 +1,0 @@
-#!/bin/bash
-
-docker compose \
-  -f ./vendor/plausible/compose.yml \
-  -f ./vendor/plausible-overlay/compose.override.yml \
-  down

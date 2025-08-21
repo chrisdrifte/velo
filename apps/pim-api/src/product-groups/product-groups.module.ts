@@ -1,6 +1,3 @@
-import { SentryGlobalFilter, SentryModule } from '@sentry/nestjs/setup';
-
-import { APP_FILTER } from '@nestjs/core';
 import { Module } from '@nestjs/common';
 import { Product } from '../common/entities/product.entity';
 import { ProductGroup } from '../common/entities/product-group.entity';
@@ -13,7 +10,6 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 
 @Module({
   imports: [
-    SentryModule.forRoot(),
     TypeOrmModule.forFeature([
       ProductGroup,
       ProductGroupItem,
@@ -23,10 +19,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
     ]),
   ],
   controllers: [ProductGroupsController],
-  providers: [
-    { provide: APP_FILTER, useClass: SentryGlobalFilter },
-    ProductGroupsService,
-  ],
+  providers: [ProductGroupsService],
   exports: [ProductGroupsService],
 })
 export class ProductGroupsModule {}

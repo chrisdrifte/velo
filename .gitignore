@@ -37,8 +37,10 @@ npm-debug.log
 yarn-error.log
 testem.log
 /typings
-mongo-init
 docker-compose.init.override.yml
+build
+.docusaurus
+.cache-loader
 
 # System Files
 .DS_Store

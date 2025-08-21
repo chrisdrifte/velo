@@ -7,7 +7,12 @@ export default [
   {
     ignores: [
       '**/dist',
+      '**/build',
       '**/out-tsc',
+      '**/.output',
+      '**/.tanstack',
+      '**/.nitro',
+      '**/routeTree.gen.ts',
       '**/vite.config.*.timestamp*',
       '**/vitest.config.*.timestamp*',
       '**/test-output',

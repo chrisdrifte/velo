@@ -2,6 +2,7 @@
   "extends": "../../tsconfig.base.json",
   "files": [],
   "include": [],
+  "exclude": ["dist", "out-tsc"],
   "references": [
     {
       "path": "./tsconfig.app.json"

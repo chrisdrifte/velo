@@ -1,6 +1,0 @@
-[submodule "vendor/sentry"]
-	path = vendor/sentry
-	url = https://github.com/getsentry/self-hosted.git
-[submodule "vendor/plausible"]
-	path = vendor/plausible
-	url = https://github.com/plausible/community-edition
