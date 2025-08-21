@@ -5,6 +5,13 @@
   "nx": {
     "projectType": "application",
     "targets": {
+      "typecheck": {
+        "options": {
+          "args": [
+            "--noEmit"
+          ]
+        }
+      },
       "serve": {
         "executor": "nx:run-commands",
         "options": {
