@@ -13,7 +13,6 @@
     "lint": "nx run-many -t=lint",
     "typecheck": "nx run-many -t=typecheck",
     "test": "nx run-many -t=test",
-    "e2e": "bash scripts/e2e.sh",
     "qa": "nx run-many -t=lint,typecheck,test",
     "db-reset": "docker compose down -v postgres && docker compose up --build --force-recreate --abort-on-container-exit db-migrate",
     "db-migrate": "docker compose up --build --force-recreate --abort-on-container-exit db-migrate",

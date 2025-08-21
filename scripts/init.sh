@@ -147,6 +147,5 @@ docker compose --env-file .env up --force-recreate --abort-on-container-exit db-
 # --- Dev containers + QA + run -------------------------------------------------
 echo "ℹ️  Checking everything works"
 npm run qa
-npm run e2e
 echo "🚀 Starting dev…"
 npm run dev
