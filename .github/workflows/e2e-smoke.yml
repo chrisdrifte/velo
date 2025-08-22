@@ -110,13 +110,17 @@ jobs:
           STOREFRONT_WORKER=storefront-worker
           ENV
 
-      - name: Start app stack
+      - name: Set up docker
         run: |
           docker network create monitoring
-          docker compose --env-file .env --profile infra --profile ci up -d --build
+          docker compose --env-file .env --profile infra --profile ci build --parallel
 
       - name: Install Playwright (Chromium only)
         run: npx playwright install --with-deps chromium
+
+      - name: Run docker
+        run: |
+          docker compose --env-file .env --profile infra --profile ci up -d
 
       - name: Wait for services
         run: |
