@@ -2,8 +2,8 @@ name: lint, typecheck, test all projects
 
 on:
   pull_request:
-  push:
     branches: [main]
+    types: [opened, synchronize, reopened]
 
 concurrency:
   group: qa-${{ github.ref }}
