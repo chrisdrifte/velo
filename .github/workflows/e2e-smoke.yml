@@ -5,21 +5,26 @@ on:
     branches: [main]
     types: [opened, synchronize, reopened, labeled]
 
-concurrency:
-  group: e2e-release-pr-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
-
 jobs:
   e2e:
-    if: |
-      startsWith(github.head_ref || '', 'release-please--') ||
-      contains(toJSON(github.event.pull_request.labels), 'autorelease: pending') ||
-      github.event.pull_request.user.login == 'release-please[bot]'
+    if: >
+      startsWith(github.event.pull_request.head.ref, 'release-please--')
+      || contains(toJSON(github.event.pull_request.labels.*.name), 'autorelease: pending')
+      || startsWith(github.event.pull_request.title, 'chore(main): release')
+      || github.actor == 'release-please[bot]'
+      || github.actor == 'github-actions[bot]'
 
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
     steps:
+      - name: Debug PR context
+        run: |
+          echo "head.ref=${{ github.event.pull_request.head.ref }}"
+          echo "actor=${{ github.actor }}"
+          echo "labels=${{ toJSON(github.event.pull_request.labels.*.name) }}"
+          echo "title=${{ github.event.pull_request.title }}"
+
       - name: Checkout
         uses: actions/checkout@v4
 
