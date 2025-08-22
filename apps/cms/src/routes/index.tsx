@@ -38,8 +38,6 @@ export function Index() {
           <Table.Header>
             <Table.Row>
               <Table.ColumnHeaderCell>Name</Table.ColumnHeaderCell>
-              <Table.ColumnHeaderCell>Language</Table.ColumnHeaderCell>
-              <Table.ColumnHeaderCell>Route</Table.ColumnHeaderCell>
               <Table.ColumnHeaderCell />
             </Table.Row>
           </Table.Header>
@@ -49,8 +47,6 @@ export function Index() {
               return (
                 <Table.Row key={page.id}>
                   <Table.RowHeaderCell>{page.name}</Table.RowHeaderCell>
-                  <Table.RowHeaderCell></Table.RowHeaderCell>
-                  <Table.RowHeaderCell></Table.RowHeaderCell>
 
                   <Table.Cell justify="end">
                     <Flex gap="2" justify="end">
