@@ -1,10 +1,10 @@
 -- Pages (deterministic UUIDs)
 INSERT INTO cms_pages (id, name, data) VALUES
-  ('10000000-0000-4000-8000-000000000000', 'Homepage',  '{"content":[{"type":"HeadingBlock","props":{"children":"Home","id":"h1"}}],"root":{}}'::jsonb),
-  ('20000000-0000-4000-8000-000000000000', 'PLP',       '{"content":[{"type":"HeadingBlock","props":{"children":"PLP","id":"h1"}}],"root":{}}'::jsonb),
-  ('30000000-0000-4000-8000-000000000000', 'PDP',       '{"content":[{"type":"HeadingBlock","props":{"children":"PDP","id":"h1"}}],"root":{}}'::jsonb),
-  ('40000000-0000-4000-8000-000000000000', 'SRP',       '{"content":[{"type":"HeadingBlock","props":{"children":"SRP","id":"h1"}}],"root":{}}'::jsonb),
-  ('50000000-0000-4000-8000-000000000000', 'FAQ',       '{"content":[{"type":"HeadingBlock","props":{"children":"FAQ","id":"h1"}}],"root":{}}'::jsonb)
+  ('10000000-0000-4000-8000-000000000000', 'Homepage',  '{"content":[{"type":"HeadingBlock","props":{"children":"Home","id":"h1"}}],"root":{"props":{"title":"Homepage"}}}'::jsonb),
+  ('20000000-0000-4000-8000-000000000000', 'PLP',       '{"content":[{"type":"HeadingBlock","props":{"children":"PLP","id":"h1"}}],"root":{"props":{"title":"PLP"}}}'::jsonb),
+  ('30000000-0000-4000-8000-000000000000', 'PDP',       '{"content":[{"type":"HeadingBlock","props":{"children":"PDP","id":"h1"}}],"root":{"props":{"title":"PDP"}}}'::jsonb),
+  ('40000000-0000-4000-8000-000000000000', 'SRP',       '{"content":[{"type":"HeadingBlock","props":{"children":"SRP","id":"h1"}}],"root":{"props":{"title":"SRP"}}}'::jsonb),
+  ('50000000-0000-4000-8000-000000000000', 'FAQ',       '{"content":[{"type":"HeadingBlock","props":{"children":"FAQ","id":"h1"}}],"root":{"props":{"title":"FAQ"}}}'::jsonb)
 ON CONFLICT (id) DO NOTHING;
 
 -- Page Routes (unique by language+path; per (language,page))
