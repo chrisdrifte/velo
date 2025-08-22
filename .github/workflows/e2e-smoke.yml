@@ -2,7 +2,7 @@ name: e2e smoke tests
 on:
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, labeled]
+    types: [opened, synchronize, reopened]
 
 concurrency:
   group: e2e-release-pr-${{ github.event.pull_request.number }}
