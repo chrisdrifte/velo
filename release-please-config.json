@@ -1,5 +1,7 @@
 {
   "release-type": "node",
   "plugins": ["node-workspace"],
-  "bump-minor-pre-major": true
+  "bump-minor-pre-major": true,
+  "bootstrap-sha": "c09e75647d1a01c426c45c9a952481e78927f7cb",
+  "release-as": "0.1.0"
 }
