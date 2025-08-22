@@ -6,7 +6,7 @@
     "prepare": "husky",
     "docs": "nx start docs",
     "init": "bash scripts/init.sh",
-    "start": "docker compose --env-file .env --profile infra --profile prod up --build",
+    "start": "docker compose --env-file .env --profile infra --profile prod up",
     "build": "docker compose --env-file .env build",
     "dev": "docker compose --env-file .env --profile infra --profile tools --profile dev --profile nest --profile csr --profile ssr up",
     "stop": "docker compose down",

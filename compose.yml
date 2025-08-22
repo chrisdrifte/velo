@@ -23,6 +23,7 @@ x-node-base: &node-base
 
 x-vite-dev-env: &vite_dev_env
   VITE_IS_DEV: true
+
   VITE_DOCS_URL: ${DOCS_URL_PUBLIC}
   VITE_TRAEFIK_DASHBOARD_URL: ${TRAEFIK_DASHBOARD_URL}
   VITE_POSTGRES_DASHBOARD_URL: ${POSTGRES_DASHBOARD_URL}
@@ -44,6 +45,12 @@ x-vite-dev-env: &vite_dev_env
   STOREFRONT_API_URL: ${STOREFRONT_API_URL_DOCKER_DEV}
 
 x-vite-env: &vite_env
+  VITE_DOCS_URL: ${DOCS_URL_PUBLIC}
+  VITE_TRAEFIK_DASHBOARD_URL: ${TRAEFIK_DASHBOARD_URL}
+  VITE_POSTGRES_DASHBOARD_URL: ${POSTGRES_DASHBOARD_URL}
+  VITE_RABBITMQ_DASHBOARD_URL: ${RABBITMQ_DASHBOARD_URL}
+  VITE_REDIS_DASHBOARD_URL: ${REDIS_DASHBOARD_URL}
+
   VITE_CMS_URL: ${CMS_URL_PUBLIC}
   VITE_CMS_API_URL: ${CMS_API_URL_PUBLIC}
   VITE_PIM_URL: ${PIM_URL_PUBLIC}
@@ -95,7 +102,7 @@ services:
       - traefik.http.routers.traefik.rule=Host(`traefik.${COMPOSE_PROJECT_NAME}.localhost`)
       - traefik.http.routers.traefik.entrypoints=web
       - traefik.http.routers.traefik.service=api@internal
-    profiles: ["infra"]
+    profiles: ["infra", "ci"]
 
   postgres:
     image: postgres:16-alpine
@@ -108,7 +115,7 @@ services:
       timeout: 3s
       retries: 10
     networks: [web]
-    profiles: ["infra"]
+    profiles: ["infra", "ci"]
 
   pgweb:
     image: sosedoff/pgweb:latest
@@ -141,7 +148,7 @@ services:
       - traefik.http.routers.rabbitmq.rule=Host(`rabbitmq.${COMPOSE_PROJECT_NAME}.localhost`)
       - traefik.http.routers.rabbitmq.entrypoints=web
       - traefik.http.services.rabbitmq.loadbalancer.server.port=15672
-    profiles: ["infra"]
+    profiles: ["infra", "ci"]
 
   redis:
     image: redis:7-alpine
@@ -154,7 +161,7 @@ services:
       retries: 20
     volumes: [redis_data:/data]
     networks: [web]
-    profiles: ["infra"]
+    profiles: ["infra", "ci"]
 
   redisinsight:
     image: redis/redisinsight:latest
@@ -205,7 +212,7 @@ services:
       timeout: 3s
       retries: 30
       start_period: 20s
-    profiles: ["docs", "dev","ssr"]
+    profiles: ["dev", "docs"]
 
   docs:
     image: ${COMPOSE_PROJECT_NAME}/${DOCS}:prod
@@ -231,7 +238,7 @@ services:
       timeout: 3s
       retries: 20
       start_period: 30s
-    profiles: ["docs", "prod"]
+    profiles: ["docs"]
 
   cms-dev:
     image: ${COMPOSE_PROJECT_NAME}/${CMS}:dev
@@ -253,7 +260,7 @@ services:
       timeout: 3s
       retries: 30
       start_period: 20s
-    profiles: ["dev","csr"]
+    profiles: ["dev"]
 
   cms:
     image: ${COMPOSE_PROJECT_NAME}/${CMS}:prod
@@ -261,6 +268,7 @@ services:
       context: .
       target: nginx-runner
       args:
+        <<: *vite_env
         APP: ${CMS}
     networks: [web, monitoring]
     environment:
@@ -308,7 +316,7 @@ services:
       timeout: 3s
       retries: 30
       start_period: 20s
-    profiles: ["dev","nest"]
+    profiles: ["dev"]
 
   cms-api:
     image: ${COMPOSE_PROJECT_NAME}/${CMS_API}:prod
@@ -363,7 +371,7 @@ services:
       timeout: 3s
       retries: 30
       start_period: 20s
-    profiles: ["dev","csr"]
+    profiles: ["dev"]
 
   pim:
     image: ${COMPOSE_PROJECT_NAME}/${PIM}:prod
@@ -418,7 +426,7 @@ services:
       timeout: 3s
       retries: 30
       start_period: 20s
-    profiles: ["dev","nest"]
+    profiles: ["dev"]
 
   pim-api:
     image: ${COMPOSE_PROJECT_NAME}/${PIM_API}:prod
@@ -471,7 +479,7 @@ services:
       - traefik.http.services.storefront-dev.loadbalancer.server.port=${STOREFRONT_PORT}
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:${STOREFRONT_PORT}/ || exit 1"]
-    profiles: ["dev","ssr"]
+    profiles: ["dev"]
 
   storefront:
     image: ${COMPOSE_PROJECT_NAME}/${STOREFRONT}:prod
@@ -522,7 +530,7 @@ services:
       - traefik.http.services.storefront-api-dev.loadbalancer.server.port=${STOREFRONT_API_PORT}
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:${STOREFRONT_API_PORT}/ || exit 1"]
-    profiles: ["dev","nest"]
+    profiles: ["dev"]
 
   storefront-api:
     image: ${COMPOSE_PROJECT_NAME}/${STOREFRONT_API}:prod
@@ -572,7 +580,7 @@ services:
       WORKER_PREFETCH: ${WORKER_PREFETCH:-16}
       STOREFRONT_API_URL: ${STOREFRONT_API_URL_DOCKER_DEV}
     command: ["start"]
-    profiles: ["dev","nest"]
+    profiles: ["dev"]
 
   storefront-worker:
     image: ${COMPOSE_PROJECT_NAME}/${STOREFRONT_WORKER}:prod
