@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.0](https://github.com/chrisdrifte/velo/compare/source-v0.1.0...source-v0.2.0) (2025-08-22)
+
+
+### Features
+
+* Add concurrency check ([b3bd281](https://github.com/chrisdrifte/velo/commit/b3bd2819982078a46730f42465b482427414b870))
+* Debug PR context ([6a4807b](https://github.com/chrisdrifte/velo/commit/6a4807b01b6ce9824d43f1d21f633e2cb5ea2681))
+* Set e2e timeout to 15 min ([1d89a84](https://github.com/chrisdrifte/velo/commit/1d89a848ef466db1a20de4d4d9191e1812d96174))
+
 ## [0.1.0](https://github.com/chrisdrifte/velo/compare/source-v0.0.1...source-v0.1.0) (2025-08-22)
 
 
