@@ -148,4 +148,4 @@ jobs:
 
       - name: Shutdown stack
         if: always()
-        run: docker compose down -v
+        run: docker compose --env-file .env down -v

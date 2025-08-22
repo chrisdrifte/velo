@@ -42,9 +42,6 @@ ENV NX_CACHE_DIRECTORY=/workspace/.nxcache
 RUN --mount=type=cache,target=/workspace/.nxcache,uid=1000,gid=1000 \
     NX_DAEMON=false NODE_ENV=production npx nx build ${APP} --configuration=${BUILD_CONFIGURATION} --verbose
 
-# slim runtime deps
-RUN npm prune --omit=dev
-
 FROM node:20-alpine AS node-runner
 WORKDIR /app
 
