@@ -1,11 +1,11 @@
 import type { Locator, Page } from '@playwright/test';
 
-export async function getAssociate(
+export async function getAssociatedButton(
   page: Page,
   clickableText: string,
   withinText: string
 ): Promise<Locator> {
-  const candidates: Locator = page.getByText(clickableText, { exact: true });
+  const candidates: Locator = page.getByRole('button', { name: clickableText });
   const count = await candidates.count();
   if (count === 0) {
     throw new Error(`No visible element found with text "${clickableText}".`);

@@ -2,6 +2,7 @@ import { test as base, expect } from '@playwright/test';
 
 import { CmsApi } from './cmsApi';
 import { CmsHomeScreen } from '../screens/CmsHomeScreen';
+import { CmsPageEditScreen } from '../screens/CmsPageEditScreen';
 import { CmsPagePreviewScreen } from '../screens/CmsPagePreviewScreen';
 import { env } from '../config/env';
 
@@ -12,6 +13,7 @@ export type Fixtures = {
   api: CmsApi;
   homeScreen: CmsHomeScreen;
   pagePreviewScreen: CmsPagePreviewScreen;
+  pageEditScreen: CmsPageEditScreen;
 };
 
 export const cmsTest = base.extend<Fixtures>({
@@ -29,6 +31,10 @@ export const cmsTest = base.extend<Fixtures>({
 
   pagePreviewScreen: async ({ page }, use) => {
     await use(new CmsPagePreviewScreen(page));
+  },
+
+  pageEditScreen: async ({ page }, use) => {
+    await use(new CmsPageEditScreen(page));
   },
 });
 
