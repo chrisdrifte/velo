@@ -6,7 +6,7 @@ import { PageCreateButton } from '../components/PageCreateButton';
 import { PageEditButton } from '../components/PageEditButton';
 import { PagePreviewButton } from '../components/PagePreviewButton';
 import { createFileRoute } from '@tanstack/react-router';
-import { pagesQueryOptions } from '../api/pages';
+import { pagesQueryOptions } from '../cms-api';
 import { useSuspenseQuery } from '@tanstack/react-query';
 
 export const Route = createFileRoute('/')({
