@@ -20,6 +20,18 @@ jobs:
           node-version: 20
           cache: npm
 
+      - uses: actions/cache@v4
+        with:
+          path: .nx/cache
+          key: ${{ runner.os }}-nx-${{ hashFiles('**/package-lock.json', '**/nx.json', '**/project.json', '**/tsconfig*.json') }}
+          restore-keys: ${{ runner.os }}-nx-
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-pw-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: ${{ runner.os }}-pw-
+
       - name: Install deps
         run: npm ci
 
@@ -132,7 +144,7 @@ jobs:
           CMS_URL: http://cms.velo.localhost
           CMS_API_URL: http://cms-api.velo.localhost
         run: |
-          npx nx run @velo/tests:e2e -- --grep "@smoke"
+          npx playwright test -c apps/tests/playwright.config.ts --grep "@smoke"
 
       - name: Upload Playwright report
         if: always()
