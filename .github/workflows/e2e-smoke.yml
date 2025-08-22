@@ -1,12 +1,17 @@
 name: e2e smoke tests
 
 on:
-  release:
-    types: [published]
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled]
 
 jobs:
   e2e:
-    if: ${{ !github.event.release.prerelease }}
+    if: |
+      startsWith(github.head_ref || '', 'release-please--') ||
+      contains(toJSON(github.event.pull_request.labels), 'autorelease: pending') ||
+      github.event.pull_request.user.login == 'release-please[bot]'
+
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
