@@ -39,7 +39,7 @@
     "@nx/playwright": "21.3.11",
     "@nx/react": "^21.3.11",
     "@nx/storybook": "^21.3.11",
-    "@nx/vite": "21.3.11",
+    "@nx/vite": "21.4.1",
     "@nx/web": "21.3.11",
     "@nx/webpack": "21.3.11",
     "@playwright/test": "^1.36.0",
