@@ -13,11 +13,38 @@ To understand the why behind the how, check out the [project philosophy](/philos
 
 ---
 
-## Getting around
+## Project Structure
 
-In velo, most of the pages, tools, and dashboards follow a simple naming scheme: for example, the docs are available at http://docs.velo.localhost/, you can browse the database at http://postgres.velo.localhost/, and view the cms api at http://cms-api.velo.localhost. You'll discover more as you explore.
+| Storefront                                                   | Checkout                                                   | Account                                                          | Order Tracking                                                   | CMS                                                       | PIM                                                       |
+| ------------------------------------------------------------ | ---------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------- |
+| [Frontend (SSR)](http://velo.localhost/)                     | [Frontend (CSR)](http://checkout.velo.localhost/)          | [Frontend (CSR + Customer Auth)](http://account.velo.localhost/) | [Frontend (CSR)](http://order-tracking.velo.localhost/)          | [Frontend (CSR + Admin Auth)](http://cms.velo.localhost/) | [Frontend (CSR + Admin Auth)](http://pim.velo.localhost/) |
+| [API (NestJS)](http://storefront-api.velo.localhost/swagger) | [API (NestJS)](http://checkout-api.velo.localhost/swagger) | [API (NestJS)](http://account-api.velo.localhost/swagger)        | [API (NestJS)](http://order-tracking-api.velo.localhost/swagger) | [API (NestJS)](http://cms-api.velo.localhost/)            | [API (NestJS)](http://pim-api.velo.localhost/)            |
 
-As a general rule, every service has a web dashboard you can use to interact with it. You can interact with apis via swagger at the `/swagger` endpoint, eg. http://cms-api.velo.localhost/swagger.
+| Auth                                                                      | Description                                    |
+| ------------------------------------------------------------------------- | ---------------------------------------------- |
+| [Customer Auth (NestJS)](http://customer-auth-api.velo.localhost/swagger) | Register and authenticate customer credentials |
+| [Admin Auth (NestJS)](http://admin-auth-api.velo.localhost/swagger)       | Authenticate employee credentials              |
+
+| Services                                                                      | Description                                           |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------- |
+| [Customer Data Service (NestJS)](http://product-data-service.velo.localhost)  | Projection of customer data                           |
+| [Product Data Service (NestJS)](http://product-data-service.velo.localhost)   | Projection of product data                            |
+| [Order Tracking Service (NestJS)](http://product-data-service.velo.localhost) | Projection of product data, order data, customer data |
+
+| Infra                                      | Description      |
+| ------------------------------------------ | ---------------- |
+| [Traefik](http://traefik.velo.localhost)   | Reverse proxy    |
+| [Postgres](http://postgres.velo.localhost) | Long lived data  |
+| [Redis](http://redis.velo.localhost)       | Short lived data |
+| [RabbitMQ](http://rabbitmq.velo.localhost) | Events broker    |
+
+| Vendor                                               | Description                 |
+| ---------------------------------------------------- | --------------------------- |
+| [Plausible](http://plausible.velo.localhost)         | Privacy-first user tracking |
+| [Sentry](http://sentry.velo.localhost)               | Error monitoring            |
+| [Growthbook](http://growthbook.velo.localhost)       | Feature flags               |
+| [Elasticsearch](http://elasticsearch.velo.localhost) | Search engine               |
+
 
 ---
 
@@ -39,7 +66,7 @@ See `package.json` for more.
 
 ### NX
 
-Additionally, each app and library has a small number of associated scripts that can be run via `nx`. For example, `npx nx test cms` is useful if you only want to run tests for a single service.
+Additionally, each app and library has a small number of associated scripts that can be run via `nx` . For example, `npx nx test cms` is useful if you only want to run tests for a single service.
 
 | NX Script                        | Description                                |
 | -------------------------------- | ------------------------------------------ |
@@ -47,10 +74,10 @@ Additionally, each app and library has a small number of associated scripts that
 | `npx nx storybook internal-ui`   | Start the internal-ui storybook instance   |
 | `npx nx storybook storefront-ui` | Start the storefront-ui storybook instance |
 
-To view the scripts for a certain app or lib, use `npx nx show project <project-name>`.
+To view the scripts for a certain app or lib, use `npx nx show project <project-name>` .
 
 ---
 
 ## Config
 
-All dev config is located at `.env`, which is a useful way to discover the urls, credentials, and other information about the dev environment.
+All dev config is located at `.env` , which is a useful way to discover the urls, credentials, and other information about the dev environment.
