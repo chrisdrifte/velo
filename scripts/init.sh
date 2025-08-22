@@ -154,6 +154,8 @@ fi
 echo "ℹ️  Installing deps"
 npm ci || npm i
 
+npx playwright install
+
 echo "ℹ️  Running nx sync"
 "$NX" reset
 "$NX" sync --yes

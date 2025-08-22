@@ -12,6 +12,9 @@
       "path": "../../libs/internal-layouts"
     },
     {
+      "path": "../../libs/helpers"
+    },
+    {
       "path": "./tsconfig.app.json"
     },
     {

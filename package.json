@@ -131,7 +131,8 @@
     "rxjs": "^7.8.0",
     "swagger-ui-express": "^5.0.1",
     "tailwindcss": "^4.1.11",
-    "typeorm": "^0.3.25"
+    "typeorm": "^0.3.25",
+    "zod": "^4.0.17"
   },
   "overrides": {
     "chokidar": "^4.0.3",

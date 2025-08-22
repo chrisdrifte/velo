@@ -1,21 +1,28 @@
+import * as cmsApi from '../../cms-api';
+
 import { createFileRoute, useLoaderData } from '@tanstack/react-router';
 
 import { Puck } from '@measured/puck';
-import { fetchPage } from '../../api/pages';
 import { puckConfig } from '@velo/puck-config';
+import { useEffect } from 'react';
 
 export const Route = createFileRoute('/page-edit/$pageId')({
-  loader: ({ params }) => fetchPage(params.pageId),
+  loader: async ({ params }) => ({ page: await cmsApi.page(params) }),
   component: PageEdit,
 });
 
 function PageEdit() {
   const loaderData = useLoaderData({ from: '/page-edit/$pageId' });
 
+  // fix issue where puck editor does not appear until resize event is called
+  useEffect(() => {
+    window.dispatchEvent(new Event('resize'));
+  }, []);
+
   return (
     <Puck
       config={puckConfig}
-      data={loaderData.data}
+      data={loaderData.page.data}
       onPublish={(data) => {
         console.log('Publish', data);
         return undefined;

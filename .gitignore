@@ -41,6 +41,8 @@ docker-compose.init.override.yml
 build
 .docusaurus
 .cache-loader
+test-results
+playwright-report
 
 # System Files
 .DS_Store

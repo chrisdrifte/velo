@@ -1,14 +1,22 @@
 import { Button, ButtonProps } from '@radix-ui/themes';
 
+import { Link } from '@tanstack/react-router';
 import { Pencil1Icon } from '@radix-ui/react-icons';
 
-export type PageEditButtonProps = Omit<ButtonProps, 'color'>;
+export type PageEditButtonProps = Omit<ButtonProps, 'color'> & {
+  pageId: string;
+};
 
-export function PageEditButton(props: PageEditButtonProps) {
+export function PageEditButton({
+  pageId,
+  ...buttonProps
+}: PageEditButtonProps) {
   return (
-    <Button color="blue" {...props}>
-      <Pencil1Icon />
-      Edit
-    </Button>
+    <Link to="/page-preview/$pageId" params={{ pageId }}>
+      <Button color="blue" {...buttonProps}>
+        <Pencil1Icon />
+        Edit
+      </Button>
+    </Link>
   );
 }
