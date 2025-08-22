@@ -6,14 +6,9 @@
     "noUnusedLocals": false,
     "noImplicitAny": false,
     "resolveJsonModule": true,
-    "types": [
-      "vitest/globals",
-      "vitest/importMeta",
-      "vite/client",
-      "node",
-      "vitest"
-    ]
+    "types": ["@playwright/test", "node"],
+    "lib": ["DOM"]
   },
-  "include": ["package.json", "vitest.config.ts", "src/**/*.ts"],
+  "include": ["package.json", "playwright.config.ts", "src/**/*.ts"],
   "references": []
 }
