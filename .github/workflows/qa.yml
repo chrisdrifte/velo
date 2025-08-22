@@ -1,0 +1,42 @@
+name: lint, typecheck, test all projects
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    env:
+      CI: true
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Cache Nx cache
+        uses: actions/cache@v4
+        with:
+          path: .nx/cache
+          key: ${{ runner.os }}-nxcache-${{ hashFiles('**/package-lock.json', '**/project.json', '**/nx.json', '**/tsconfig*.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nxcache-
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run QA (lint + typecheck + unit tests)
+        run: npx nx run-many -t=lint,typecheck,test --parallel --output-style=stream

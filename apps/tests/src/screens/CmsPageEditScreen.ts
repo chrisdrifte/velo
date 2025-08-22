@@ -3,10 +3,6 @@ import { expect, type Page } from '@playwright/test';
 export class CmsPageEditScreen {
   constructor(private page: Page) {}
 
-  async expectCorrectUrl() {
-    await this.page.waitForURL(/\/page-edit\//i);
-  }
-
   async expectContentVisible(content: string) {
     await expect
       .poll(

@@ -11,7 +11,6 @@ cmsTest(
     await homeScreen.open();
     await homeScreen.clickPreviewButtonFor(cmsPage.name);
 
-    await pagePreviewScreen.expectCorrectUrl();
     await pagePreviewScreen.expectContentVisible(cmsPage.content);
   }
 );

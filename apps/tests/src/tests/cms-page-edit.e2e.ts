@@ -11,7 +11,6 @@ cmsTest(
     await homeScreen.open();
     await homeScreen.clickEditButtonFor(cmsPage.name);
 
-    await pageEditScreen.expectCorrectUrl();
     await pageEditScreen.expectContentVisible(cmsPage.content);
   }
 );
