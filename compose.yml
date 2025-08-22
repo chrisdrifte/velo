@@ -11,11 +11,12 @@ x-node-base: &node-base
   env_file: .env
   volumes:
     - .:/workspace:cached
-    - mono_node_modules:/workspace/node_modules
-    - mono_dist:/workspace/dist
-    - mono_nx:/workspace/.nx
+    - node_modules:/workspace/node_modules
+    - dist:/workspace/dist
+    - nx:/workspace/.nx
   networks: [web, monitoring]
   depends_on:
+    volumes_warmup: { condition: service_completed_successfully }
     postgres: { condition: service_healthy }
     rabbitmq: { condition: service_healthy }
     redis: { condition: service_healthy }
@@ -66,6 +67,16 @@ x-node-env: &node_env
   STOREFRONT_API_URL: ${STOREFRONT_API_URL_PUBLIC}
 
 services:
+  volumes_warmup:
+    image: busybox:1.36        
+    command: ["sh","-c","true"]
+    restart: "no"
+    volumes:
+      - .:/workspace:cached
+      - node_modules:/workspace/node_modules
+      - dist:/workspace/dist
+      - nx:/workspace/.nx
+
   traefik:
     image: traefik:v3.1
     command:
@@ -596,9 +607,9 @@ networks:
     external: true
 
 volumes:
-  mono_node_modules:
-  mono_dist:
-  mono_nx:
+  node_modules:
+  dist:
+  nx:
   pg_data:
   rabbitmq_data:
   redis_data:
