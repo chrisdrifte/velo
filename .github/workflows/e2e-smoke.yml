@@ -1,4 +1,4 @@
-name: e2e
+name: e2e smoke tests
 
 on:
   pull_request:
@@ -120,12 +120,12 @@ jobs:
       - name: Install Playwright (Chromium only)
         run: npx playwright install --with-deps chromium
 
-      - name: Run Playwright E2E
+      - name: Run Playwright E2E @smoke tests
         env:
           CMS_URL: http://cms.velo.localhost
           CMS_API_URL: http://cms-api.velo.localhost
         run: |
-          npx nx run @velo/tests:e2e
+          npx nx run @velo/tests:e2e -- --grep "@smoke"
 
       - name: Upload Playwright report
         if: always()

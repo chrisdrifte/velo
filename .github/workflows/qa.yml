@@ -1,4 +1,4 @@
-name: qa
+name: lint, typecheck, test all projects
 
 on:
   pull_request:
