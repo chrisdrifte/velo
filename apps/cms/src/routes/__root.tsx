@@ -1,9 +1,7 @@
 /// <reference types="vite/client" />
 
-import { Box, Flex, Text } from '@radix-ui/themes';
 import {
   HeadContent,
-  Link,
   Outlet,
   Scripts,
   createRootRouteWithContext,
@@ -12,12 +10,15 @@ import {
 } from '@tanstack/react-router';
 
 import { AdminLayout } from '@velo/internal-layouts';
+import { BackToDashboardButton } from '../components/BackToDashboardButton';
+import { Flex } from '@radix-ui/themes';
 import { Language } from '@velo/i18n';
 import { PageEditButton } from '../components/PageEditButton';
 import { PagePreviewButton } from '../components/PagePreviewButton';
 import { QueryClient } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
+import { env } from '../env';
 import puckCss from '@measured/puck/puck.css?url';
 import tailwindCss from '../styles/tailwind.css?url';
 import { useState } from 'react';
@@ -55,48 +56,20 @@ function RootComponent() {
   const getContextNav = () => {
     const current = matches.at(-1);
 
-    if (!current) {
-      return;
-    }
-
     switch (current?.routeId) {
       case '/page-edit/$pageId':
         return (
           <Flex gap="2" align="center">
-            <Box px="4">
-              <Link to="/">
-                <Text size="2" className="hover:underline">
-                  Back to dashboard
-                </Text>
-              </Link>
-            </Box>
-
-            <Link
-              to={`/page-preview/$pageId`}
-              params={{ pageId: current.params.pageId }}
-            >
-              <PagePreviewButton />
-            </Link>
+            <BackToDashboardButton />
+            <PagePreviewButton pageId={current.params.pageId} />
           </Flex>
         );
 
       case '/page-preview/$pageId':
         return (
           <Flex gap="2" align="center">
-            <Box px="4">
-              <Link to="/">
-                <Text size="2" className="hover:underline">
-                  Back to dashboard
-                </Text>
-              </Link>
-            </Box>
-
-            <Link
-              to={`/page-edit/$pageId`}
-              params={{ pageId: current.params.pageId }}
-            >
-              <PageEditButton />
-            </Link>
+            <BackToDashboardButton />
+            <PageEditButton pageId={current.params.pageId} />
           </Flex>
         );
 
@@ -109,32 +82,32 @@ function RootComponent() {
     <AdminLayout
       contextNav={getContextNav()}
       scopeLinks={[
-        { url: import.meta.env.VITE_CMS_URL, label: 'CMS' },
-        { url: import.meta.env.VITE_PIM_URL, label: 'PIM' },
-        { url: import.meta.env.VITE_STOREFRONT_URL, label: 'Storefront' },
+        { url: env.required('VITE_CMS_URL'), label: 'CMS' },
+        { url: env.required('VITE_PIM_URL'), label: 'PIM' },
+        { url: env.required('VITE_STOREFRONT_URL'), label: 'Storefront' },
       ]}
       currentScopeLabel="CMS"
       currentLanguage={currentLanguage}
       devLinks={
-        import.meta.env.VITE_IS_DEV
+        env.optional('VITE_IS_DEV')
           ? [
               {
-                url: import.meta.env.VITE_TRAEFIK_DASHBOARD_URL,
+                url: env.required('VITE_TRAEFIK_DASHBOARD_URL'),
                 label: 'Traefik',
               },
               {
-                url: import.meta.env.VITE_POSTGRES_DASHBOARD_URL,
+                url: env.required('VITE_POSTGRES_DASHBOARD_URL'),
                 label: 'Postgres',
               },
               {
-                url: import.meta.env.VITE_RABBITMQ_DASHBOARD_URL,
+                url: env.required('VITE_RABBITMQ_DASHBOARD_URL'),
                 label: 'RabbitMQ',
               },
-              { url: import.meta.env.VITE_REDIS_DASHBOARD_URL, label: 'Redis' },
+              { url: env.required('VITE_REDIS_DASHBOARD_URL'), label: 'Redis' },
             ]
           : undefined
       }
-      docsLink={{ url: import.meta.env.VITE_DOCS_URL, label: 'Docs' }}
+      docsLink={{ url: env.required('VITE_DOCS_URL'), label: 'Docs' }}
       onLogoClick={() => {
         navigate({ to: '/' });
       }}

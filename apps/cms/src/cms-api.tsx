@@ -19,8 +19,6 @@ const get = async function (
 
   const endpoint = new URL(path, rootUrl).toString();
 
-  console.log(rootUrl, path, endpoint);
-
   const result = await fetch(endpoint).then((response) => response.json());
 
   if (!result) {
