@@ -109,7 +109,7 @@ jobs:
 
       - name: Start app stack
         run: |
-          docker compose --env-file .env --profile ci up -d --build
+          docker compose --env-file .env --profile infra --profile ci up -d --build
 
       - name: Wait for services
         run: |
