@@ -12,7 +12,7 @@ export function PageEditButton({
   ...buttonProps
 }: PageEditButtonProps) {
   return (
-    <Link to="/page-preview/$pageId" params={{ pageId }}>
+    <Link to="/page-edit/$pageId" params={{ pageId }}>
       <Button color="blue" {...buttonProps}>
         <Pencil1Icon />
         Edit
