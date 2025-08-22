@@ -40,7 +40,7 @@ ENV NX_CACHE_DIRECTORY=/workspace/.nxcache
 
 # Force production transforms for ALL tools (Vite, React, etc.)
 RUN --mount=type=cache,target=/workspace/.nxcache,uid=1000,gid=1000 \
-    NODE_ENV=production npx nx build ${APP} --configuration=${BUILD_CONFIGURATION} --verbose
+    NX_DAEMON=false NODE_ENV=production npx nx build ${APP} --configuration=${BUILD_CONFIGURATION} --verbose
 
 # slim runtime deps
 RUN npm prune --omit=dev
