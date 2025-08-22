@@ -50,9 +50,19 @@ const config: Config = {
   ],
 
   themeConfig: {
+    colorMode: {
+      defaultMode: 'dark',
+      disableSwitch: true,
+      respectPrefersColorScheme: false,
+    },
     navbar: {
       title: 'Velo',
       items: [
+        {
+          href: '/docs/philosophy',
+          label: 'Philosophy',
+          position: 'left',
+        },
         {
           href: '/docs/arch',
           label: 'Architecture',
@@ -74,6 +84,11 @@ const config: Config = {
           position: 'left',
         },
         {
+          href: 'http://velo.localhost',
+          label: 'Velo Storefront',
+          position: 'right',
+        },
+        {
           href: 'https://github.com/chrisdrifte/velo',
           label: 'GitHub',
           position: 'right',
@@ -81,7 +96,7 @@ const config: Config = {
       ],
     },
     prism: {
-      theme: prismThemes.github,
+      theme: prismThemes.dracula,
       darkTheme: prismThemes.dracula,
     },
   } satisfies Preset.ThemeConfig,
