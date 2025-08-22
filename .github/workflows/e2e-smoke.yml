@@ -21,7 +21,7 @@ jobs:
           cache: npm
 
       - name: Install deps
-        run: npm ci --omit=dev
+        run: npm ci
 
       - name: Create .env for Compose
         run: |
@@ -81,7 +81,7 @@ jobs:
 
           PIM=pim
           PIM_HOST=pim.velo.localhost
-          PIM_PORT-or=3003
+          PIM_PORT=3003
           PIM_URL_PUBLIC=http://pim.velo.localhost/
           PIM_URL_DOCKER_DEV=http://pim-dev:3003
           PIM_URL_DOCKER=http://pim:3003
