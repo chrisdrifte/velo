@@ -20,9 +20,6 @@ jobs:
           node-version: 20
           cache: npm
 
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps
-
       - name: Create .env for Compose
         run: |
           cat > .env <<'ENV'
@@ -118,6 +115,9 @@ jobs:
         run: |
           curl -fsS --retry 40 --retry-delay 2 --retry-all-errors http://cms-api.velo.localhost/
           curl -fsS --retry 40 --retry-delay 2 --retry-all-errors http://cms.velo.localhost/
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps
 
       - name: Run Playwright E2E
         env:
