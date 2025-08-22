@@ -20,11 +20,95 @@ jobs:
           node-version: 20
           cache: npm
 
-      - name: Install deps
-        run: npm ci
-
       - name: Install Playwright browsers
         run: npx playwright install --with-deps
+
+      - name: Create .env for Compose
+        run: |
+          cat > .env <<'ENV'
+          COMPOSE_PROFILES=infra,dev,nest,csr,ssr
+          COMPOSE_PROJECT_NAME=velo
+
+          CUSTOM_UID=1000
+          CUSTOM_GID=1000
+
+          TRAEFIK_DASHBOARD_URL=http://traefik.velo.localhost/
+
+          POSTGRES_HOST=postgres
+          POSTGRES_PORT=5432
+          POSTGRES_DB=velo
+          POSTGRES_USER=velo
+          POSTGRES_PASSWORD=velo
+
+          POSTGRES_DASHBOARD_URL=http://postgres.velo.localhost/
+
+          RABBITMQ_DEFAULT_USER=velo
+          RABBITMQ_DEFAULT_PASS=velo
+          RABBITMQ_URL=amqp://velo:velo@rabbitmq:5672
+
+          RABBITMQ_DASHBOARD_URL=http://rabbitmq.velo.localhost/
+
+          REDIS_HOST=redis
+          REDIS_PORT=6379
+          REDIS_URL=redis://redis:6379
+
+          REDIS_DASHBOARD_URL=http://redis.velo.localhost/
+
+          RI_REDIS_ALIAS=velo
+          RI_REDIS_HOST=redis
+          RI_REDIS_PORT=6379
+          RI_ACCEPT_TERMS_AND_CONDITIONS=true
+          RI_DATABASE_MANAGEMENT=false
+
+          DOCS=docs
+          DOCS_HOST=docs.velo.localhost
+          DOCS_PORT=3000
+          DOCS_URL_PUBLIC=http://docs.velo.localhost/
+
+          CMS=cms
+          CMS_HOST=cms.velo.localhost
+          CMS_PORT=3001
+          CMS_URL_PUBLIC=http://cms.velo.localhost/
+          CMS_URL_DOCKER_DEV=http://cms-dev:3001
+          CMS_URL_DOCKER=http://cms:3001
+
+          CMS_API=cms-api
+          CMS_API_HOST=cms-api.velo.localhost
+          CMS_API_PORT=3002
+          CMS_API_URL_PUBLIC=http://cms-api.velo.localhost/
+          CMS_API_URL_DOCKER_DEV=http://cms-api-dev:3002
+          CMS_API_URL_DOCKER=http://cms-api:3002
+
+          PIM=pim
+          PIM_HOST=pim.velo.localhost
+          PIM_PORT-or=3003
+          PIM_URL_PUBLIC=http://pim.velo.localhost/
+          PIM_URL_DOCKER_DEV=http://pim-dev:3003
+          PIM_URL_DOCKER=http://pim:3003
+
+          PIM_API=pim-api
+          PIM_API_HOST=pim-api.velo.localhost
+          PIM_API_PORT=3004
+          PIM_API_URL_PUBLIC=http://pim-api.velo.localhost/
+          PIM_API_URL_DOCKER_DEV=http://pim-api-dev:3004
+          PIM_API_URL_DOCKER=http://pim-api:3004
+
+          STOREFRONT=storefront
+          STOREFRONT_HOST=velo.localhost
+          STOREFRONT_PORT=3005
+          STOREFRONT_URL_PUBLIC=http://velo.localhost/
+          STOREFRONT_URL_DOCKER_DEV=http://storefront-dev:3005
+          STOREFRONT_URL_DOCKER=http://storefront:3005
+
+          STOREFRONT_API=storefront-api
+          STOREFRONT_API_HOST=storefront-api.velo.localhost
+          STOREFRONT_API_PORT=3006
+          STOREFRONT_API_URL_PUBLIC=http://storefront-api.velo.localhost/
+          STOREFRONT_API_URL_DOCKER_DEV=http://storefront-api-dev:3006
+          STOREFRONT_API_URL_DOCKER=http://storefront-api:3006
+
+          STOREFRONT_WORKER=storefront-worker
+          ENV
 
       - name: Start app stack
         run: |
