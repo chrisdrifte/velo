@@ -183,7 +183,7 @@ services:
       postgres:
         condition: service_healthy
     restart: "no"
-    profiles: ["infra"]
+    profiles: ["infra", "ci"]
 
   docs-dev:
     image: ${COMPOSE_PROJECT_NAME}/${DOCS}:dev
@@ -280,7 +280,7 @@ services:
       timeout: 3s
       retries: 20
       start_period: 30s
-    profiles: ["prod"]
+    profiles: ["prod", "ci"]
 
   cms-api-dev:
     image: ${COMPOSE_PROJECT_NAME}/${CMS_API}:dev
@@ -341,7 +341,7 @@ services:
       timeout: 3s
       retries: 20
       start_period: 30s
-    profiles: ["prod"]
+    profiles: ["prod", "ci"]
 
   pim-dev:
     image: ${COMPOSE_PROJECT_NAME}/${PIM}:dev
@@ -390,7 +390,7 @@ services:
       timeout: 3s
       retries: 20
       start_period: 30s
-    profiles: ["prod"]
+    profiles: ["prod", "ci"]
 
   pim-api-dev:
     image: ${COMPOSE_PROJECT_NAME}/${PIM_API}:dev
@@ -451,7 +451,7 @@ services:
       timeout: 3s
       retries: 20
       start_period: 30s
-    profiles: ["prod"]
+    profiles: ["prod", "ci"]
 
   storefront-dev:
     image: ${COMPOSE_PROJECT_NAME}/${STOREFRONT}:dev
@@ -498,7 +498,7 @@ services:
       - traefik.http.services.storefront.loadbalancer.server.port=${STOREFRONT_PORT}
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:${STOREFRONT_PORT}/ || exit 1"]
-    profiles: ["prod"]
+    profiles: ["prod", "ci"]
 
   storefront-api-dev:
     image: ${COMPOSE_PROJECT_NAME}/${STOREFRONT_API}:dev
@@ -551,7 +551,7 @@ services:
       - traefik.http.services.storefront-api.loadbalancer.server.port=${STOREFRONT_API_PORT}
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:${STOREFRONT_API_PORT}/ || exit 1"]
-    profiles: ["prod"]
+    profiles: ["prod", "ci"]
 
 
   storefront-worker-dev:
@@ -598,7 +598,7 @@ services:
       storefront-api: { condition: service_healthy }
       rabbitmq: { condition: service_healthy }
     restart: unless-stopped
-    profiles: ["prod"]
+    profiles: ["prod", "ci"]
 
 networks:
   web:
