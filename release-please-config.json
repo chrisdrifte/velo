@@ -1,0 +1,5 @@
+{
+  "release-type": "node",
+  "plugins": ["node-workspace"],
+  "bump-minor-pre-major": true
+}
