@@ -88,10 +88,13 @@
     "vitest": "^3.0.0",
     "webpack-cli": "^5.1.4"
   },
-  "workspaces": [
-    "apps/*",
-    "libs/*"
-  ],
+  "workspaces": {
+    "packages": [
+      "apps/*",
+      "libs/*"
+    ]
+  },
+  "packageManager": "npm@10.8.2",
   "dependencies": {
     "@docusaurus/core": "3.8.1",
     "@docusaurus/preset-classic": "3.8.1",

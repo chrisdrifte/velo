@@ -9,12 +9,14 @@
         {
           "type": "json",
           "path": "apps/*/package.json",
-          "jsonpath": "$.version"
+          "jsonpath": "$.version",
+          "glob": true
         },
         {
           "type": "json",
           "path": "libs/*/package.json",
-          "jsonpath": "$.version"
+          "jsonpath": "$.version",
+          "glob": true
         }
       ]
     }
