@@ -7,20 +7,6 @@ CREATE TABLE IF NOT EXISTS cms_pages (
   data JSONB NOT NULL
 );
 
-INSERT INTO cms_pages (name, data)
-VALUES (
-  'Untitled',
-  '{
-    "content": [
-      {
-        "props": { "children": "Hello, world", "id": "id" },
-        "type": "HeadingBlock"
-      }
-    ],
-    "root": {}
-  }'::jsonb
-);
-
 -- Page routes
 CREATE TABLE IF NOT EXISTS cms_page_routes (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
