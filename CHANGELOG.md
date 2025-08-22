@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0](https://github.com/chrisdrifte/velo/compare/v0.2.0...v0.3.0) (2025-08-22)
+
+
+### Features
+
+* Do not run e2e on label ([484e38e](https://github.com/chrisdrifte/velo/commit/484e38ebf5c6b4b1482695875ddf1e9382a3f619))
+* Remove debugging step ([8002ef5](https://github.com/chrisdrifte/velo/commit/8002ef5c6b96656f8037c3ccc47c679a6f92d9bb))
+
 ## [0.2.0](https://github.com/chrisdrifte/velo/compare/v0.1.0...v0.2.0) (2025-08-22)
 
 
