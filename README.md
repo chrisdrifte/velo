@@ -5,7 +5,7 @@ maintainability.
 
 # Requirements
 
-- Node v20
+- NVM (or Node v20)
 - Docker v28
 
 # Documentation
