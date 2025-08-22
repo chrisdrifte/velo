@@ -16,15 +16,9 @@ jobs:
       || startsWith(github.event.pull_request.title, 'chore(main): release')
       || github.actor == 'release-please[bot]'
       || github.actor == 'github-actions[bot]'
+
     runs-on: ubuntu-latest
     steps:
-      - name: Debug PR context
-        run: |
-          echo "head.ref=${{ github.event.pull_request.head.ref }}"
-          echo "actor=${{ github.actor }}"
-          echo "labels=${{ toJSON(github.event.pull_request.labels.*.name) }}"
-          echo "title=${{ github.event.pull_request.title }}"
-
       - name: Checkout
         uses: actions/checkout@v4
 
