@@ -5,10 +5,12 @@ html:not(#\#):not(#\#):not(#\#) {
   /* Background / text */
   --ifm-background-color: #0f172a; /* slate-900 */
   --ifm-background-surface-color: #0f172a; /* slate-900 */
-  --ifm-code-background: #1e293b; /* slate-800 */
+  --ifm-code-background: #334155; /* slate-800 */
   --ifm-color-content: #e5e7eb; /* gray-200 */
   --ifm-color-content-secondary: #94a3b8; /* slate-400 */
   --ifm-hr-background-color: #334155; /* slate-700 */
+  --ifm-table-stripe-background: #1e293b; /* slate-900 */
+  --ifm-table-border-color: #334155;
 
   /* Primary (wider separation using Tailwind blues) */
   --ifm-color-primary-darkest: #172554; /* blue-950 */
@@ -36,4 +38,15 @@ html:not(#\#):not(#\#):not(#\#) {
   --ifm-code-font-size: 95%;
 
   background: var(--ifm-background-color) !important;
+}
+
+table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  width: 10%;
 }

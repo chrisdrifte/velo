@@ -15,21 +15,37 @@ To understand the why behind the how, check out the [project philosophy](/philos
 
 ## Project Structure
 
+<br />
+
+### Core
+
 | Storefront                                                   | Checkout                                                   | Account                                                          | Order Tracking                                                   | CMS                                                       | PIM                                                       |
 | ------------------------------------------------------------ | ---------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------- |
 | [Frontend (SSR)](http://velo.localhost/)                     | [Frontend (CSR)](http://checkout.velo.localhost/)          | [Frontend (CSR + Customer Auth)](http://account.velo.localhost/) | [Frontend (CSR)](http://order-tracking.velo.localhost/)          | [Frontend (CSR + Admin Auth)](http://cms.velo.localhost/) | [Frontend (CSR + Admin Auth)](http://pim.velo.localhost/) |
 | [API (NestJS)](http://storefront-api.velo.localhost/swagger) | [API (NestJS)](http://checkout-api.velo.localhost/swagger) | [API (NestJS)](http://account-api.velo.localhost/swagger)        | [API (NestJS)](http://order-tracking-api.velo.localhost/swagger) | [API (NestJS)](http://cms-api.velo.localhost/)            | [API (NestJS)](http://pim-api.velo.localhost/)            |
+
+<br />
+
+### Auth
 
 | Auth                                                                      | Description                                    |
 | ------------------------------------------------------------------------- | ---------------------------------------------- |
 | [Customer Auth (NestJS)](http://customer-auth-api.velo.localhost/swagger) | Register and authenticate customer credentials |
 | [Admin Auth (NestJS)](http://admin-auth-api.velo.localhost/swagger)       | Authenticate employee credentials              |
 
+<br />
+
+### Read-only
+
 | Services                                                                      | Description                                           |
 | ----------------------------------------------------------------------------- | ----------------------------------------------------- |
 | [Customer Data Service (NestJS)](http://product-data-service.velo.localhost)  | Projection of customer data                           |
 | [Product Data Service (NestJS)](http://product-data-service.velo.localhost)   | Projection of product data                            |
 | [Order Tracking Service (NestJS)](http://product-data-service.velo.localhost) | Projection of product data, order data, customer data |
+
+<br />
+
+### Internal Infrastructure
 
 | Infra                                      | Description      |
 | ------------------------------------------ | ---------------- |
@@ -38,13 +54,16 @@ To understand the why behind the how, check out the [project philosophy](/philos
 | [Redis](http://redis.velo.localhost)       | Short lived data |
 | [RabbitMQ](http://rabbitmq.velo.localhost) | Events broker    |
 
+<br />
+
+### External Infrastructure
+
 | Vendor                                               | Description                 |
 | ---------------------------------------------------- | --------------------------- |
 | [Plausible](http://plausible.velo.localhost)         | Privacy-first user tracking |
 | [Sentry](http://sentry.velo.localhost)               | Error monitoring            |
 | [Growthbook](http://growthbook.velo.localhost)       | Feature flags               |
 | [Elasticsearch](http://elasticsearch.velo.localhost) | Search engine               |
-
 
 ---
 
