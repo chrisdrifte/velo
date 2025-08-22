@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS cms_page_routes (
   path TEXT NOT NULL,
   page_id UUID NOT NULL REFERENCES cms_pages(id) ON DELETE CASCADE,
   CONSTRAINT uq_cms_page_routes_lang_path UNIQUE (language, path),
-  CONSTRAINT ck_cms_page_routes_language CHECK (language ~ '^[a-z]{2}(-[A-Z]{2})?$'),
+  CONSTRAINT ck_cms_page_routes_language CHECK (language ~ '^([a-z]{2}(-[A-Z]{2})?|[*][*])$'),
   CONSTRAINT ck_cms_page_routes_path CHECK (left(path, 1) = '/')
 );
 
@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS cms_redirects (
   url TEXT NULL,
   http_code SMALLINT NOT NULL DEFAULT 302,
   CONSTRAINT uq_cms_redirects_lang_path UNIQUE (language, path),
-  CONSTRAINT ck_cms_redirects_language CHECK (language ~ '^[a-z]{2}(-[A-Z]{2})?$'),
+  CONSTRAINT ck_cms_redirects_language CHECK (language ~ '^([a-z]{2}(-[A-Z]{2})?|[*][*])$'),
   CONSTRAINT ck_cms_redirects_path CHECK (left(path, 1) = '/'),
   CONSTRAINT ck_cms_redirects_http_code CHECK (http_code IN (301, 302))
 );

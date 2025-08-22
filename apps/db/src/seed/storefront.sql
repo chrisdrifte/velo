@@ -10,30 +10,12 @@ INSERT INTO storefront_pages (
 )
 VALUES
   (
-    'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    '00000000-0000-0000-0000-000000000000',
     'en',
     '/',
-    'Seed Home',
-    '{"content":[{"type":"HeadingBlock","props":{"children":"Welcome to the seeded home page","id":"h1"}}],"root":{}}'::jsonb,
-    repeat('a', 64),
-    CURRENT_TIMESTAMP
-  ),
-  (
-    'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
-    'es-ES',
-    '/',
-    'Semilla Inicio',
-    '{"content":[{"type":"HeadingBlock","props":{"children":"Bienvenido a la página de inicio sembrada","id":"h1"}}],"root":{}}'::jsonb,
-    repeat('b', 64),
-    CURRENT_TIMESTAMP
-  ),
-  (
-    'cbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
-    'en',
-    '/about',
-    'About',
-    '{"content":[{"type":"HeadingBlock","props":{"children":"Hello to the about","id":"h1"}}],"root":{}}'::jsonb,
-    repeat('b', 64),
+    'Homepage',
+    '{"content":[{"type":"HeadingBlock","props":{"children":"Home","id":"h1"}}],"root":{}}'::jsonb,
+    repeat('0', 64),
     CURRENT_TIMESTAMP
   )
 ON CONFLICT (id) DO NOTHING;

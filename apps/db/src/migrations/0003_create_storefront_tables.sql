@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS storefront_pages (
   data JSONB NOT NULL,
   content_hash TEXT NOT NULL,
   published_at TIMESTAMPTZ NOT NULL,
-  CONSTRAINT ck_storefront_pages_language CHECK (language ~ '^[a-z]{2}(-[A-Z]{2})?$'),
+  CONSTRAINT ck_storefront_pages_language CHECK (language ~ '^([a-z]{2}(-[A-Z]{2})?|[*][*])$'),
   CONSTRAINT ck_storefront_pages_path CHECK (left(path, 1) = '/')
 );
 

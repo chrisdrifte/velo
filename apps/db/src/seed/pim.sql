@@ -1,99 +1,366 @@
 -- Shipping zones (PK: shipping_zone)
 INSERT INTO pim_shipping_zones (shipping_zone, name) VALUES
+  ('--', 'Unknown'),
+  ('AF', 'Afghanistan'),
+  ('AL', 'Albania'),
+  ('DZ', 'Algeria'),
+  ('AD', 'Andorra'),
+  ('AO', 'Angola'),
+  ('AG', 'Antigua and Barbuda'),
+  ('AM', 'Armenia'),
+  ('AU', 'Australia'),
+  ('AT', 'Austria'),
+  ('AZ', 'Azerbaijan'),
+  ('BS', 'Bahamas'),
+  ('BH', 'Bahrain'),
+  ('BD', 'Bangladesh'),
+  ('BB', 'Barbados'),
+  ('BY', 'Belarus'),
+  ('BE', 'Belgium'),
+  ('BZ', 'Belize'),
+  ('BJ', 'Benin'),
+  ('BT', 'Bhutan'),
+  ('BO', 'Bolivia'),
+  ('BA', 'Bosnia and Herzegovina'),
+  ('BW', 'Botswana'),
+  ('BR', 'Brazil'),
+  ('BN', 'Brunei'),
+  ('BF', 'Burkina Faso'),
+  ('BI', 'Burundi'),
+  ('KH', 'Cambodia'),
+  ('CM', 'Cameroon'),
+  ('CA', 'Canada'),
+  ('CV', 'Cape Verde'),
+  ('CF', 'Central African Republic'),
+  ('CL', 'Chile'),
+  ('CN', 'China'),
+  ('CO', 'Colombia'),
+  ('KM', 'Comoros'),
+  ('CR', 'Costa Rica'),
+  ('CU', 'Cuba'),
+  ('CD', 'Democratic Republic of the Congo'),
+  ('DJ', 'Djibouti'),
+  ('DM', 'Dominica'),
+  ('DO', 'Dominican Republic'),
+  ('EC', 'Ecuador'),
+  ('EG', 'Egypt'),
+  ('GQ', 'Equatorial Guinea'),
+  ('ER', 'Eritrea'),
+  ('ET', 'Ethiopia'),
+  ('FJ', 'Fiji'),
+  ('FI', 'Finland'),
+  ('FR', 'France'),
+  ('GA', 'Gabon'),
+  ('GM', 'Gambia'),
+  ('GE', 'Georgia'),
+  ('DE', 'Germany'),
+  ('GH', 'Ghana'),
+  ('GD', 'Grenada'),
+  ('GT', 'Guatemala'),
+  ('GG', 'Guernsey'),
+  ('GN', 'Guinea'),
+  ('GW', 'Guinea-Bissau'),
+  ('GY', 'Guyana'),
+  ('HT', 'Haiti'),
+  ('HN', 'Honduras'),
+  ('HK', 'Hong Kong'),
+  ('IS', 'Iceland'),
+  ('IN', 'India'),
+  ('ID', 'Indonesia'),
+  ('IR', 'Iran'),
+  ('IQ', 'Iraq'),
+  ('IL', 'Israel'),
+  ('IT', 'Italy'),
+  ('CI', 'Ivory Coast'),
+  ('JM', 'Jamaica'),
+  ('JP', 'Japan'),
+  ('JE', 'Jersey'),
+  ('JO', 'Jordan'),
+  ('KZ', 'Kazakhstan'),
+  ('KE', 'Kenya'),
+  ('KI', 'Kiribati'),
+  ('KW', 'Kuwait'),
+  ('KG', 'Kyrgyzstan'),
+  ('LA', 'Laos'),
+  ('LB', 'Lebanon'),
+  ('LS', 'Lesotho'),
+  ('LR', 'Liberia'),
+  ('LT', 'Lithuania'),
+  ('LU', 'Luxembourg'),
+  ('LV', 'Latvia'),
+  ('FM', 'Micronesia'),
+  ('NL', 'Netherlands'),
+  ('KP', 'North Korea'),
+  ('PL', 'Poland'),
+  ('CG', 'Republic of the Congo'),
+  ('RU', 'Russia'),
+  ('KN', 'Saint Kitts and Nevis'),
+  ('LC', 'Saint Lucia'),
+  ('ZA', 'South Africa'),
+  ('KR', 'South Korea'),
   ('ES', 'Spain'),
-  ('EU', 'European Union'),
+  ('ES-CN', 'Spain (Canary Islands)'),
+  ('LK', 'Sri Lanka'),
+  ('AE', 'United Arab Emirates'),
+  ('GB', 'United Kingdom'),
+  ('XU', 'United Kingdom (excluding Northern Ireland)'),
+  ('XI', 'United Kingdom (Northern Ireland)'),
   ('US', 'United States')
 ON CONFLICT (shipping_zone) DO NOTHING;
 
 -- Tax groups (SERIAL id). We set explicit IDs for determinism.
--- id=1 is used by e2e tests (TAX_GROUP_ID default).
 INSERT INTO pim_tax_groups (id, shipping_zone, name, rate) VALUES
-  (1, 'ES', 'ES Standard 21%', 0.2100),
-  (2, 'ES', 'ES Reduced 10%', 0.1000),
-  (3, 'EU', 'EU Standard 20%', 0.2000)
+  (1, '--', 'No VAT', 0.0000),
+  (2, 'AD', 'AD Standard (IGI)', 0.0450),
+  (3, 'AD', 'AD Special', 0.0250),
+  (4, 'AD', 'AD Reduced', 0.0100),
+  (5, 'AD', 'AD Zero', 0.0000),
+  (6, 'AE', 'AE Standard (VAT)', 0.0500),
+  (7, 'AE', 'AE Zero', 0.0000),
+  (8, 'AF', 'AF Standard', 0.1000),
+  (9, 'AF', 'AF Zero', 0.0000),
+  (10, 'AG', 'AG Standard (ABST)', 0.1700),
+  (11, 'AG', 'AG Zero', 0.0000),
+  (12, 'AL', 'AL Standard', 0.2000),
+  (13, 'AL', 'AL Reduced', 0.0600),
+  (14, 'AL', 'AL Reduced (Agri inputs)', 0.1000),
+  (15, 'AL', 'AL Zero', 0.0000),
+  (16, 'AM', 'AM Standard', 0.2000),
+  (17, 'AM', 'AM Zero', 0.0000),
+  (18, 'AO', 'AO Standard', 0.1400),
+  (19, 'AO', 'AO Zero', 0.0000),
+  (20, 'AT', 'AT Standard', 0.2000),
+  (21, 'AT', 'AT Reduced', 0.1300),
+  (22, 'AT', 'AT Reduced (2)', 0.1000),
+  (23, 'AT', 'AT Zero', 0.0000),
+  (24, 'AU', 'AU Standard (GST)', 0.1000),
+  (25, 'AU', 'AU Zero', 0.0000),
+  (26, 'AZ', 'AZ Standard', 0.1800),
+  (27, 'AZ', 'AZ Zero', 0.0000),
+  (28, 'BA', 'BA Standard', 0.1700),
+  (29, 'BA', 'BA Zero', 0.0000),
+  (30, 'BB', 'BB Standard', 0.1750),
+  (31, 'BB', 'BB Reduced (Tourism)', 0.0750),
+  (32, 'BB', 'BB Zero', 0.0000),
+  (33, 'BD', 'BD Standard', 0.1500),
+  (34, 'BD', 'BD Zero', 0.0000),
+  (35, 'BE', 'BE Standard', 0.2100),
+  (36, 'BE', 'BE Reduced', 0.1200),
+  (37, 'BE', 'BE Reduced (2)', 0.0600),
+  (38, 'BE', 'BE Zero', 0.0000),
+  (39, 'BF', 'BF Standard', 0.1800),
+  (40, 'BF', 'BF Zero', 0.0000),
+  (41, 'BH', 'BH Standard', 0.1000),
+  (42, 'BH', 'BH Zero', 0.0000),
+  (43, 'BI', 'BI Standard', 0.1800),
+  (44, 'BI', 'BI Zero', 0.0000),
+  (45, 'BJ', 'BJ Standard', 0.1800),
+  (46, 'BJ', 'BJ Zero', 0.0000),
+  (47, 'BN', 'BN No VAT', 0.0000),
+  (48, 'BO', 'BO Standard (IVA)', 0.1300),
+  (49, 'BO', 'BO Zero', 0.0000),
+  (50, 'BR', 'BR No National VAT (ICMS/ISS/IPI apply)', 0.0000),
+  (51, 'BS', 'BS Standard', 0.1000),
+  (52, 'BS', 'BS Zero', 0.0000),
+  (53, 'BT', 'BT No VAT (Sales Tax)', 0.0000),
+  (54, 'BW', 'BW Standard', 0.1400),
+  (55, 'BW', 'BW Zero', 0.0000),
+  (56, 'BY', 'BY Standard', 0.2000),
+  (57, 'BY', 'BY Reduced', 0.1000),
+  (58, 'BY', 'BY Zero', 0.0000),
+  (59, 'BZ', 'BZ Standard (GST)', 0.1250),
+  (60, 'BZ', 'BZ Zero', 0.0000),
+  (61, 'CA', 'CA Federal GST', 0.0500),
+  (62, 'CA', 'CA Zero', 0.0000),
+  (63, 'CD', 'CD Standard', 0.1600),
+  (64, 'CD', 'CD Reduced', 0.0800),
+  (65, 'CD', 'CD Zero', 0.0000),
+  (66, 'CF', 'CF Standard', 0.1900),
+  (67, 'CF', 'CF Reduced', 0.0500),
+  (68, 'CF', 'CF Zero', 0.0000),
+  (69, 'CG', 'CG Standard', 0.1890),
+  (70, 'CG', 'CG Zero', 0.0000),
+  (71, 'CI', 'CI Standard', 0.1800),
+  (72, 'CI', 'CI Zero', 0.0000),
+  (73, 'CL', 'CL Standard (IVA)', 0.1900),
+  (74, 'CL', 'CL Zero', 0.0000),
+  (75, 'CM', 'CM Standard', 0.1925),
+  (76, 'CM', 'CM Zero', 0.0000),
+  (77, 'CN', 'CN Standard', 0.1300),
+  (78, 'CN', 'CN Reduced', 0.0900),
+  (79, 'CN', 'CN Reduced (Services)', 0.0600),
+  (80, 'CN', 'CN Zero', 0.0000),
+  (81, 'CO', 'CO Standard (IVA)', 0.1900),
+  (82, 'CO', 'CO Reduced', 0.0500),
+  (83, 'CO', 'CO Zero', 0.0000),
+  (84, 'CR', 'CR Standard (IVA)', 0.1300),
+  (85, 'CR', 'CR Zero', 0.0000),
+  (86, 'CU', 'CU No VAT (Sales Tax)', 0.0000),
+  (87, 'CV', 'CV Standard', 0.1500),
+  (88, 'CV', 'CV Reduced (Utilities)', 0.0800),
+  (89, 'CV', 'CV Zero', 0.0000),
+  (90, 'DE', 'DE Standard', 0.1900),
+  (91, 'DE', 'DE Reduced', 0.0700),
+  (92, 'DE', 'DE Zero', 0.0000),
+  (93, 'DJ', 'DJ Standard', 0.1000),
+  (94, 'DJ', 'DJ Zero', 0.0000),
+  (95, 'DM', 'DM Standard', 0.1500),
+  (96, 'DM', 'DM Reduced (Accommodation/Diving)', 0.1000),
+  (97, 'DM', 'DM Zero', 0.0000),
+  (98, 'DO', 'DO Standard (ITBIS)', 0.1800),
+  (99, 'DO', 'DO Zero', 0.0000),
+  (100, 'DZ', 'DZ Standard', 0.1900),
+  (101, 'DZ', 'DZ Reduced', 0.0900),
+  (102, 'DZ', 'DZ Zero', 0.0000),
+  (103, 'EC', 'EC Standard (IVA)', 0.1500),
+  (104, 'EC', 'EC Zero', 0.0000),
+  (105, 'EG', 'EG Standard (VAT)', 0.1400),
+  (106, 'EG', 'EG Zero', 0.0000),
+  (107, 'ER', 'ER Sales Tax (approx.)', 0.0500),
+  (108, 'ES', 'ES Standard', 0.2100),
+  (109, 'ES', 'ES Reduced', 0.1000),
+  (110, 'ES', 'ES Super-reduced', 0.0400),
+  (111, 'ES', 'ES Zero', 0.0000),
+  (112, 'ES-CN', 'ES-CN IGIC General', 0.0700),
+  (113, 'ES-CN', 'ES-CN IGIC Reduced', 0.0300),
+  (114, 'ES-CN', 'ES-CN IGIC Zero', 0.0000),
+  (115, 'ET', 'ET Standard', 0.1500),
+  (116, 'ET', 'ET Zero', 0.0000),
+  (117, 'FI', 'FI Standard', 0.2550),
+  (118, 'FI', 'FI Reduced', 0.1400),
+  (119, 'FI', 'FI Reduced (2)', 0.1000),
+  (120, 'FI', 'FI Zero', 0.0000),
+  (121, 'FJ', 'FJ Standard (VAT)', 0.1500),
+  (122, 'FJ', 'FJ Zero', 0.0000),
+  (123, 'FM', 'FM No VAT (Gross Receipts Tax)', 0.0000),
+  (124, 'FR', 'FR Standard', 0.2000),
+  (125, 'FR', 'FR Reduced', 0.1000),
+  (126, 'FR', 'FR Reduced (2)', 0.0550),
+  (127, 'FR', 'FR Super-reduced', 0.0210),
+  (128, 'FR', 'FR Zero', 0.0000),
+  (129, 'GA', 'GA Standard', 0.1800),
+  (130, 'GA', 'GA Zero', 0.0000),
+  (131, 'GB', 'GB Standard (VAT)', 0.2000),
+  (132, 'GB', 'GB Reduced', 0.0500),
+  (133, 'GB', 'GB Zero', 0.0000),
+  (134, 'GD', 'GD Standard (VAT)', 0.1500),
+  (135, 'GD', 'GD Zero', 0.0000),
+  (136, 'GE', 'GE Standard', 0.1800),
+  (137, 'GE', 'GE Zero', 0.0000),
+  (138, 'GG', 'GG No VAT', 0.0000),
+  (139, 'GH', 'GH Standard (VAT)', 0.1500),
+  (140, 'GH', 'GH Zero', 0.0000),
+  (141, 'GM', 'GM Standard', 0.1500),
+  (142, 'GM', 'GM Zero', 0.0000),
+  (143, 'GN', 'GN Standard', 0.1800),
+  (144, 'GN', 'GN Zero', 0.0000),
+  (145, 'GQ', 'GQ Standard', 0.1500),
+  (146, 'GQ', 'GQ Zero', 0.0000),
+  (147, 'GT', 'GT Standard (IVA)', 0.1200),
+  (148, 'GT', 'GT Zero', 0.0000),
+  (149, 'GW', 'GW Standard', 0.1900),
+  (150, 'GW', 'GW Reduced', 0.1000),
+  (151, 'GW', 'GW Zero', 0.0000),
+  (152, 'GY', 'GY Standard (VAT)', 0.1400),
+  (153, 'GY', 'GY Zero', 0.0000),
+  (154, 'HK', 'HK No VAT', 0.0000),
+  (155, 'HN', 'HN Standard (ISV)', 0.1500),
+  (156, 'HN', 'HN Zero', 0.0000),
+  (157, 'HT', 'HT Standard (TCA)', 0.1000),
+  (158, 'HT', 'HT Zero', 0.0000),
+  (159, 'ID', 'ID Standard (VAT)', 0.1200),
+  (160, 'ID', 'ID Zero', 0.0000),
+  (161, 'IL', 'IL Standard (VAT)', 0.1800),
+  (162, 'IL', 'IL Zero', 0.0000),
+  (163, 'IN', 'IN GST 5%', 0.0500),
+  (164, 'IN', 'IN GST 12%', 0.1200),
+  (165, 'IN', 'IN GST 18%', 0.1800),
+  (166, 'IN', 'IN GST 28%', 0.2800),
+  (167, 'IN', 'IN Zero', 0.0000),
+  (168, 'IQ', 'IQ No General VAT (Selective ST applies)', 0.0000),
+  (169, 'IR', 'IR Standard (VAT)', 0.0900),
+  (170, 'IR', 'IR Zero', 0.0000),
+  (171, 'IS', 'IS Standard (VSK)', 0.2400),
+  (172, 'IS', 'IS Reduced', 0.1100),
+  (173, 'IS', 'IS Zero', 0.0000),
+  (174, 'IT', 'IT Standard', 0.2200),
+  (175, 'IT', 'IT Reduced', 0.1000),
+  (176, 'IT', 'IT Reduced (2)', 0.0500),
+  (177, 'IT', 'IT Super-reduced', 0.0400),
+  (178, 'IT', 'IT Zero', 0.0000),
+  (179, 'JE', 'JE Standard (GST)', 0.0500),
+  (180, 'JE', 'JE Zero', 0.0000),
+  (181, 'JM', 'JM Standard (GCT)', 0.1500),
+  (182, 'JM', 'JM Zero', 0.0000),
+  (183, 'JO', 'JO General Sales Tax', 0.1600),
+  (184, 'JO', 'JO Zero', 0.0000),
+  (185, 'JP', 'JP Standard', 0.1000),
+  (186, 'JP', 'JP Reduced', 0.0800),
+  (187, 'JP', 'JP Zero', 0.0000),
+  (188, 'KE', 'KE Standard (VAT)', 0.1600),
+  (189, 'KE', 'KE Zero', 0.0000),
+  (190, 'KG', 'KG Standard (VAT)', 0.1200),
+  (191, 'KG', 'KG Zero', 0.0000),
+  (192, 'KH', 'KH Standard', 0.1000),
+  (193, 'KH', 'KH Zero', 0.0000),
+  (194, 'KI', 'KI Standard (VAT)', 0.1250),
+  (195, 'KI', 'KI Zero', 0.0000),
+  (196, 'KM', 'KM Standard', 0.1000),
+  (197, 'KM', 'KM Zero', 0.0000),
+  (198, 'KN', 'KN Standard (VAT)', 0.1700),
+  (199, 'KN', 'KN Zero', 0.0000),
+  (200, 'KP', 'KP No VAT (Turnover/Business tax)', 0.0000),
+  (201, 'KR', 'KR Standard (VAT)', 0.1000),
+  (202, 'KR', 'KR Zero', 0.0000),
+  (203, 'KW', 'KW No VAT', 0.0000),
+  (204, 'KZ', 'KZ Standard (VAT)', 0.1200),
+  (205, 'KZ', 'KZ Zero', 0.0000),
+  (206, 'LA', 'LA Standard (VAT)', 0.1000),
+  (207, 'LA', 'LA Zero', 0.0000),
+  (208, 'LB', 'LB Standard (VAT)', 0.1100),
+  (209, 'LB', 'LB Zero', 0.0000),
+  (210, 'LC', 'LC Standard (VAT)', 0.1250),
+  (211, 'LC', 'LC Zero', 0.0000),
+  (212, 'LK', 'LK Standard (VAT)', 0.1800),
+  (213, 'LK', 'LK Zero', 0.0000),
+  (214, 'LR', 'LR Standard (GST)', 0.1000),
+  (215, 'LR', 'LR Zero', 0.0000),
+  (216, 'LS', 'LS Standard (VAT)', 0.1500),
+  (217, 'LS', 'LS Zero', 0.0000),
+  (218, 'LT', 'LT Standard', 0.2100),
+  (219, 'LT', 'LT Reduced', 0.0900),
+  (220, 'LT', 'LT Reduced (2)', 0.0500),
+  (221, 'LT', 'LT Zero', 0.0000),
+  (222, 'LU', 'LU Standard', 0.1700),
+  (223, 'LU', 'LU Reduced', 0.0800),
+  (224, 'LU', 'LU Super-reduced', 0.0300),
+  (225, 'LU', 'LU Zero', 0.0000),
+  (226, 'LV', 'LV Standard', 0.2100),
+  (227, 'LV', 'LV Reduced', 0.1200),
+  (228, 'LV', 'LV Reduced (2)', 0.0500),
+  (229, 'LV', 'LV Zero', 0.0000),
+  (230, 'NL', 'NL Standard', 0.2100),
+  (231, 'NL', 'NL Reduced', 0.0900),
+  (232, 'NL', 'NL Zero', 0.0000),
+  (233, 'PL', 'PL Standard', 0.2300),
+  (234, 'PL', 'PL Reduced', 0.0800),
+  (235, 'PL', 'PL Reduced (2)', 0.0500),
+  (236, 'PL', 'PL Zero', 0.0000),
+  (237, 'RU', 'RU Standard', 0.2000),
+  (238, 'RU', 'RU Reduced', 0.1000),
+  (239, 'RU', 'RU Zero', 0.0000),
+  (240, 'US', 'US No Federal VAT (sales taxes at state level)', 0.0000),
+  (241, 'XI', 'XI Standard (VAT)', 0.2000),
+  (242, 'XI', 'XI Reduced', 0.0500),
+  (243, 'XI', 'XI Zero', 0.0000),
+  (244, 'XU', 'XU Standard (VAT)', 0.2000),
+  (245, 'XU', 'XU Reduced', 0.0500),
+  (246, 'XU', 'XU Zero', 0.0000),
+  (247, 'ZA', 'ZA Standard (VAT)', 0.1500),
+  (248, 'ZA', 'ZA Zero', 0.0000)
 ON CONFLICT (id) DO NOTHING;
 
 SELECT setval(
   pg_get_serial_sequence('pim_tax_groups','id'),
   GREATEST((SELECT COALESCE(MAX(id),0) FROM pim_tax_groups), 3)
 );
-
--- Products (PK: id UUID). Triggers will create matching pim_sellables rows.
--- Note: EANs comply with the CHECK (8/12/13 digits) and are unique.
-INSERT INTO pim_products (id, ean, name, data, tax_group_id, created_at, published_at) VALUES
-  ('11111111-1111-4111-8111-111111111111','8712345678901','Veloci Comet 700c Carbon Road Bike — Size 54','{}'::jsonb,1,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
-  ('22222222-2222-4222-8222-222222222222','5901234123457','TrailBlazer MTB Helmet — Size M','{}'::jsonb,2,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
-  ('33333333-3333-4333-8333-333333333333',NULL,'Carbon Bottle Cage','{}'::jsonb,1,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)
-ON CONFLICT (id) DO NOTHING;
-
--- 1) A BUNDLE product group (trigger ⇒ creates 'bundle' sellable)
-INSERT INTO pim_product_groups (id, type, name, data, created_at, published_at)
-VALUES
-  ('44444444-4444-4444-8444-444444444444', 'bundle', 'Helmet + Gloves Bundle', '{}'::jsonb, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-ON CONFLICT (id) DO NOTHING;
-
--- 2) A VARIANT product group (no sellable gets created)
-INSERT INTO pim_product_groups (id, type, name, data, created_at, published_at)
-VALUES
-  ('55555555-5555-4555-8555-555555555555', 'variant', 'Comet Jersey Sizes', '{}'::jsonb, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-ON CONFLICT (id) DO NOTHING;
-
--- 3) Group memberships (denormalized group_type is set by trigger)
---    Bundle: add P1 + P2
-INSERT INTO pim_product_group_items (group_id, product_id)
-VALUES
-  ('44444444-4444-4444-8444-444444444444','11111111-1111-4111-8111-111111111111'), -- P1
-  ('44444444-4444-4444-8444-444444444444','22222222-2222-4222-8222-222222222222')  -- P2
-ON CONFLICT DO NOTHING;
-
---    Variant group: add P1 + P3
-INSERT INTO pim_product_group_items (group_id, product_id)
-VALUES
-  ('55555555-5555-4555-8555-555555555555','11111111-1111-4111-8111-111111111111'), -- P1
-  ('55555555-5555-4555-8555-555555555555','33333333-3333-4333-8333-333333333333')  -- P3
-ON CONFLICT DO NOTHING;
-
--- 4) Prices (minor units). Fix published_at so seeds stay idempotent.
---    Product P1 in EU: RRP + SALE
-INSERT INTO pim_prices
-  (sellable_id, sellable_type, shipping_zone, price, currency, price_type, published_at)
-VALUES
-  ('11111111-1111-4111-8111-111111111111','product','EU',19999,'EUR','rrp','2024-01-01T00:00:00Z'),
-  ('11111111-1111-4111-8111-111111111111','product','EU',17999,'EUR','sale','2024-06-01T00:00:00Z')
-ON CONFLICT DO NOTHING;
-
---    Product P2 in US: RRP
-INSERT INTO pim_prices
-  (sellable_id, sellable_type, shipping_zone, price, currency, price_type, published_at)
-VALUES
-  ('22222222-2222-4222-8222-222222222222','product','US',7999,'USD','rrp','2024-01-01T00:00:00Z')
-ON CONFLICT DO NOTHING;
-
---    Bundle in EU: RRP
-INSERT INTO pim_prices
-  (sellable_id, sellable_type, shipping_zone, price, currency, price_type, published_at)
-VALUES
-  ('44444444-4444-4444-8444-444444444444','bundle','EU',24999,'EUR','rrp','2024-01-01T00:00:00Z')
-ON CONFLICT DO NOTHING;
-
--- 5) Availability snapshots
---    P1 in EU: in stock
-INSERT INTO pim_availability
-  (sellable_id, sellable_type, shipping_zone, type, quantity, shipping_min, shipping_max, published_at)
-VALUES
-  ('11111111-1111-4111-8111-111111111111','product','EU','in_stock',5,1,3,'2024-01-01T00:00:00Z')
-ON CONFLICT DO NOTHING;
-
---    P2 in US: not available
-INSERT INTO pim_availability
-  (sellable_id, sellable_type, shipping_zone, type, quantity, shipping_min, shipping_max, published_at)
-VALUES
-  ('22222222-2222-4222-8222-222222222222','product','US','not_available',0,0,0,'2024-01-01T00:00:00Z')
-ON CONFLICT DO NOTHING;
-
---    Bundle in EU: in stock
-INSERT INTO pim_availability
-  (sellable_id, sellable_type, shipping_zone, type, quantity, shipping_min, shipping_max, published_at)
-VALUES
-  ('44444444-4444-4444-8444-444444444444','bundle','EU','in_stock',10,2,5,'2024-01-01T00:00:00Z')
-ON CONFLICT DO NOTHING;
