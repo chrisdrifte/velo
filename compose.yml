@@ -23,8 +23,15 @@ x-node-base: &node-base
 
 services:
   volumes_warmup:
-    image: busybox:1.36        
-    command: ["bash","-lc","npm ci && npx nx sync"]
+    image: node:22-alpine
+    working_dir: /workspace
+    env_file: .env.dev.local           
+    user: "${CUSTOM_UID:-1000}:${CUSTOM_GID:-1000}"
+    command: >
+      sh -lc "
+        npm ci &&
+        NX_DAEMON=false npx nx sync
+      "
     restart: "no"
     volumes:
       - .:/workspace:cached
@@ -387,7 +394,6 @@ services:
       APP: ${PIM_API}
       TYPE: nest
       PORT: ${PIM_API_PORT}
-      REDIS_KEY_PREFIX: "${PIM_API}:"
       NODE_ENV: production
       NODE_OPTIONS: ""
     depends_on:

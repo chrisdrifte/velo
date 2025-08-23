@@ -29,5 +29,8 @@ export default defineConfig(({ mode }) => {
       reportCompressedSize: true,
       commonjsOptions: { transformMixedEsModules: true },
     },
+    ssr: {
+      noExternal: ['@velo/puck-helpers'],
+    },
   };
 });
