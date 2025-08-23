@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7-labs
 
-FROM node:20-alpine AS base
+FROM node:22-alpine AS base
 WORKDIR /workspace
 
 RUN apk add --no-cache bash git openssh curl libc6-compat
@@ -67,7 +67,7 @@ ENV VITE_DOCS_URL=$VITE_DOCS_URL \
 RUN --mount=type=cache,target=/workspace/.nxcache,uid=1000,gid=1000 \
     NX_DAEMON=false NODE_ENV=production npx nx build ${APP} --configuration=${BUILD_CONFIGURATION} --verbose
 
-FROM node:20-alpine AS node-runner
+FROM node:22-alpine AS node-runner
 WORKDIR /app
 
 # extra tooling
@@ -99,7 +99,7 @@ ENV APP=${APP}
 
 COPY --chown=node:node --from=builder /workspace/apps/${APP}/dist/ /usr/share/nginx/html/
 
-FROM node:20-alpine AS ssr-runner
+FROM node:22-alpine AS ssr-runner
 WORKDIR /app
 
 # extra tooling
@@ -120,7 +120,7 @@ ENV NODE_ENV=production
 ENV NITRO_HOST=0.0.0.0 NITRO_PORT=3000
 CMD ["node", ".output/server/index.mjs"]
 
-FROM node:20-alpine AS script-runner
+FROM node:22-alpine AS script-runner
 WORKDIR /app
 
 # extra tooling
