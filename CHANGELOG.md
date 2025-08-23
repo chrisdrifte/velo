@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/chrisdrifte/velo/compare/v0.3.0...v0.4.0) (2025-08-23)
+
+
+### Features
+
+* **122:** Create a unified system for environment variables ([#127](https://github.com/chrisdrifte/velo/issues/127)) ([2096bf3](https://github.com/chrisdrifte/velo/commit/2096bf30158cbe467d407770d97794bad06fa5e7))
+
 ## [0.3.0](https://github.com/chrisdrifte/velo/compare/v0.2.0...v0.3.0) (2025-08-22)
 
 
