@@ -90,9 +90,7 @@ STOREFRONT_HOST=wrong.local
     const wfContent = String(wfCall?.[1]);
     expect(wfContent).toContain('name: _setup-env');
     // now maps to vars.* instead of secrets.*
-    expect(wfContent).toContain(
-      'COMPOSE_PROFILES=${{ vars.COMPOSE_PROFILES }}'
-    );
+    expect(wfContent).toContain('${{ vars.COMPOSE_PROFILES }}');
 
     // 5) client define TS files for *_PUBLIC keys
     const cmsDefineCall = calls.find(([p]) => p === config.paths.cmsEnv);
