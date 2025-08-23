@@ -10,11 +10,11 @@ declare namespace NodeJS {
     POSTGRES_PORT: string;
     POSTGRES_DB: string;
     POSTGRES_USER: string;
-    POSTGRES_PASSWORD: string;
+    POSTGRES_PASSWORD_SECRET: string;
     POSTGRES_DASHBOARD_URL_PUBLIC: string;
     RABBITMQ_DEFAULT_USER: string;
-    RABBITMQ_DEFAULT_PASS: string;
-    RABBITMQ_URL: string;
+    RABBITMQ_DEFAULT_PASS_SECRET: string;
+    RABBITMQ_URL_SECRET: string;
     RABBITMQ_DASHBOARD_URL_PUBLIC: string;
     REDIS_HOST: string;
     REDIS_PORT: string;

@@ -19,15 +19,15 @@ export const EnvSchema = z.object({
   POSTGRES_PORT: z.number().default(5432),
   POSTGRES_DB: z.string().default('velo'),
   POSTGRES_USER: z.string().default('velo'),
-  POSTGRES_PASSWORD: z.string().default('velo'),
+  POSTGRES_PASSWORD_SECRET: z.string().default('velo'),
   POSTGRES_DASHBOARD_URL_PUBLIC: z
     .url()
     .default('http://postgres.velo.localhost'),
 
   // RabbitMQ
   RABBITMQ_DEFAULT_USER: z.string().default('velo'),
-  RABBITMQ_DEFAULT_PASS: z.string().default('velo'),
-  RABBITMQ_URL: z.url().default('amqp://velo:velo@rabbitmq:5672'),
+  RABBITMQ_DEFAULT_PASS_SECRET: z.string().default('velo'),
+  RABBITMQ_URL_SECRET: z.url().default('amqp://velo:velo@rabbitmq:5672'),
   RABBITMQ_DASHBOARD_URL_PUBLIC: z
     .url()
     .default('http://rabbitmq.velo.localhost'),
