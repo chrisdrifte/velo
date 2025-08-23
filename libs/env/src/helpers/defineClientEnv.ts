@@ -1,4 +1,5 @@
 import { EnvSchema } from '../lib/env.js';
+import { ensureNodeEnv } from './ensureEnv.js';
 
 const DEFAULTS = EnvSchema.parse({}) as Record<string, unknown>;
 
@@ -65,6 +66,8 @@ function getSchemaKeys(): string[] {
  *   define: defineClientEnv("VITE_")
  */
 export function defineClientEnv(prefix = 'VITE_'): Record<string, string> {
+  ensureNodeEnv();
+
   const out: Record<string, string> = {};
   for (const key of getSchemaKeys()) {
     if (!key.endsWith('_PUBLIC')) continue;

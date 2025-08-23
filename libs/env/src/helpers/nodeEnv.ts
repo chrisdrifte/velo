@@ -1,5 +1,7 @@
 import { EnvSchema, type Env } from '../lib/env.js';
+import { ensureNodeEnv } from './ensureEnv.js';
 
+// Some node specific env may be passed in
 type ExtendedEnv = Env & {
   NODE_ENV: 'development' | 'production' | undefined;
   HOST: string | undefined;
@@ -25,21 +27,24 @@ function parseBoolean(input: string): boolean | null {
 
 /**
  * Typed Node-side env reader:
+ * - Validates the environment once (throws ZodError on first bad value).
  * - If process.env has a value, coerce it based on the schema's default type for the key.
  * - If no default exists (optional), return undefined when unset; when set, best-effort parse
  *   booleans/numbers, otherwise return the raw string.
  * - If unset, return the schema default (already correctly typed).
  */
 export function nodeEnv<K extends keyof ExtendedEnv>(key: K): ExtendedEnv[K] {
-  const raw = process.env[String(key)];
+  ensureNodeEnv();
+
+  const k = String(key);
+  const raw = process.env[k];
   const def = DEFAULTS[key];
 
   if (raw !== undefined && raw !== '') {
-    // When a default exists, its typeof tells us the intended base type.
     if (typeof def === 'number') {
       const n = parseNumber(raw);
       if (n !== null) return n as ExtendedEnv[K];
-      // If unparsable, fall back to default
+      // If unparsable, fall back to default (which could be undefined for non-number optionals)
       return def as ExtendedEnv[K];
     }
     if (typeof def === 'boolean') {

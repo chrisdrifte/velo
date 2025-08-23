@@ -1,4 +1,5 @@
 import { EnvSchema, type Env } from '../lib/env.js';
+import { ensureClientEnv, ensureNodeEnv } from './ensureEnv.js';
 
 const DEFAULTS = EnvSchema.parse({}) as Record<string, unknown>;
 
@@ -19,6 +20,12 @@ type MaybeVite = { env?: Record<string, string | undefined> };
 export function viteEnv<K extends keyof Env>(arg: ResolveArg<K>): string {
   // Avoid DOM typings; works in Node and browser.
   const isSSR = typeof (globalThis as GlobalWithWindow).window === 'undefined';
+
+  if (isSSR) {
+    ensureNodeEnv();
+  } else {
+    ensureClientEnv();
+  }
 
   const readProcess = (k: string): string => {
     const env = (globalThis as GlobalWithProcessEnv).process?.env;
