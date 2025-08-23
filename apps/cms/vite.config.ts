@@ -1,14 +1,14 @@
-import { defineClientEnv, nodeEnv } from '@velo/env';
-
 /// <reference types="vitest" />
+
+import { define } from './vite.env.gen.js';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 
-export default defineConfig(() => {
-  const host = nodeEnv('HOST') ?? '0.0.0.0';
-  const port = Number(nodeEnv('PORT') ?? 3000);
+export default defineConfig(({ mode }) => {
+  const host = process.env.HOST ?? '0.0.0.0';
+  const port = Number(process.env.PORT ?? 3000);
 
   return {
     base: '/',
@@ -24,7 +24,7 @@ export default defineConfig(() => {
       port,
       strictPort: true,
     },
-    define: defineClientEnv('VITE_'),
+    define: define(mode),
     plugins: [
       tanstackRouter({ target: 'react', autoCodeSplitting: true }), // before react
       react(),

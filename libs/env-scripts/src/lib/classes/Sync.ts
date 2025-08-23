@@ -196,11 +196,53 @@ export class Sync {
     await writeFile(config.paths.ghReusableSetupEnv, yml);
   }
 
+  /** Generate a precomputed Vite define map for *_PUBLIC keys (dev + prod). */
+  public async writeClientDefineTs() {
+    const schemaKeys = getSchemaKeys();
+    const publicKeys = schemaKeys.filter((k) => k.endsWith('_PUBLIC'));
+    const defaults = await this.getSchemaDefaults();
+
+    // read the env files we already (re)generated
+    const prodEnv = await readEnvFile(config.paths.envProdLocal);
+    const devEnv = await readEnvFile(config.paths.envDevLocal);
+
+    const buildDefine = (
+      envMap: Map<string, string>
+    ): Record<string, string> => {
+      const out: Record<string, string> = {};
+      for (const key of publicKeys) {
+        const val =
+          envMap.get(key) ??
+          toEnvString(defaults[key as keyof typeof defaults]);
+        // Vite define expects string *literals*, so values must be JSON.stringify-ed
+        out[`import.meta.env.VITE_${key}`] = JSON.stringify(val ?? '');
+      }
+      return out;
+    };
+
+    const prodDefine = buildDefine(prodEnv);
+    const devDefine = buildDefine(devEnv);
+
+    const ts = [
+      `// ${config.generatedBanner}`,
+      ` const prod = ${JSON.stringify(prodDefine, null, 2)} as const;`,
+      ` const dev = ${JSON.stringify(devDefine, null, 2)} as const;`,
+      `export const define = (mode: string) => mode === "production" ? prod : dev;`,
+      ``,
+    ].join('\n');
+
+    await fs.mkdir(config.paths.envTypesDir, { recursive: true });
+    await writeFile(config.paths.cmsEnv, ts);
+    await writeFile(config.paths.pimEnv, ts);
+    await writeFile(config.paths.storefrontEnv, ts);
+  }
+
   /** Full sync. */
   public async run(): Promise<void> {
     await this.writeProdEnv();
     await this.writeDevEnv();
     await this.writeProcessDts();
     await this.writeReusableWorkflow();
+    await this.writeClientDefineTs();
   }
 }

@@ -10,7 +10,7 @@ export const EnvSchema = z.object({
   CUSTOM_GID: z.string().default('1000'),
 
   // Traefik
-  TRAEFIK_DASHBOARD_URL: z.url().default('http://traefik.velo.localhost/'),
+  TRAEFIK_DASHBOARD_URL: z.url().default('http://traefik.velo.localhost'),
 
   // Postgres
   POSTGRES_HOST: z.string().default('postgres'),
@@ -18,19 +18,19 @@ export const EnvSchema = z.object({
   POSTGRES_DB: z.string().default('velo'),
   POSTGRES_USER: z.string().default('velo'),
   POSTGRES_PASSWORD: z.string().default('velo'),
-  POSTGRES_DASHBOARD_URL: z.url().default('http://postgres.velo.localhost/'),
+  POSTGRES_DASHBOARD_URL: z.url().default('http://postgres.velo.localhost'),
 
   // RabbitMQ
   RABBITMQ_DEFAULT_USER: z.string().default('velo'),
   RABBITMQ_DEFAULT_PASS: z.string().default('velo'),
   RABBITMQ_URL: z.url().default('amqp://velo:velo@rabbitmq:5672'),
-  RABBITMQ_DASHBOARD_URL: z.url().default('http://rabbitmq.velo.localhost/'),
+  RABBITMQ_DASHBOARD_URL: z.url().default('http://rabbitmq.velo.localhost'),
 
   // Redis
   REDIS_HOST: z.string().default('redis'),
   REDIS_PORT: z.number().default(6379),
   REDIS_URL: z.url().default('redis://redis:6379'),
-  REDIS_DASHBOARD_URL: z.url().default('http://redis.velo.localhost/'),
+  REDIS_DASHBOARD_URL: z.url().default('http://redis.velo.localhost'),
 
   // Redis Insight
   RI_REDIS_ALIAS: z.string().default('velo'),
@@ -43,14 +43,14 @@ export const EnvSchema = z.object({
   DOCS: z.string().default('docs'),
   DOCS_HOST: z.string().default('docs.velo.localhost'),
   DOCS_PORT: z.number().default(3000),
-  DOCS_URL_PUBLIC: z.url().default('http://docs.velo.localhost/'),
+  DOCS_URL_PUBLIC: z.url().default('http://docs.velo.localhost'),
   NO_WATCH_DOCS: z.coerce.boolean().optional(),
 
   // CMS
   CMS: z.string().default('cms'),
   CMS_HOST: z.string().default('cms.velo.localhost'),
   CMS_PORT: z.number().default(3001),
-  CMS_URL_PUBLIC: z.url().default('http://cms.velo.localhost/'),
+  CMS_URL_PUBLIC: z.url().default('http://cms.velo.localhost'),
   CMS_URL_INTERNAL: z.url().default('http://cms:3001'),
   NO_WATCH_CMS: z.coerce.boolean().optional(),
 
@@ -58,7 +58,7 @@ export const EnvSchema = z.object({
   CMS_API: z.string().default('cms-api'),
   CMS_API_HOST: z.string().default('cms-api.velo.localhost'),
   CMS_API_PORT: z.number().default(3002),
-  CMS_API_URL_PUBLIC: z.url().default('http://cms-api.velo.localhost/'),
+  CMS_API_URL_PUBLIC: z.url().default('http://cms-api.velo.localhost'),
   CMS_API_URL_INTERNAL: z.url().default('http://cms-api:3002'),
   NO_WATCH_CMS_API: z.coerce.boolean().optional(),
 
@@ -66,7 +66,7 @@ export const EnvSchema = z.object({
   PIM: z.string().default('pim'),
   PIM_HOST: z.string().default('pim.velo.localhost'),
   PIM_PORT: z.number().default(3003),
-  PIM_URL_PUBLIC: z.url().default('http://pim.velo.localhost/'),
+  PIM_URL_PUBLIC: z.url().default('http://pim.velo.localhost'),
   PIM_URL_INTERNAL: z.url().default('http://pim:3003'),
   NO_WATCH_PIM: z.coerce.boolean().optional(),
 
@@ -74,7 +74,7 @@ export const EnvSchema = z.object({
   PIM_API: z.string().default('pim-api'),
   PIM_API_HOST: z.string().default('pim-api.velo.localhost'),
   PIM_API_PORT: z.number().default(3004),
-  PIM_API_URL_PUBLIC: z.url().default('http://pim-api.velo.localhost/'),
+  PIM_API_URL_PUBLIC: z.url().default('http://pim-api.velo.localhost'),
   PIM_API_URL_INTERNAL: z.url().default('http://pim-api:3004'),
   NO_WATCH_PIM_API: z.coerce.boolean().optional(),
 
@@ -82,7 +82,7 @@ export const EnvSchema = z.object({
   STOREFRONT: z.string().default('storefront'),
   STOREFRONT_HOST: z.string().default('velo.localhost'),
   STOREFRONT_PORT: z.number().default(3005),
-  STOREFRONT_URL_PUBLIC: z.url().default('http://velo.localhost/'),
+  STOREFRONT_URL_PUBLIC: z.url().default('http://velo.localhost'),
   STOREFRONT_URL_INTERNAL: z.url().default('http://storefront:3005'),
   NO_WATCH_STOREFRONT: z.coerce.boolean().optional(),
 
@@ -92,7 +92,7 @@ export const EnvSchema = z.object({
   STOREFRONT_API_PORT: z.number().default(3006),
   STOREFRONT_API_URL_PUBLIC: z
     .url()
-    .default('http://storefront-api.velo.localhost/'),
+    .default('http://storefront-api.velo.localhost'),
   STOREFRONT_API_URL_INTERNAL: z.url().default('http://storefront-api:3006'),
   NO_WATCH_STOREFRONT_API: z.coerce.boolean().optional(),
 
