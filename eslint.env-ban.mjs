@@ -1,7 +1,7 @@
 export const eslintEnvBan = [
   {
     files: ['**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}'],
-    ignores: ['**/vite.config.*'],
+    ignores: ['**/*.config.*'],
     rules: {
       // Ban direct process.env
       'no-restricted-properties': [

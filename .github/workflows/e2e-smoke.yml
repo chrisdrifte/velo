@@ -78,15 +78,7 @@ jobs:
         run: |
           docker compose --env-file .env --profile infra --profile ci up -d
 
-      - name: Wait for services
-        run: |
-          curl -fsS --retry 40 --retry-delay 2 --retry-all-errors http://cms-api.velo.localhost
-          curl -fsS --retry 40 --retry-delay 2 --retry-all-errors http://cms.velo.localhost
-
       - name: Run Playwright E2E @smoke tests
-        env:
-          CMS_URL: http://cms.velo.localhost
-          CMS_API_URL: http://cms-api.velo.localhost
         run: |
           npx playwright test -c apps/tests/playwright.config.ts --grep "@smoke"
 
