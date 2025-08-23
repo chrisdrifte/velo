@@ -44,16 +44,19 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Write .env from base64
+      - name: Download .env from setup-env
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.setup-env.outputs.artifact_name }}
+          path: ${{ github.workspace }}
+
+      - name: Place .env
+        shell: bash
         run: |
-          DOTENV_B64='${{ needs.setup-env.outputs.dotenv_b64 }}'
-          if [ -z "$DOTENV_B64" ]; then
-            echo "::error ::setup-env returned empty dotenv_b64 (was the job skipped?)"
-            exit 1
-          fi
-          printf '%s' "$DOTENV_B64" | base64 -d > .env
-          # quick check
-          head -n 5 .env | sed -E 's/(=.*)/=<redacted>/' || true
+          set -euo pipefail
+          test -f dotenv.env || { echo "::error ::dotenv.env not found"; ls -la; exit 1; }
+          mv dotenv.env .env
+          head -n 5 .env || true   # quick sanity peek (no secrets if your first 5 aren’t)
 
       - name: Install deps
         run: npm ci
