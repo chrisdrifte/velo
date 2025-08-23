@@ -44,21 +44,6 @@ jobs:
           node-version: 22
           cache: npm
 
-      - uses: actions/cache@v4
-        with:
-          path: .nx/cache
-          key: ${{ runner.os }}-nx-${{ hashFiles('**/package-lock.json', '**/nx.json', '**/project.json', '**/tsconfig*.json') }}
-          restore-keys: ${{ runner.os }}-nx-
-
-      - uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-pw-${{ hashFiles('**/package-lock.json') }}
-          restore-keys: ${{ runner.os }}-pw-
-
-      - name: Install deps
-        run: npm ci
-
       - name: Write .env
         run: |
           DOTENV="${{ needs.setup-env.outputs.dotenv }}"
@@ -67,6 +52,9 @@ jobs:
             exit 1
           fi
           printf '%s\n' "$DOTENV" > .env
+
+      - name: Install deps
+        run: npm ci
 
       - name: Set up docker
         run: |
