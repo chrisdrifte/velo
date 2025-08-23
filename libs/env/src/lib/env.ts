@@ -10,7 +10,9 @@ export const EnvSchema = z.object({
   CUSTOM_GID: z.string().default('1000'),
 
   // Traefik
-  TRAEFIK_DASHBOARD_URL: z.url().default('http://traefik.velo.localhost'),
+  TRAEFIK_DASHBOARD_URL_PUBLIC: z
+    .url()
+    .default('http://traefik.velo.localhost'),
 
   // Postgres
   POSTGRES_HOST: z.string().default('postgres'),
@@ -18,19 +20,23 @@ export const EnvSchema = z.object({
   POSTGRES_DB: z.string().default('velo'),
   POSTGRES_USER: z.string().default('velo'),
   POSTGRES_PASSWORD: z.string().default('velo'),
-  POSTGRES_DASHBOARD_URL: z.url().default('http://postgres.velo.localhost'),
+  POSTGRES_DASHBOARD_URL_PUBLIC: z
+    .url()
+    .default('http://postgres.velo.localhost'),
 
   // RabbitMQ
   RABBITMQ_DEFAULT_USER: z.string().default('velo'),
   RABBITMQ_DEFAULT_PASS: z.string().default('velo'),
   RABBITMQ_URL: z.url().default('amqp://velo:velo@rabbitmq:5672'),
-  RABBITMQ_DASHBOARD_URL: z.url().default('http://rabbitmq.velo.localhost'),
+  RABBITMQ_DASHBOARD_URL_PUBLIC: z
+    .url()
+    .default('http://rabbitmq.velo.localhost'),
 
   // Redis
   REDIS_HOST: z.string().default('redis'),
   REDIS_PORT: z.number().default(6379),
   REDIS_URL: z.url().default('redis://redis:6379'),
-  REDIS_DASHBOARD_URL: z.url().default('http://redis.velo.localhost'),
+  REDIS_DASHBOARD_URL_PUBLIC: z.url().default('http://redis.velo.localhost'),
 
   // Redis Insight
   RI_REDIS_ALIAS: z.string().default('velo'),

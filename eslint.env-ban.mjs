@@ -1,6 +1,7 @@
 export const eslintEnvBan = [
   {
     files: ['**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}'],
+    ignores: ['**/vite.config.*'],
     rules: {
       // Ban direct process.env
       'no-restricted-properties': [
@@ -20,16 +21,6 @@ export const eslintEnvBan = [
           message: 'Use @velo/env instead of import.meta.env.',
         },
       ],
-    },
-  },
-];
-
-export const eslintEnvBanOff = [
-  {
-    files: ['**/*'],
-    rules: {
-      'no-restricted-properties': 'off',
-      'no-restricted-syntax': 'off',
     },
   },
 ];

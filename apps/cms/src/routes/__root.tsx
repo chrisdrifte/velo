@@ -90,18 +90,18 @@ function RootComponent() {
       currentLanguage={currentLanguage}
       devLinks={[
         {
-          url: viteEnv('TRAEFIK_DASHBOARD_URL'),
+          url: viteEnv('TRAEFIK_DASHBOARD_URL_PUBLIC'),
           label: 'Traefik',
         },
         {
-          url: viteEnv('POSTGRES_DASHBOARD_URL'),
+          url: viteEnv('POSTGRES_DASHBOARD_URL_PUBLIC'),
           label: 'Postgres',
         },
         {
-          url: viteEnv('RABBITMQ_DASHBOARD_URL'),
+          url: viteEnv('RABBITMQ_DASHBOARD_URL_PUBLIC'),
           label: 'RabbitMQ',
         },
-        { url: viteEnv('REDIS_DASHBOARD_URL'), label: 'Redis' },
+        { url: viteEnv('REDIS_DASHBOARD_URL_PUBLIC'), label: 'Redis' },
       ]}
       docsLink={{ url: viteEnv('DOCS_URL_PUBLIC'), label: 'Docs' }}
       onLogoClick={() => {

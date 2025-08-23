@@ -24,7 +24,7 @@ x-node-base: &node-base
 services:
   volumes_warmup:
     image: busybox:1.36        
-    command: ["sh","-c","true"]
+    command: ["bash","-lc","npm ci && npx nx sync"]
     restart: "no"
     volumes:
       - .:/workspace:cached

@@ -1,4 +1,4 @@
 import baseConfig from '../../eslint.config.mjs';
-import { eslintEnvBanOff } from '../../eslint.env-ban.mjs';
+import { eslintTests } from '../../eslint.tests.mjs';
 
-export default [...baseConfig, ...eslintEnvBanOff];
+export default [...baseConfig, ...eslintTests];
