@@ -66,6 +66,9 @@ jobs:
       - name: Install deps
         run: npm ci
 
+      - name: Build env
+        run: NX_DAEMON=false NODE_ENV=production npx nx build env
+
       - name: Set up docker
         run: |
           docker network create monitoring
