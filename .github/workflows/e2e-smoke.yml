@@ -44,14 +44,16 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Write .env
+      - name: Write .env from base64
         run: |
-          DOTENV="${{ needs.setup-env.outputs.dotenv }}"
-          if [ -z "$DOTENV" ]; then
-            echo "::error ::setup-env produced no output"
+          DOTENV_B64='${{ needs.setup-env.outputs.dotenv_b64 }}'
+          if [ -z "$DOTENV_B64" ]; then
+            echo "::error ::setup-env returned empty dotenv_b64 (was the job skipped?)"
             exit 1
           fi
-          printf '%s\n' "$DOTENV" > .env
+          printf '%s' "$DOTENV_B64" | base64 -d > .env
+          # quick check
+          head -n 5 .env | sed -E 's/(=.*)/=<redacted>/' || true
 
       - name: Install deps
         run: npm ci
