@@ -1,57 +1,27 @@
 ---
-sidebar_position: 2
+sidebar_position: 3
 ---
 
 # Architecture
 
-## Project structure
+The codebase is organised into a monorepo of apps and libs. Apps are buildable applications which are run within docker containers. Libs provide code that can be shared between apps.
 
-Velo is an [nx monorepo](https://nx.dev/) that uses [vite](https://vite.dev/) for
-client bundling, and [webpack](https://webpack.js.org/) for server builds. Whenever
-possible, esm bundles are preferred over commonjs.
+## Apps
 
-## Infrastructure
+Relationships between apps and libs can be easily understood via their prefixes. For example, the "storefront" app is a frontend application; storefront-api is an http server; storefront-worker is a node application which consumes and emit events.
 
-### [Traefik](http://traefik.velo.localhost/)
+Velo maintains a simple dependency graph between services by enforcing a simple rule: two apps can only talk directly to each other if they share a prefix. For example, storefront can talk to storefront-api, but not cms-api. In order to move data from the cms to the storefront, it must be emitted as an event by cms-api, which is then picked up by storefront-worker.
 
-Reverse proxy/ingress for development environment.
+This rule extends to storage services: all services share the same redis and postgres instances: however, they may only access tables and keys if they share a prefix. For example, storefront can acccess storefront_pages, but not cms_pages.
 
-### [Postgres](http://postgres.velo.localhost/)
+The only exception to this rule are services with the suffix "service". For example, product-data-service can be accessed freely. All "-service" apps are limited to providing read-only access to data.
 
-SQL database. Used by api services to store long-lived data.
+## Libs
 
-```env
-POSTGRES_HOST=postgres
-POSTGRES_PORT=5432
-POSTGRES_DB=velo
-POSTGRES_USER=velo
-POSTGRES_PASSWORD_SECRET=velo
-```
+Libs contain code that is meant to be shared between apps. Nevertheless, a similar set of prefixes are used to organize libs. For example, the "i18n" lib contains the agnostic core functionality for internationalization; the "i18n-config" lib contains dev-editable config; "i18n-react" provides adaptors for using i18n features within the react framework; and "i18n-scripts" provides the source code for using i18n features within a command line interface.
 
-Data is seeded automatically during start up. Seed data is defined in `/apps/db/src/seed`.
+# External dependencies
 
-Migrations are handled by adding data to `/apps/db/src/migrations` and then
-running `npm run db-migrate`.
+Some services are provided via a third-party vendor. Whenever possible, a vendor who provides an open-source, self-hosted version of their software is preferred, so that emulation within the development environment is not necessary.
 
-Reset the database to the default seeded state with
-`npm run db-reset`.
-
-### [RabbitMQ](http://rabbitmq.velo.localhost/)
-
-Events broker. Used by api services to talk to one another in a decoupled manner.
-
-```env
-RABBITMQ_DEFAULT_USER=velo
-RABBITMQ_DEFAULT_PASS_SECRET=velo
-RABBITMQ_URL_SECRET=amqp://velo:velo@rabbitmq:5672
-```
-
-### [Redis](http://redis.velo.localhost/)
-
-Cache. Used by api services to store short-lived data.
-
-```env
-REDIS_HOST=redis
-REDIS_PORT=6379
-REDIS_URL=redis://redis:6379
-```
+External dependencies are found in the `/vendor` directory, often as git submodules, and are initialised and run seperately from the first-party code.

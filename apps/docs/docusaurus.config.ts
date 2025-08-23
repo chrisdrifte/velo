@@ -64,8 +64,18 @@ const config: Config = {
           position: 'left',
         },
         {
+          href: '/docs/how-to',
+          label: 'How to',
+          position: 'left',
+        },
+        {
           href: '/docs/arch',
           label: 'Architecture',
+          position: 'left',
+        },
+        {
+          href: '/docs/cross-domain',
+          label: 'Cross-domain',
           position: 'left',
         },
         {
