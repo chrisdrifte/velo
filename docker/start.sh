@@ -15,20 +15,20 @@ INSPECT="${INSPECT:-false}"             # false | true | brk
 INSPECT_PORT="${INSPECT_PORT:-9229}"
 RESET_NX="${RESET_NX:-true}"           # rarely needed; default off
 
-# --- Watch mode: read WATCH_<APP> (cms -> WATCH_CMS, cms-api -> WATCH_CMS_API), or fallback to WATCH / WATCH_DEFAULT
-WATCH_DEFAULT="${WATCH_DEFAULT:-true}"
+# --- Watch mode: read NO_WATCH_<APP> (cms -> NO_WATCH_CMS, cms-api -> NO_WATCH_CMS_API), or fallback to WATCH / NO_WATCH_DEFAULT
+NO_WATCH_DEFAULT="${NO_WATCH_DEFAULT:-false}"
 
 bool() {
   case "${1:-}" in 1|true|TRUE|yes|on|y) echo true ;; *) echo false ;; esac
 }
 
-resolve_watch() {
+resolve_no_watch() {
   local key="${APP^^}"; key="${key//[^A-Z0-9]/_}"
-  local var="WATCH_${key}"
-  bool "${!var:-${WATCH:-${WATCH_DEFAULT}}}"
+  local var="NO_WATCH_${key}"
+  bool "${!var:-${WATCH:-${NO_WATCH_DEFAULT}}}"
 }
 
-WATCH_MODE="$(resolve_watch)"
+NO_WATCH_MODE="$(resolve_no_watch)"
 
 log() { printf "[start.sh] %s\n" "$*"; }
 
@@ -64,7 +64,7 @@ setup_nx_state() {
   chmod -R 0777 "${base}" 2>/dev/null || true
 
   # Daemon is required for Nest in watch mode; otherwise keep it off.
-  if [ "${TYPE}" = "nest" ] && [ "${WATCH_MODE}" = "true" ]; then
+  if [[ "$TYPE" == "nest" && "${NO_WATCH_MODE:-}" != "true" ]]; then
     export NX_DAEMON=true
   else
     export NX_DAEMON=false
@@ -167,12 +167,12 @@ run_prod() {
 }
 
 main() {
-  log "APP=${APP} TYPE=${TYPE} WATCH=$WATCH_MODE → mode=$([ "${WATCH_MODE}" = "true" ] && echo dev || echo prod)"
+  log "APP=${APP} TYPE=${TYPE} NO_WATCH=$NO_WATCH_MODE → mode=$([ "${NO_WATCH_MODE}" != "true" ] && echo dev || echo prod)"
   ensure_deps
   setup_nx_state
   nx_reset_if_requested
   trap 'exit 0' TERM INT
-  if [ "${WATCH_MODE}" = "true" ]; then run_dev; else run_prod; fi
+  if [ "${NO_WATCH_MODE}" != "true" ]; then run_dev; else run_prod; fi
 }
 
 main "$@"

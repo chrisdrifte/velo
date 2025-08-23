@@ -63,3 +63,7 @@ test-output
 storybook-static
 
 *.log
+
+# Env codegen
+/.env.production.local
+/.env.dev.local

@@ -6,17 +6,17 @@
     "prepare": "husky",
     "docs": "nx start docs",
     "init": "bash scripts/init.sh",
-    "start": "docker compose --env-file .env --profile infra --profile prod up",
-    "build": "docker compose --env-file .env build",
-    "dev": "docker compose --env-file .env --profile infra --profile tools --profile dev --profile nest --profile csr --profile ssr up",
+    "start": "docker compose --env-file .env.production.local --profile infra --profile prod up",
+    "build": "docker compose --env-file .env.dev.local build",
+    "dev": "docker compose --env-file .env.dev.local --profile infra --profile tools --profile dev --profile nest --profile csr --profile ssr up",
     "stop": "docker compose down",
     "lint": "nx run-many -t=lint",
     "typecheck": "nx run-many -t=typecheck",
     "test": "nx run-many -t=test",
     "qa": "nx run-many -t=lint,typecheck,test",
-    "db-reset": "docker compose down -v postgres && docker compose up --build --force-recreate --abort-on-container-exit db-migrate",
-    "db-migrate": "docker compose up --build --force-recreate --abort-on-container-exit db-migrate",
-    "sync": "nx sync && nx sync-up i18n-scripts"
+    "db-reset": "docker compose --env-file .env.dev.local down -v postgres && docker compose --env-file .env.dev.local up --build --force-recreate --abort-on-container-exit db-migrate",
+    "db-migrate": "docker compose --env-file .env.dev.local up --build --force-recreate --abort-on-container-exit db-migrate",
+    "sync": "nx sync && nx run i18n-scripts:sync-up && nx run env-scripts:sync"
   },
   "private": true,
   "devDependencies": {
@@ -60,6 +60,7 @@
     "@types/pg": "^8.15.5",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@typescript-eslint/parser": "^8.40.0",
     "@vitejs/plugin-react": "^4.7.0",
     "@vitest/coverage-v8": "^3.0.5",
     "@vitest/ui": "^3.0.0",
@@ -71,6 +72,7 @@
     "eslint-plugin-playwright": "^1.6.2",
     "eslint-plugin-react": "7.35.0",
     "eslint-plugin-react-hooks": "5.0.0",
+    "eslint-plugin-storybook": "9.1.3",
     "jiti": "2.4.2",
     "jsdom": "~22.1.0",
     "jsonc-eslint-parser": "^2.1.0",
@@ -86,15 +88,12 @@
     "vite": "^6.3.5",
     "vite-tsconfig-paths": "^5.1.4",
     "vitest": "^3.0.0",
-    "webpack-cli": "^5.1.4",
-    "eslint-plugin-storybook": "9.1.3"
+    "webpack-cli": "^5.1.4"
   },
-  "workspaces": {
-    "packages": [
-      "apps/*",
-      "libs/*"
-    ]
-  },
+  "workspaces": [
+    "apps/*",
+    "libs/*"
+  ],
   "packageManager": "npm@10.8.2",
   "dependencies": {
     "@docusaurus/core": "3.8.1",

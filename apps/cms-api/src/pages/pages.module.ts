@@ -7,6 +7,7 @@ import { PagesService } from './pages.service';
 import { RABBIT_CLIENT } from './rabbit.tokens';
 import { RabbitClient } from '@velo/rabbitmq';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { nodeEnv } from '@velo/env';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Page, PageRoute])],
@@ -15,8 +16,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
     {
       provide: RABBIT_CLIENT,
       useFactory: (): RabbitClient => {
-        const url = process.env.RABBITMQ_URL;
-        if (!url) throw new Error('RABBITMQ_URL is not set');
+        const url = nodeEnv('RABBITMQ_URL');
         const client = new RabbitClient(url);
 
         // kick off a background connect with simple backoff, but do NOT await

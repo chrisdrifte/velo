@@ -18,10 +18,10 @@ import { PagePreviewButton } from '../components/PagePreviewButton';
 import { QueryClient } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
-import { env } from '../env';
 import puckCss from '@measured/puck/puck.css?url';
 import tailwindCss from '../styles/tailwind.css?url';
 import { useState } from 'react';
+import { viteEnv } from '@velo/env';
 
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
@@ -82,32 +82,28 @@ function RootComponent() {
     <AdminLayout
       contextNav={getContextNav()}
       scopeLinks={[
-        { url: env.required('VITE_CMS_URL'), label: 'CMS' },
-        { url: env.required('VITE_PIM_URL'), label: 'PIM' },
-        { url: env.required('VITE_STOREFRONT_URL'), label: 'Storefront' },
+        { url: viteEnv('CMS_URL_PUBLIC'), label: 'CMS' },
+        { url: viteEnv('PIM_URL_PUBLIC'), label: 'PIM' },
+        { url: viteEnv('STOREFRONT_URL_PUBLIC'), label: 'Storefront' },
       ]}
       currentScopeLabel="CMS"
       currentLanguage={currentLanguage}
-      devLinks={
-        env.optional('VITE_IS_DEV')
-          ? [
-              {
-                url: env.required('VITE_TRAEFIK_DASHBOARD_URL'),
-                label: 'Traefik',
-              },
-              {
-                url: env.required('VITE_POSTGRES_DASHBOARD_URL'),
-                label: 'Postgres',
-              },
-              {
-                url: env.required('VITE_RABBITMQ_DASHBOARD_URL'),
-                label: 'RabbitMQ',
-              },
-              { url: env.required('VITE_REDIS_DASHBOARD_URL'), label: 'Redis' },
-            ]
-          : undefined
-      }
-      docsLink={{ url: env.required('VITE_DOCS_URL'), label: 'Docs' }}
+      devLinks={[
+        {
+          url: viteEnv('TRAEFIK_DASHBOARD_URL_PUBLIC'),
+          label: 'Traefik',
+        },
+        {
+          url: viteEnv('POSTGRES_DASHBOARD_URL_PUBLIC'),
+          label: 'Postgres',
+        },
+        {
+          url: viteEnv('RABBITMQ_DASHBOARD_URL_PUBLIC'),
+          label: 'RabbitMQ',
+        },
+        { url: viteEnv('REDIS_DASHBOARD_URL_PUBLIC'), label: 'Redis' },
+      ]}
+      docsLink={{ url: viteEnv('DOCS_URL_PUBLIC'), label: 'Docs' }}
       onLogoClick={() => {
         navigate({ to: '/' });
       }}

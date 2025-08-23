@@ -26,6 +26,7 @@
     "src/**/*.test.js",
     "src/**/*.spec.jsx",
     "src/**/*.test.jsx",
+    "vite.env.gen.ts",
     "vite.config.ts",
     "vite.config.mts",
     "vitest.config.ts",
@@ -52,7 +53,10 @@
       "path": "../../libs/internal-layouts/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/helpers/tsconfig.lib.json"
+      "path": "../../libs/env/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/puck-helpers/tsconfig.lib.json"
     }
   ]
 }

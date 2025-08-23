@@ -4,7 +4,6 @@ import { CmsApi } from './cmsApi';
 import { CmsHomeScreen } from '../screens/CmsHomeScreen';
 import { CmsPageEditScreen } from '../screens/CmsPageEditScreen';
 import { CmsPagePreviewScreen } from '../screens/CmsPagePreviewScreen';
-import { env } from '../config/env';
 
 export type Urls = { ui: string; api: string };
 
@@ -18,7 +17,12 @@ export type Fixtures = {
 
 export const cmsTest = base.extend<Fixtures>({
   urls: async ({}, use) => {
-    await use({ ui: env.CMS_URL, api: env.CMS_API_URL });
+    const { nodeEnv } = await import('@velo/env');
+
+    await use({
+      ui: nodeEnv('CMS_URL_PUBLIC'),
+      api: nodeEnv('CMS_API_URL_PUBLIC'),
+    });
   },
 
   api: async ({ request, urls }, use) => {

@@ -8,7 +8,7 @@ export function createRouter() {
 
   const router = createTanStackRouter({
     routeTree,
-    basepath: import.meta.env.VITE_BASE_PATH ?? '/',
+    basepath: '/',
     context: { queryClient },
     defaultPreload: 'intent',
   });

@@ -40,12 +40,14 @@
         "libs/helpers/*",
         "libs/nest-helpers/*",
         "libs/pg-helpers/*",
+        "libs/puck-helpers/*",
         "libs/puck-config/*",
         "libs/i18n-config/*",
         "libs/i18n/*",
         "libs/tracker/*",
         "libs/rabbitmq/*",
-        "libs/cms-events/*"
+        "libs/cms-events/*",
+        "libs/env-types/*"
       ]
     },
     {
@@ -110,12 +112,14 @@
         "libs/helpers/*",
         "libs/nest-helpers/*",
         "libs/pg-helpers/*",
+        "libs/puck-helpers/*",
         "libs/puck-config/*",
         "libs/i18n-config/*",
         "libs/i18n/*",
         "libs/tracker/*",
         "libs/rabbitmq/*",
-        "libs/cms-events/*"
+        "libs/cms-events/*",
+        "libs/env-types/*"
       ],
       "options": {
         "typecheck": {

@@ -1,17 +1,17 @@
 /// <reference types="vitest" />
+
+import { define } from './vite.env.gen.js';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 
-export default defineConfig(() => {
-  const rawBase = process.env.BASE_PATH || '/';
-  const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+export default defineConfig(({ mode }) => {
   const host = process.env.HOST ?? '0.0.0.0';
   const port = Number(process.env.PORT ?? 3000);
 
   return {
-    base,
+    base: '/',
     root: __dirname,
     cacheDir: '../../node_modules/.vite/apps/pim',
     server: {
@@ -24,9 +24,7 @@ export default defineConfig(() => {
       port,
       strictPort: true,
     },
-    define: {
-      'import.meta.env.VITE_BASE_PATH': JSON.stringify(base),
-    },
+    define: define(mode),
     plugins: [
       tanstackRouter({ target: 'react', autoCodeSplitting: true }), // before react
       react(),

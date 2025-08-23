@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 
 export default defineConfig(() => ({
   root: __dirname,
-  cacheDir: '../../node_modules/.vite/libs/helpers',
+  cacheDir: '../../node_modules/.vite/libs/nest-helpers',
   plugins: [],
   // Uncomment this if you are using workers.
   // worker: {

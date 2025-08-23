@@ -26,6 +26,7 @@
     "src/**/*.test.js",
     "src/**/*.spec.jsx",
     "src/**/*.test.jsx",
+    "vite.env.gen.ts",
     "vite.config.ts",
     "vite.config.mts",
     "vitest.config.ts",
@@ -36,6 +37,9 @@
   ],
   "include": ["src/**/*.js", "src/**/*.jsx", "src/**/*.ts", "src/**/*.tsx"],
   "references": [
+    {
+      "path": "../../libs/env/tsconfig.lib.json"
+    },
     {
       "path": "../../libs/i18n/tsconfig.lib.json"
     },

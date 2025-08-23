@@ -9,7 +9,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  e2e:
+  setup-env:
     if: >
       startsWith(github.event.pull_request.head.ref, 'release-please--')
       || contains(github.event.pull_request.labels.*.name, 'autorelease: pending')
@@ -17,7 +17,15 @@ jobs:
       || github.actor == 'release-please[bot]'
       || github.actor == 'github-actions[bot]'
 
+    uses: ./.github/workflows/_setup-env.yml
+    with:
+      environment: test
+
+  e2e:
+    needs: setup-env
+    environment: test
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -43,92 +51,9 @@ jobs:
       - name: Install deps
         run: npm ci
 
-      - name: Create .env for Compose
+      - name: Write .env from setup-env output
         run: |
-          cat > .env <<'ENV'
-          COMPOSE_PROFILES=infra,ci
-          COMPOSE_PROJECT_NAME=velo
-
-          CUSTOM_UID=1000
-          CUSTOM_GID=1000
-
-          TRAEFIK_DASHBOARD_URL=http://traefik.velo.localhost/
-
-          POSTGRES_HOST=postgres
-          POSTGRES_PORT=5432
-          POSTGRES_DB=velo
-          POSTGRES_USER=velo
-          POSTGRES_PASSWORD=velo
-
-          POSTGRES_DASHBOARD_URL=http://postgres.velo.localhost/
-
-          RABBITMQ_DEFAULT_USER=velo
-          RABBITMQ_DEFAULT_PASS=velo
-          RABBITMQ_URL=amqp://velo:velo@rabbitmq:5672
-
-          RABBITMQ_DASHBOARD_URL=http://rabbitmq.velo.localhost/
-
-          REDIS_HOST=redis
-          REDIS_PORT=6379
-          REDIS_URL=redis://redis:6379
-
-          REDIS_DASHBOARD_URL=http://redis.velo.localhost/
-
-          RI_REDIS_ALIAS=velo
-          RI_REDIS_HOST=redis
-          RI_REDIS_PORT=6379
-          RI_ACCEPT_TERMS_AND_CONDITIONS=true
-          RI_DATABASE_MANAGEMENT=false
-
-          DOCS=docs
-          DOCS_HOST=docs.velo.localhost
-          DOCS_PORT=3000
-          DOCS_URL_PUBLIC=http://docs.velo.localhost/
-
-          CMS=cms
-          CMS_HOST=cms.velo.localhost
-          CMS_PORT=3001
-          CMS_URL_PUBLIC=http://cms.velo.localhost/
-          CMS_URL_DOCKER_DEV=http://cms-dev:3001
-          CMS_URL_DOCKER=http://cms:3001
-
-          CMS_API=cms-api
-          CMS_API_HOST=cms-api.velo.localhost
-          CMS_API_PORT=3002
-          CMS_API_URL_PUBLIC=http://cms-api.velo.localhost/
-          CMS_API_URL_DOCKER_DEV=http://cms-api-dev:3002
-          CMS_API_URL_DOCKER=http://cms-api:3002
-
-          PIM=pim
-          PIM_HOST=pim.velo.localhost
-          PIM_PORT=3003
-          PIM_URL_PUBLIC=http://pim.velo.localhost/
-          PIM_URL_DOCKER_DEV=http://pim-dev:3003
-          PIM_URL_DOCKER=http://pim:3003
-
-          PIM_API=pim-api
-          PIM_API_HOST=pim-api.velo.localhost
-          PIM_API_PORT=3004
-          PIM_API_URL_PUBLIC=http://pim-api.velo.localhost/
-          PIM_API_URL_DOCKER_DEV=http://pim-api-dev:3004
-          PIM_API_URL_DOCKER=http://pim-api:3004
-
-          STOREFRONT=storefront
-          STOREFRONT_HOST=velo.localhost
-          STOREFRONT_PORT=3005
-          STOREFRONT_URL_PUBLIC=http://velo.localhost/
-          STOREFRONT_URL_DOCKER_DEV=http://storefront-dev:3005
-          STOREFRONT_URL_DOCKER=http://storefront:3005
-
-          STOREFRONT_API=storefront-api
-          STOREFRONT_API_HOST=storefront-api.velo.localhost
-          STOREFRONT_API_PORT=3006
-          STOREFRONT_API_URL_PUBLIC=http://storefront-api.velo.localhost/
-          STOREFRONT_API_URL_DOCKER_DEV=http://storefront-api-dev:3006
-          STOREFRONT_API_URL_DOCKER=http://storefront-api:3006
-
-          STOREFRONT_WORKER=storefront-worker
-          ENV
+          printf "%s\n" "${{ needs.setup-env.outputs.dotenv }}" > .env
 
       - name: Set up docker
         run: |
@@ -144,8 +69,8 @@ jobs:
 
       - name: Wait for services
         run: |
-          curl -fsS --retry 40 --retry-delay 2 --retry-all-errors http://cms-api.velo.localhost/
-          curl -fsS --retry 40 --retry-delay 2 --retry-all-errors http://cms.velo.localhost/
+          curl -fsS --retry 40 --retry-delay 2 --retry-all-errors http://cms-api.velo.localhost
+          curl -fsS --retry 40 --retry-delay 2 --retry-all-errors http://cms.velo.localhost
 
       - name: Run Playwright E2E @smoke tests
         env:

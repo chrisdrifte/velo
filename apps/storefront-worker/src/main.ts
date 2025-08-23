@@ -1,16 +1,16 @@
 import { RabbitClient } from '@velo/rabbitmq';
 import { StorefrontApiClient } from './classes/StorefrontApiClient.js';
-import { env } from './env.js';
+import { nodeEnv } from '@velo/env';
 import { startConsumer } from './helpers/startConsumer.js';
 
 async function bootstrap() {
-  const rabbitUrl = env.required('RABBITMQ_URL');
-  const exchange = env.required('RABBITMQ_EXCHANGE');
-  const queue = env.required('RABBITMQ_QUEUE');
-  const routingKey = env.required('RABBITMQ_ROUTING_KEY');
-  const prefetch = Number(env.required('WORKER_PREFETCH'));
-  const apiBase = env.required('STOREFRONT_API_URL');
-  const apiToken = env.optional('STOREFRONT_API_TOKEN');
+  const rabbitUrl = nodeEnv('RABBITMQ_URL');
+  const exchange = 'cms.events';
+  const queue = 'storefront-worker.cms-page-published.v1';
+  const routingKey = 'cms.page.published.v1';
+  const prefetch = 16;
+  const apiBase = nodeEnv('STOREFRONT_API_URL_INTERNAL');
+  const apiToken = undefined;
 
   const rabbit = new RabbitClient(rabbitUrl);
   await rabbit.connect();

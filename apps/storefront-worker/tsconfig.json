@@ -4,13 +4,16 @@
   "include": [],
   "references": [
     {
+      "path": "../../libs/env"
+    },
+    {
+      "path": "../../libs/rabbitmq"
+    },
+    {
       "path": "../../libs/helpers"
     },
     {
       "path": "../../libs/cms-events"
-    },
-    {
-      "path": "../../libs/rabbitmq"
     },
     {
       "path": "./tsconfig.app.json"

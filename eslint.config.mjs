@@ -1,3 +1,5 @@
+import { eslintEnvBan } from './eslint.env-ban.mjs';
+import { eslintTests } from './eslint.tests.mjs';
 import nx from '@nx/eslint-plugin';
 
 export default [
@@ -36,38 +38,5 @@ export default [
       ],
     },
   },
-  {
-    files: [
-      '**/*.ts',
-      '**/*.tsx',
-      '**/*.cts',
-      '**/*.mts',
-      '**/*.js',
-      '**/*.jsx',
-      '**/*.cjs',
-      '**/*.mjs',
-    ],
-    // Override or add rules here
-    rules: {},
-  },
-  {
-    files: [
-      '**/*.spec.ts',
-      '**/*.spec.tsx',
-      '**/*.spec.js',
-      '**/*.spec.jsx',
-      '**/*.test.ts',
-      '**/*.test.tsx',
-      '**/*.test.js',
-      '**/*.test.jsx',
-      '**/__tests__/**/*',
-      '**/vitest.setup.*',
-      '**/jest.setup.*',
-    ],
-    rules: {
-      '@typescript-eslint/no-explicit-any': 'off',
-      '@typescript-eslint/no-empty-function': 'off',
-      '@typescript-eslint/no-empty-function': 'off',
-    },
-  },
+  ...eslintTests,
 ];

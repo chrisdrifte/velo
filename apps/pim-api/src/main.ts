@@ -10,8 +10,8 @@ import { AppModule } from './app/app.module';
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
+import { nodeEnv } from '@velo/env';
 import packageJson from '../package.json';
-import path from 'node:path';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -41,10 +41,6 @@ async function bootstrap() {
     maxAge: 86400,
   });
 
-  const globalPrefix = process.env.BASE_PATH ?? '';
-
-  app.setGlobalPrefix(globalPrefix);
-
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -53,23 +49,21 @@ async function bootstrap() {
     })
   );
 
-  if (process.env.NODE_ENV === 'development') {
+  if (nodeEnv('NODE_ENV') === 'development') {
     const config = new DocumentBuilder()
       .setTitle('Velo PIM API')
       .setVersion(packageJson.version)
       .build();
 
     const document = SwaggerModule.createDocument(app, config);
-    SwaggerModule.setup(path.join(globalPrefix, './swagger'), app, document);
+    SwaggerModule.setup('/swagger', app, document);
   }
 
-  const port = process.env.PORT || 4200;
-  const host = process.env.HOST || '0.0.0.0';
+  const port = nodeEnv('PORT') || 4200;
+  const host = nodeEnv('HOST') || '0.0.0.0';
   await app.listen(port, host);
 
-  Logger.log(
-    `🚀 Application is running on: http://${host}:${port}${globalPrefix}`
-  );
+  Logger.log(`🚀 Application is running on: http://${host}:${port}`);
 }
 
 bootstrap();

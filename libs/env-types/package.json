@@ -1,0 +1,7 @@
+{
+  "name": "@velo/env-types",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "types": "./src/__generated__/process.d.ts"
+}

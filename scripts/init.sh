@@ -20,24 +20,15 @@ fi
 # --- Move to repo root first ---------------------------------------------------
 cd "$(dirname "$0")/.."
 
-# --- Prepare .env early (first run) -------------------------------------------
-if [ -f "template.env" ] && [ ! -f ".env" ]; then
-  cp template.env .env
-  echo "📝 Created .env from template.env"
-fi
 
 # --- Decide project name once (prefer .env; ignore inherited env) -------------
-if [ -f .env ]; then
-  # Support quotes and CRLF endings
-  PROJECT_NAME="$(awk -F= '/^COMPOSE_PROJECT_NAME=/{print $2}' .env | tr -d '\"\r' | tail -n1)"
-fi
-PROJECT_NAME="${PROJECT_NAME:-velo}"
+PROJECT_NAME="velo"
 export COMPOSE_PROJECT_NAME="$PROJECT_NAME"
 
 # --- Compose wrapper to guarantee consistency ---------------------------------
 compose() {
-  if [ -f .env ]; then
-    docker compose --project-name "$PROJECT_NAME" --env-file .env "$@"
+  if [ -f .env.dev.local ]; then
+    docker compose --project-name "$PROJECT_NAME" --env-file .env.dev.local "$@"
   else
     docker compose --project-name "$PROJECT_NAME" "$@"
   fi
@@ -131,23 +122,40 @@ fi
 git pull --ff-only || true
 
 if $HAS_IGNORED; then
-  ENV_BAK=""  
+  ENV_DEV_LOCAL=""  
 
-  if [ -f .env ]; then
-    ENV_BAK="$(mktemp -t env.bak.XXXXXXXX)" || ENV_BAK=""
-    if [ -n "$ENV_BAK" ]; then
-      cp -f .env "$ENV_BAK"
+  if [ -f .env.dev.local ]; then
+    ENV_DEV_LOCAL="$(mktemp -t env.dev.local.bak.XXXXXXXX)" || ENV_DEV_LOCAL=""
+    if [ -n "$ENV_DEV_LOCAL" ]; then
+      cp -f .env.dev.local "$ENV_DEV_LOCAL"
+    fi
+  fi
+
+  ENV_PROD_LOCAL=""  
+
+    if [ -f .env.production.local ]; then
+    ENV_PROD_LOCAL="$(mktemp -t env.production.local.bak.XXXXXXXX)" || ENV_PROD_LOCAL=""
+    if [ -n "$ENV_PROD_LOCAL" ]; then
+      cp -f .env.production.local "$ENV_PROD_LOCAL"
     fi
   fi
 
   git clean -Xfd
 
-  if [ ! -f .env ] && [ -n "${ENV_BAK:-}" ]; then
-    cp -f "$ENV_BAK" .env
-    echo "Restored .env"
+  if [ ! -f .env.dev.local ] && [ -n "${ENV_DEV_LOCAL:-}" ]; then
+    cp -f "$ENV_DEV_LOCAL" .env.dev.local
+    echo "Restored .env.dev.local"
   fi
 
-  [ -n "${ENV_BAK:-}" ] && rm -f "$ENV_BAK"
+  [ -n "${ENV_DEV_LOCAL:-}" ] && rm -f "$ENV_DEV_LOCAL"
+
+
+  if [ ! -f .env.production.local ] && [ -n "${ENV_PROD_LOCAL:-}" ]; then
+    cp -f "$ENV_PROD_LOCAL" .env.production.local
+    echo "Restored .env.production.local"
+  fi
+
+  [ -n "${ENV_PROD_LOCAL:-}" ] && rm -f "$ENV_PROD_LOCAL"
 fi
 
 # --- Dependencies & workspace --------------------------------------------------
@@ -156,9 +164,9 @@ npm ci || npm i
 
 npx playwright install
 
-echo "ℹ️  Running nx sync"
+echo "ℹ️  Running sync"
 "$NX" reset
-"$NX" sync --yes
+npm run sync
 
 # --- Docker: reset only if needed ---------------------------------------------
 if $HAS_COMPOSE_CONTAINERS || $HAS_PROJECT_NETWORKS || $HAS_PROJECT_VOLUMES; then
@@ -202,10 +210,10 @@ URL_WAIT_TIMEOUT="${URL_WAIT_TIMEOUT:-300}"  # seconds
 POLL_INTERVAL="${POLL_INTERVAL:-2}"          # seconds
 
 # Load .env so those vars are exported for the wait loop
-if [ -f .env ]; then
+if [ -f .env.dev.local ]; then
   set -a
   # shellcheck disable=SC1091
-  . ./.env
+  . ./.env.dev.local
   set +a
 fi
 
