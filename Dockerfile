@@ -87,7 +87,7 @@ USER node
 ENV NODE_ENV=production
 CMD ["node", "dist/main.js"]
 
-FROM nginx:1.27-alpine AS nginx-runner
+FROM nginx:1.29-alpine AS nginx-runner
 
 # extra tooling
 RUN apk add --no-cache bash curl libc6-compat
