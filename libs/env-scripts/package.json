@@ -1,6 +1,6 @@
 {
   "name": "@velo/env-scripts",
-  "version": "0.0.1",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "main": "./dist/index.js",
@@ -15,7 +15,18 @@
       "default": "./dist/index.js"
     }
   },
-  "dependencies": {
-    "tslib": "^2.3.0"
+  "nx": {
+    "targets": {
+      "sync": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "node dist/sync.js",
+          "cwd": "libs/env-scripts"
+        },
+        "dependsOn": [
+          "build"
+        ]
+      }
+    }
   }
 }
