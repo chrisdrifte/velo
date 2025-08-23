@@ -27,14 +27,6 @@ jobs:
           node-version: 22
           cache: 'npm'
 
-      - name: Cache Nx cache
-        uses: actions/cache@v4
-        with:
-          path: .nx/cache
-          key: ${{ runner.os }}-nxcache-${{ hashFiles('**/package-lock.json', '**/project.json', '**/nx.json', '**/tsconfig*.json') }}
-          restore-keys: |
-            ${{ runner.os }}-nxcache-
-
       - name: Install dependencies
         run: npm ci
 
