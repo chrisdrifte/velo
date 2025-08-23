@@ -83,6 +83,9 @@
     },
     {
       "path": "./libs/env-scripts"
+    },
+    {
+      "path": "./libs/env-types"
     }
   ],
   "ts-node": {

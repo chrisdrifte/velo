@@ -45,7 +45,8 @@
         "libs/i18n/*",
         "libs/tracker/*",
         "libs/rabbitmq/*",
-        "libs/cms-events/*"
+        "libs/cms-events/*",
+        "libs/env-types/*"
       ]
     },
     {
@@ -115,7 +116,8 @@
         "libs/i18n/*",
         "libs/tracker/*",
         "libs/rabbitmq/*",
-        "libs/cms-events/*"
+        "libs/cms-events/*",
+        "libs/env-types/*"
       ],
       "options": {
         "typecheck": {
