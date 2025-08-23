@@ -52,7 +52,10 @@ function renderEnv(
   computed: Record<string, string>,
   existing: Map<string, string>
 ): string {
-  const lines: string[] = [config.generatedBanner];
+  const lines: string[] = [
+    '# This file was automatically generated, but you can supply empty values yourself',
+    '# To update default values, edit libs/env/src/env.ts',
+  ];
   for (const key of keysInOrder) {
     const newVal = computed[key] ?? '';
     const oldVal = existing.get(key);
@@ -71,7 +74,9 @@ function getSchemaKeys(): string[] {
     const opts: string[] =
       k?.options ?? k?._def?.values ?? k?._def?.options ?? [];
     if (Array.isArray(opts) && opts.length) return opts;
-  } catch {}
+  } catch {
+    // do nothing
+  }
   // Fallback to shape() access
   const shape: any =
     (EnvSchema as any).shape ?? (EnvSchema as any)._def?.shape?.();

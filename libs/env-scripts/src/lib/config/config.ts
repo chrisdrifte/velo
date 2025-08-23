@@ -5,7 +5,7 @@ const currentFile = fileURLToPath(import.meta.url);
 const here = path.dirname(currentFile);
 
 // monorepo root
-const monorepoRoot = path.resolve(here, '../../../..');
+const monorepoRoot = path.resolve(here, '../../../../..');
 
 const paths = {
   monorepoRoot,
@@ -17,7 +17,7 @@ const paths = {
   envTypesDir: path.join(monorepoRoot, 'libs/env-types/src'),
   envTypesProcessDts: path.join(
     monorepoRoot,
-    'libs/env-types/src/process.d.ts'
+    'libs/env-types/src/__generated__/process.d.ts'
   ),
 
   ghWorkflowsDir: path.join(monorepoRoot, '.github', 'workflows'),

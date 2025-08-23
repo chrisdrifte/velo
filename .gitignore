@@ -67,4 +67,3 @@ storybook-static
 # Env codegen
 /.env.production.local
 /.env.dev.local
-/libs/env-types/src/process.d.ts
