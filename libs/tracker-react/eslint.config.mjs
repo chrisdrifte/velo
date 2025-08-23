@@ -1,17 +1,11 @@
-import nx from '@nx/eslint-plugin';
 import baseConfig from '../../eslint.config.mjs';
+import { eslintEnvBan } from '../../eslint.env-ban.mjs';
+import { eslintTests } from '../../eslint.tests.mjs';
+import nx from '@nx/eslint-plugin';
 
 export default [
   ...baseConfig,
   ...nx.configs['flat/react'],
-  {
-    files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
-    rules: {},
-  },
-  {
-    files: ['**/*.spec.ts', '**/*.test.ts'],
-    rules: {
-      '@typescript-eslint/no-explicit-any': 'off',
-    },
-  },
+  ...eslintTests,
+  ...eslintEnvBan,
 ];

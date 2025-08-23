@@ -1,4 +1,6 @@
 import baseConfig from '../../eslint.config.mjs';
+import { eslintEnvBan } from '../../eslint.env-ban.mjs';
+import { eslintTests } from '../../eslint.tests.mjs';
 import playwright from 'eslint-plugin-playwright';
 
 export default [
@@ -13,4 +15,6 @@ export default [
     files: ['**/*.{spec,e2e}.ts'],
     rules: { 'playwright/no-focused-test': 'error' },
   },
+  ...eslintTests,
+  ...eslintEnvBan,
 ];
