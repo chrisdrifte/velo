@@ -9,7 +9,7 @@ import path from 'node:path';
     host: nodeEnv('POSTGRES_HOST'),
     port: nodeEnv('POSTGRES_PORT'),
     user: nodeEnv('POSTGRES_USER'),
-    password: nodeEnv('POSTGRES_PASSWORD'),
+    password: nodeEnv('POSTGRES_PASSWORD_SECRET'),
     database: nodeEnv('POSTGRES_DB'),
   };
 

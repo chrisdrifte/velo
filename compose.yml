@@ -62,6 +62,8 @@ services:
   postgres:
     image: postgres:16-alpine
     env_file: .env.dev.local
+    environment:
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD_SECRET}
     ports: ["5432:5432"]
     volumes: [pg_data:/var/lib/postgresql/data]
     healthcheck:
@@ -76,7 +78,7 @@ services:
     image: sosedoff/pgweb:latest
     env_file: .env.dev.local
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}?sslmode=disable
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD_SECRET}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}?sslmode=disable
     labels:
       - traefik.enable=true
       - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
@@ -90,6 +92,8 @@ services:
   rabbitmq:
     image: rabbitmq:3.13-management
     env_file: .env.dev.local
+    environment:
+      - RABBITMQ_DEFAULT_PASS=${RABBITMQ_DEFAULT_PASS_SECRET}
     healthcheck:
       test: ["CMD-SHELL", "rabbitmq-diagnostics -q ping"]
       interval: 5s

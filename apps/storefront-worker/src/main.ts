@@ -4,7 +4,7 @@ import { nodeEnv } from '@velo/env';
 import { startConsumer } from './helpers/startConsumer.js';
 
 async function bootstrap() {
-  const rabbitUrl = nodeEnv('RABBITMQ_URL');
+  const rabbitUrl = nodeEnv('RABBITMQ_URL_SECRET');
   const exchange = 'cms.events';
   const queue = 'storefront-worker.cms-page-published.v1';
   const routingKey = 'cms.page.published.v1';

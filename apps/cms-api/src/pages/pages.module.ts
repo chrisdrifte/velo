@@ -16,7 +16,7 @@ import { nodeEnv } from '@velo/env';
     {
       provide: RABBIT_CLIENT,
       useFactory: (): RabbitClient => {
-        const url = nodeEnv('RABBITMQ_URL');
+        const url = nodeEnv('RABBITMQ_URL_SECRET');
         const client = new RabbitClient(url);
 
         // kick off a background connect with simple backoff, but do NOT await

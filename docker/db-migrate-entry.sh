@@ -7,9 +7,9 @@ log() { printf "[db-migrate] %s\n" "$*"; }
 : "${POSTGRES_PORT:?POSTGRES_PORT is required}"
 : "${POSTGRES_DB:?POSTGRES_DB is required}"
 : "${POSTGRES_USER:?POSTGRES_USER is required}"
-: "${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}"
+: "${POSTGRES_PASSWORD_SECRET:?POSTGRES_PASSWORD_SECRET is required}"
 
-export PGPASSWORD="$POSTGRES_PASSWORD"
+export PGPASSWORD="$POSTGRES_PASSWORD_SECRET"
 
 # --- Wait for Postgres (60s timeout, poll every 2s) ---
 log "Waiting for Postgres ${POSTGRES_USER}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB} (timeout 60s)..."

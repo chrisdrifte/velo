@@ -20,8 +20,16 @@ jobs:
     uses: ./.github/workflows/_setup-env.yml
     with:
       environment: test
+    secrets: inherit
 
   e2e:
+    if: >
+      startsWith(github.event.pull_request.head.ref, 'release-please--')
+      || contains(github.event.pull_request.labels.*.name, 'autorelease: pending')
+      || startsWith(github.event.pull_request.title, 'chore(main): release')
+      || github.actor == 'release-please[bot]'
+      || github.actor == 'github-actions[bot]'
+
     needs: setup-env
     environment: test
     runs-on: ubuntu-latest
@@ -36,24 +44,33 @@ jobs:
           node-version: 22
           cache: npm
 
-      - uses: actions/cache@v4
+      - name: Download .env from setup-env
+        uses: actions/download-artifact@v4
         with:
-          path: .nx/cache
-          key: ${{ runner.os }}-nx-${{ hashFiles('**/package-lock.json', '**/nx.json', '**/project.json', '**/tsconfig*.json') }}
-          restore-keys: ${{ runner.os }}-nx-
+          name: ${{ needs.setup-env.outputs.artifact_name }}
+          path: ${{ github.workspace }}
 
-      - uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-pw-${{ hashFiles('**/package-lock.json') }}
-          restore-keys: ${{ runner.os }}-pw-
+      - name: Place .env
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f dotenv.env || { echo "::error ::dotenv.env not found"; ls -la; exit 1; }
+          mv dotenv.env .env
+          head -n 5 .env || true   # quick sanity peek (no secrets if your first 5 aren’t)
+
+      - name: Satisfy service env_file paths
+        run: |
+          cp .env .env.dev.local
+          cp .env .env.production.local
 
       - name: Install deps
         run: npm ci
 
-      - name: Write .env from setup-env output
-        run: |
-          printf "%s\n" "${{ needs.setup-env.outputs.dotenv }}" > .env
+      - name: Sync code
+        run: npm run sync
+
+      - name: Build env
+        run: NX_DAEMON=false NODE_ENV=production npx nx build env
 
       - name: Set up docker
         run: |
@@ -67,15 +84,7 @@ jobs:
         run: |
           docker compose --env-file .env --profile infra --profile ci up -d
 
-      - name: Wait for services
-        run: |
-          curl -fsS --retry 40 --retry-delay 2 --retry-all-errors http://cms-api.velo.localhost
-          curl -fsS --retry 40 --retry-delay 2 --retry-all-errors http://cms.velo.localhost
-
       - name: Run Playwright E2E @smoke tests
-        env:
-          CMS_URL: http://cms.velo.localhost
-          CMS_API_URL: http://cms-api.velo.localhost
         run: |
           npx playwright test -c apps/tests/playwright.config.ts --grep "@smoke"
 
@@ -97,7 +106,7 @@ jobs:
 
       - name: Docker logs on failure
         if: failure()
-        run: docker compose logs --no-color
+        run: docker compose --env-file .env logs --no-color
 
       - name: Shutdown stack
         if: always()

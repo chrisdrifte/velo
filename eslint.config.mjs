@@ -18,6 +18,7 @@ export default [
       '**/vite.config.*.timestamp*',
       '**/vitest.config.*.timestamp*',
       '**/test-output',
+      '**/playwright-report',
     ],
   },
   {

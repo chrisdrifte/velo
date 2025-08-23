@@ -14,7 +14,7 @@ import { nodeEnv } from '@velo/env';
       host: nodeEnv('POSTGRES_HOST'),
       port: nodeEnv('POSTGRES_PORT'),
       username: nodeEnv('POSTGRES_USER'),
-      password: nodeEnv('POSTGRES_PASSWORD'),
+      password: nodeEnv('POSTGRES_PASSWORD_SECRET'),
       database: nodeEnv('POSTGRES_DB'),
       autoLoadEntities: true,
       synchronize: false,

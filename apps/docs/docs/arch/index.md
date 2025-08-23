@@ -25,7 +25,7 @@ POSTGRES_HOST=postgres
 POSTGRES_PORT=5432
 POSTGRES_DB=velo
 POSTGRES_USER=velo
-POSTGRES_PASSWORD=velo
+POSTGRES_PASSWORD_SECRET=velo
 ```
 
 Data is seeded automatically during start up. Seed data is defined in `/apps/db/src/seed`.
@@ -42,8 +42,8 @@ Events broker. Used by api services to talk to one another in a decoupled manner
 
 ```env
 RABBITMQ_DEFAULT_USER=velo
-RABBITMQ_DEFAULT_PASS=velo
-RABBITMQ_URL=amqp://velo:velo@rabbitmq:5672
+RABBITMQ_DEFAULT_PASS_SECRET=velo
+RABBITMQ_URL_SECRET=amqp://velo:velo@rabbitmq:5672
 ```
 
 ### [Redis](http://redis.velo.localhost/)

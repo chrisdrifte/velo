@@ -22,10 +22,10 @@ describe('viteEnv', () => {
   describe('SSR (Node)', () => {
     it('direct key: returns process.env or default', () => {
       // default exists in schema
-      expect(viteEnv('RABBITMQ_URL')).toMatch(/^amqp:/);
+      expect(viteEnv('RABBITMQ_URL_SECRET')).toMatch(/^amqp:/);
 
-      process.env.RABBITMQ_URL = 'amqp://custom:5672';
-      expect(viteEnv('RABBITMQ_URL')).toBe('amqp://custom:5672');
+      process.env.RABBITMQ_URL_SECRET = 'amqp://custom:5672';
+      expect(viteEnv('RABBITMQ_URL_SECRET')).toBe('amqp://custom:5672');
     });
 
     it('resolve: returns *_INTERNAL', () => {
@@ -44,9 +44,9 @@ describe('viteEnv', () => {
 
     it('direct key: reads VITE_* from test override', () => {
       (globalThis as any).__VITE_ENV__ = {
-        VITE_RABBITMQ_URL: 'amqp://vite:5672',
+        VITE_RABBITMQ_URL_SECRET: 'amqp://vite:5672',
       };
-      expect(viteEnv('RABBITMQ_URL')).toBe('amqp://vite:5672');
+      expect(viteEnv('RABBITMQ_URL_SECRET')).toBe('amqp://vite:5672');
     });
 
     it('resolve: returns VITE_*_PUBLIC from test override', () => {

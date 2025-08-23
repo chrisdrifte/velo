@@ -14,88 +14,103 @@ on:
         required: false
         type: string
     outputs:
-      dotenv:
-        description: "KEY=... lines you can write into an .env file"
-        value: ${{ jobs.generate.outputs.dotenv }}
+      artifact_name:
+        description: "Name of the artifact that contains the .env file"
+        value: ${{ jobs.generate.outputs.artifact_name }}
 
 jobs:
   generate:
     environment: ${{ inputs.environment }}
     runs-on: ubuntu-latest
     outputs:
-      dotenv: ${{ steps.gen.outputs.dotenv }}
+      artifact_name: ${{ steps.name.outputs.artifact_name }}
     steps:
       - id: gen
+        name: Create .env
         shell: bash
         run: |
-          {
-            echo "dotenv<<__ENV__"
-            echo "COMPOSE_PROFILES=${{ vars.COMPOSE_PROFILES }}"
-            echo "COMPOSE_PROJECT_NAME=${{ vars.COMPOSE_PROJECT_NAME }}"
-            echo "CUSTOM_UID=${{ vars.CUSTOM_UID }}"
-            echo "CUSTOM_GID=${{ vars.CUSTOM_GID }}"
-            echo "TRAEFIK_DASHBOARD_URL_PUBLIC=${{ vars.TRAEFIK_DASHBOARD_URL_PUBLIC }}"
-            echo "POSTGRES_HOST=${{ vars.POSTGRES_HOST }}"
-            echo "POSTGRES_PORT=${{ vars.POSTGRES_PORT }}"
-            echo "POSTGRES_DB=${{ vars.POSTGRES_DB }}"
-            echo "POSTGRES_USER=${{ vars.POSTGRES_USER }}"
-            echo "POSTGRES_PASSWORD=${{ vars.POSTGRES_PASSWORD }}"
-            echo "POSTGRES_DASHBOARD_URL_PUBLIC=${{ vars.POSTGRES_DASHBOARD_URL_PUBLIC }}"
-            echo "RABBITMQ_DEFAULT_USER=${{ vars.RABBITMQ_DEFAULT_USER }}"
-            echo "RABBITMQ_DEFAULT_PASS=${{ vars.RABBITMQ_DEFAULT_PASS }}"
-            echo "RABBITMQ_URL=${{ vars.RABBITMQ_URL }}"
-            echo "RABBITMQ_DASHBOARD_URL_PUBLIC=${{ vars.RABBITMQ_DASHBOARD_URL_PUBLIC }}"
-            echo "REDIS_HOST=${{ vars.REDIS_HOST }}"
-            echo "REDIS_PORT=${{ vars.REDIS_PORT }}"
-            echo "REDIS_URL=${{ vars.REDIS_URL }}"
-            echo "REDIS_DASHBOARD_URL_PUBLIC=${{ vars.REDIS_DASHBOARD_URL_PUBLIC }}"
-            echo "RI_REDIS_ALIAS=${{ vars.RI_REDIS_ALIAS }}"
-            echo "RI_REDIS_HOST=${{ vars.RI_REDIS_HOST }}"
-            echo "RI_REDIS_PORT=${{ vars.RI_REDIS_PORT }}"
-            echo "RI_ACCEPT_TERMS_AND_CONDITIONS=${{ vars.RI_ACCEPT_TERMS_AND_CONDITIONS }}"
-            echo "RI_DATABASE_MANAGEMENT=${{ vars.RI_DATABASE_MANAGEMENT }}"
-            echo "DOCS=${{ vars.DOCS }}"
-            echo "DOCS_HOST=${{ vars.DOCS_HOST }}"
-            echo "DOCS_PORT=${{ vars.DOCS_PORT }}"
-            echo "DOCS_URL_PUBLIC=${{ vars.DOCS_URL_PUBLIC }}"
-            echo "NO_WATCH_DOCS=${{ vars.NO_WATCH_DOCS }}"
-            echo "CMS=${{ vars.CMS }}"
-            echo "CMS_HOST=${{ vars.CMS_HOST }}"
-            echo "CMS_PORT=${{ vars.CMS_PORT }}"
-            echo "CMS_URL_PUBLIC=${{ vars.CMS_URL_PUBLIC }}"
-            echo "CMS_URL_INTERNAL=${{ vars.CMS_URL_INTERNAL }}"
-            echo "NO_WATCH_CMS=${{ vars.NO_WATCH_CMS }}"
-            echo "CMS_API=${{ vars.CMS_API }}"
-            echo "CMS_API_HOST=${{ vars.CMS_API_HOST }}"
-            echo "CMS_API_PORT=${{ vars.CMS_API_PORT }}"
-            echo "CMS_API_URL_PUBLIC=${{ vars.CMS_API_URL_PUBLIC }}"
-            echo "CMS_API_URL_INTERNAL=${{ vars.CMS_API_URL_INTERNAL }}"
-            echo "NO_WATCH_CMS_API=${{ vars.NO_WATCH_CMS_API }}"
-            echo "PIM=${{ vars.PIM }}"
-            echo "PIM_HOST=${{ vars.PIM_HOST }}"
-            echo "PIM_PORT=${{ vars.PIM_PORT }}"
-            echo "PIM_URL_PUBLIC=${{ vars.PIM_URL_PUBLIC }}"
-            echo "PIM_URL_INTERNAL=${{ vars.PIM_URL_INTERNAL }}"
-            echo "NO_WATCH_PIM=${{ vars.NO_WATCH_PIM }}"
-            echo "PIM_API=${{ vars.PIM_API }}"
-            echo "PIM_API_HOST=${{ vars.PIM_API_HOST }}"
-            echo "PIM_API_PORT=${{ vars.PIM_API_PORT }}"
-            echo "PIM_API_URL_PUBLIC=${{ vars.PIM_API_URL_PUBLIC }}"
-            echo "PIM_API_URL_INTERNAL=${{ vars.PIM_API_URL_INTERNAL }}"
-            echo "NO_WATCH_PIM_API=${{ vars.NO_WATCH_PIM_API }}"
-            echo "STOREFRONT=${{ vars.STOREFRONT }}"
-            echo "STOREFRONT_HOST=${{ vars.STOREFRONT_HOST }}"
-            echo "STOREFRONT_PORT=${{ vars.STOREFRONT_PORT }}"
-            echo "STOREFRONT_URL_PUBLIC=${{ vars.STOREFRONT_URL_PUBLIC }}"
-            echo "STOREFRONT_URL_INTERNAL=${{ vars.STOREFRONT_URL_INTERNAL }}"
-            echo "NO_WATCH_STOREFRONT=${{ vars.NO_WATCH_STOREFRONT }}"
-            echo "STOREFRONT_API=${{ vars.STOREFRONT_API }}"
-            echo "STOREFRONT_API_HOST=${{ vars.STOREFRONT_API_HOST }}"
-            echo "STOREFRONT_API_PORT=${{ vars.STOREFRONT_API_PORT }}"
-            echo "STOREFRONT_API_URL_PUBLIC=${{ vars.STOREFRONT_API_URL_PUBLIC }}"
-            echo "STOREFRONT_API_URL_INTERNAL=${{ vars.STOREFRONT_API_URL_INTERNAL }}"
-            echo "NO_WATCH_STOREFRONT_API=${{ vars.NO_WATCH_STOREFRONT_API }}"
-            echo "STOREFRONT_WORKER=${{ vars.STOREFRONT_WORKER }}"
-            echo "NO_WATCH_STOREFRONT_WORKER=${{ vars.NO_WATCH_STOREFRONT_WORKER }}"
-            echo "__ENV__"
-          } >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          envfile="$RUNNER_TEMP/dotenv.env"
+          umask 077
+          : > "$envfile"
+          printf '%s\n' "COMPOSE_PROFILES=${{ vars.COMPOSE_PROFILES }}" >> "$envfile"
+          printf '%s\n' "COMPOSE_PROJECT_NAME=${{ vars.COMPOSE_PROJECT_NAME }}" >> "$envfile"
+          printf '%s\n' "CUSTOM_UID=${{ vars.CUSTOM_UID }}" >> "$envfile"
+          printf '%s\n' "CUSTOM_GID=${{ vars.CUSTOM_GID }}" >> "$envfile"
+          printf '%s\n' "TRAEFIK_DASHBOARD_URL_PUBLIC=${{ vars.TRAEFIK_DASHBOARD_URL_PUBLIC }}" >> "$envfile"
+          printf '%s\n' "POSTGRES_HOST=${{ vars.POSTGRES_HOST }}" >> "$envfile"
+          printf '%s\n' "POSTGRES_PORT=${{ vars.POSTGRES_PORT }}" >> "$envfile"
+          printf '%s\n' "POSTGRES_DB=${{ vars.POSTGRES_DB }}" >> "$envfile"
+          printf '%s\n' "POSTGRES_USER=${{ vars.POSTGRES_USER }}" >> "$envfile"
+          printf '%s\n' "POSTGRES_PASSWORD_SECRET=${{ secrets.POSTGRES_PASSWORD_SECRET }}" >> "$envfile"
+          printf '%s\n' "POSTGRES_DASHBOARD_URL_PUBLIC=${{ vars.POSTGRES_DASHBOARD_URL_PUBLIC }}" >> "$envfile"
+          printf '%s\n' "RABBITMQ_DEFAULT_USER=${{ vars.RABBITMQ_DEFAULT_USER }}" >> "$envfile"
+          printf '%s\n' "RABBITMQ_DEFAULT_PASS_SECRET=${{ secrets.RABBITMQ_DEFAULT_PASS_SECRET }}" >> "$envfile"
+          printf '%s\n' "RABBITMQ_URL_SECRET=${{ secrets.RABBITMQ_URL_SECRET }}" >> "$envfile"
+          printf '%s\n' "RABBITMQ_DASHBOARD_URL_PUBLIC=${{ vars.RABBITMQ_DASHBOARD_URL_PUBLIC }}" >> "$envfile"
+          printf '%s\n' "REDIS_HOST=${{ vars.REDIS_HOST }}" >> "$envfile"
+          printf '%s\n' "REDIS_PORT=${{ vars.REDIS_PORT }}" >> "$envfile"
+          printf '%s\n' "REDIS_URL=${{ vars.REDIS_URL }}" >> "$envfile"
+          printf '%s\n' "REDIS_DASHBOARD_URL_PUBLIC=${{ vars.REDIS_DASHBOARD_URL_PUBLIC }}" >> "$envfile"
+          printf '%s\n' "RI_REDIS_ALIAS=${{ vars.RI_REDIS_ALIAS }}" >> "$envfile"
+          printf '%s\n' "RI_REDIS_HOST=${{ vars.RI_REDIS_HOST }}" >> "$envfile"
+          printf '%s\n' "RI_REDIS_PORT=${{ vars.RI_REDIS_PORT }}" >> "$envfile"
+          printf '%s\n' "RI_ACCEPT_TERMS_AND_CONDITIONS=${{ vars.RI_ACCEPT_TERMS_AND_CONDITIONS }}" >> "$envfile"
+          printf '%s\n' "RI_DATABASE_MANAGEMENT=${{ vars.RI_DATABASE_MANAGEMENT }}" >> "$envfile"
+          printf '%s\n' "DOCS=${{ vars.DOCS }}" >> "$envfile"
+          printf '%s\n' "DOCS_HOST=${{ vars.DOCS_HOST }}" >> "$envfile"
+          printf '%s\n' "DOCS_PORT=${{ vars.DOCS_PORT }}" >> "$envfile"
+          printf '%s\n' "DOCS_URL_PUBLIC=${{ vars.DOCS_URL_PUBLIC }}" >> "$envfile"
+          printf '%s\n' "NO_WATCH_DOCS=${{ vars.NO_WATCH_DOCS }}" >> "$envfile"
+          printf '%s\n' "CMS=${{ vars.CMS }}" >> "$envfile"
+          printf '%s\n' "CMS_HOST=${{ vars.CMS_HOST }}" >> "$envfile"
+          printf '%s\n' "CMS_PORT=${{ vars.CMS_PORT }}" >> "$envfile"
+          printf '%s\n' "CMS_URL_PUBLIC=${{ vars.CMS_URL_PUBLIC }}" >> "$envfile"
+          printf '%s\n' "CMS_URL_INTERNAL=${{ vars.CMS_URL_INTERNAL }}" >> "$envfile"
+          printf '%s\n' "NO_WATCH_CMS=${{ vars.NO_WATCH_CMS }}" >> "$envfile"
+          printf '%s\n' "CMS_API=${{ vars.CMS_API }}" >> "$envfile"
+          printf '%s\n' "CMS_API_HOST=${{ vars.CMS_API_HOST }}" >> "$envfile"
+          printf '%s\n' "CMS_API_PORT=${{ vars.CMS_API_PORT }}" >> "$envfile"
+          printf '%s\n' "CMS_API_URL_PUBLIC=${{ vars.CMS_API_URL_PUBLIC }}" >> "$envfile"
+          printf '%s\n' "CMS_API_URL_INTERNAL=${{ vars.CMS_API_URL_INTERNAL }}" >> "$envfile"
+          printf '%s\n' "NO_WATCH_CMS_API=${{ vars.NO_WATCH_CMS_API }}" >> "$envfile"
+          printf '%s\n' "PIM=${{ vars.PIM }}" >> "$envfile"
+          printf '%s\n' "PIM_HOST=${{ vars.PIM_HOST }}" >> "$envfile"
+          printf '%s\n' "PIM_PORT=${{ vars.PIM_PORT }}" >> "$envfile"
+          printf '%s\n' "PIM_URL_PUBLIC=${{ vars.PIM_URL_PUBLIC }}" >> "$envfile"
+          printf '%s\n' "PIM_URL_INTERNAL=${{ vars.PIM_URL_INTERNAL }}" >> "$envfile"
+          printf '%s\n' "NO_WATCH_PIM=${{ vars.NO_WATCH_PIM }}" >> "$envfile"
+          printf '%s\n' "PIM_API=${{ vars.PIM_API }}" >> "$envfile"
+          printf '%s\n' "PIM_API_HOST=${{ vars.PIM_API_HOST }}" >> "$envfile"
+          printf '%s\n' "PIM_API_PORT=${{ vars.PIM_API_PORT }}" >> "$envfile"
+          printf '%s\n' "PIM_API_URL_PUBLIC=${{ vars.PIM_API_URL_PUBLIC }}" >> "$envfile"
+          printf '%s\n' "PIM_API_URL_INTERNAL=${{ vars.PIM_API_URL_INTERNAL }}" >> "$envfile"
+          printf '%s\n' "NO_WATCH_PIM_API=${{ vars.NO_WATCH_PIM_API }}" >> "$envfile"
+          printf '%s\n' "STOREFRONT=${{ vars.STOREFRONT }}" >> "$envfile"
+          printf '%s\n' "STOREFRONT_HOST=${{ vars.STOREFRONT_HOST }}" >> "$envfile"
+          printf '%s\n' "STOREFRONT_PORT=${{ vars.STOREFRONT_PORT }}" >> "$envfile"
+          printf '%s\n' "STOREFRONT_URL_PUBLIC=${{ vars.STOREFRONT_URL_PUBLIC }}" >> "$envfile"
+          printf '%s\n' "STOREFRONT_URL_INTERNAL=${{ vars.STOREFRONT_URL_INTERNAL }}" >> "$envfile"
+          printf '%s\n' "NO_WATCH_STOREFRONT=${{ vars.NO_WATCH_STOREFRONT }}" >> "$envfile"
+          printf '%s\n' "STOREFRONT_API=${{ vars.STOREFRONT_API }}" >> "$envfile"
+          printf '%s\n' "STOREFRONT_API_HOST=${{ vars.STOREFRONT_API_HOST }}" >> "$envfile"
+          printf '%s\n' "STOREFRONT_API_PORT=${{ vars.STOREFRONT_API_PORT }}" >> "$envfile"
+          printf '%s\n' "STOREFRONT_API_URL_PUBLIC=${{ vars.STOREFRONT_API_URL_PUBLIC }}" >> "$envfile"
+          printf '%s\n' "STOREFRONT_API_URL_INTERNAL=${{ vars.STOREFRONT_API_URL_INTERNAL }}" >> "$envfile"
+          printf '%s\n' "NO_WATCH_STOREFRONT_API=${{ vars.NO_WATCH_STOREFRONT_API }}" >> "$envfile"
+          printf '%s\n' "STOREFRONT_WORKER=${{ vars.STOREFRONT_WORKER }}" >> "$envfile"
+          printf '%s\n' "NO_WATCH_STOREFRONT_WORKER=${{ vars.NO_WATCH_STOREFRONT_WORKER }}" >> "$envfile"
+          # sanity check
+          test -s "$envfile" || { echo "::error ::Generated .env is empty"; exit 1; }
+
+      - id: name
+        shell: bash
+        run: echo "artifact_name=dotenv-${{ inputs.environment }}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload .env
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.name.outputs.artifact_name }}
+          path: ${{ runner.temp }}/dotenv.env
+          if-no-files-found: error
+          retention-days: 1
