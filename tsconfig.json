@@ -80,6 +80,9 @@
     },
     {
       "path": "./libs/env"
+    },
+    {
+      "path": "./libs/env-scripts"
     }
   ],
   "ts-node": {
