@@ -42,9 +42,7 @@ jobs:
         run: npx nx run-many -t=lint --parallel --output-style=stream
 
       - name: Typecheck
-        if: ${{ always() }}
         run: npx nx run-many -t=typecheck --parallel --output-style=stream
 
       - name: Unit tests
-        if: ${{ always() }}
         run: npx nx run-many -t=test --parallel --output-style=stream
