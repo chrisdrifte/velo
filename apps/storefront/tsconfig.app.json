@@ -43,19 +43,19 @@
   ],
   "references": [
     {
-      "path": "../../libs/puck-config/tsconfig.lib.json"
+      "path": "../../libs/env/tsconfig.lib.json"
     },
     {
       "path": "../../libs/i18n/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/tracker-react/tsconfig.lib.json"
-    },
-    {
       "path": "../../libs/internal-layouts/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/helpers/tsconfig.lib.json"
+      "path": "../../libs/tracker-react/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/puck-config/tsconfig.lib.json"
     }
   ]
 }

@@ -10,5 +10,9 @@
     "lib": ["DOM"]
   },
   "include": ["package.json", "playwright.config.ts", "src/**/*.ts"],
-  "references": []
+  "references": [
+    {
+      "path": "../../libs/env"
+    }
+  ]
 }

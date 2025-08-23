@@ -24,11 +24,11 @@ describe('nodeEnv', () => {
 
   it('returns empty string for optional keys with no default when unset', () => {
     // NO_WATCH_CMS is optional (no default)
-    expect(nodeEnv('NO_WATCH_CMS')).toBe('');
+    expect(nodeEnv('NO_WATCH_CMS')).toBeUndefined();
   });
 
   it('returns set value for optional keys', () => {
     process.env.NO_WATCH_CMS = 'true';
-    expect(nodeEnv('NO_WATCH_CMS')).toBe('true');
+    expect(nodeEnv('NO_WATCH_CMS')).toBe(true);
   });
 });

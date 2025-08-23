@@ -9,18 +9,51 @@ function readValue(key: string): string {
   return def === undefined || def === null ? '' : String(def);
 }
 
+function isStringArray(a: unknown[]): a is string[] {
+  return a.every((v) => typeof v === 'string');
+}
+
 function getSchemaKeys(): string[] {
+  // Prefer Zod's keyof() enumeration
   try {
-    const k: any = (EnvSchema as any).keyof?.();
-    const opts: string[] =
-      k?.options ?? k?._def?.values ?? k?._def?.options ?? [];
-    if (Array.isArray(opts) && opts.length) return opts;
+    const schemaWithKeyof = EnvSchema as unknown as { keyof?: () => unknown };
+    if (typeof schemaWithKeyof.keyof === 'function') {
+      const k = schemaWithKeyof.keyof() as {
+        options?: unknown[];
+        _def?: { values?: unknown[]; options?: unknown[] };
+      };
+      const opts = k?.options ?? k?._def?.values ?? k?._def?.options ?? [];
+      if (Array.isArray(opts) && isStringArray(opts) && opts.length) {
+        return opts;
+      }
+    }
   } catch {
-    // do nothing
+    // ignore and try fallbacks
   }
-  const shape: any =
-    (EnvSchema as any).shape ?? (EnvSchema as any)._def?.shape?.();
-  if (shape) return Object.keys(shape);
+
+  // Fallback to direct shape
+  const withDirectShape = EnvSchema as unknown as {
+    shape?: Record<string, unknown>;
+  };
+  if (withDirectShape.shape && typeof withDirectShape.shape === 'object') {
+    return Object.keys(withDirectShape.shape);
+  }
+
+  // Fallback to _def.shape()
+  const withDefShape = EnvSchema as unknown as {
+    _def?: { shape?: () => Record<string, unknown> };
+  };
+  const shapeFn = withDefShape._def?.shape;
+  if (typeof shapeFn === 'function') {
+    try {
+      const s = shapeFn();
+      if (s && typeof s === 'object') return Object.keys(s);
+    } catch {
+      // ignore and use last resort
+    }
+  }
+
+  // Last resort: keys of parsed defaults
   return Object.keys(DEFAULTS);
 }
 

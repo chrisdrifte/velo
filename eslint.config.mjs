@@ -70,4 +70,27 @@ export default [
       '@typescript-eslint/no-empty-function': 'off',
     },
   },
+
+  // Ban direct use of environment vars
+  {
+    files: ['**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}'],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        {
+          object: 'process',
+          property: 'env',
+          message: 'Use @velo/env instead of process.env.',
+        },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'MemberExpression[object.type="MetaProperty"][property.name="env"]',
+          message: 'Use @velo/env instead of import.meta.env.',
+        },
+      ],
+    },
+  },
 ];

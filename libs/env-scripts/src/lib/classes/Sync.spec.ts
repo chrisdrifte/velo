@@ -59,7 +59,9 @@ STOREFRONT_HOST=wrong.local
     expect(prodContent).toContain('NO_WATCH_CMS=true');
     // overwrites STOREFRONT_HOST with default 'velo.localhost'
     expect(prodContent).toContain('STOREFRONT_HOST=velo.localhost');
-    expect(prodContent.startsWith('# @generated')).toBe(true);
+    expect(
+      prodContent.startsWith('# This file was automatically generated')
+    ).toBe(true);
 
     // 2) .env.dev.local
     const devCall = calls.find(([p]) => p === config.paths.envDevLocal);

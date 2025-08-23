@@ -1,6 +1,7 @@
 import { NotFoundError } from '../errors/NotFoundError';
 import axios from 'axios';
 import { queryOptions } from '@tanstack/react-query';
+import { viteEnv } from '@velo/env';
 
 export type Page = {
   language: string;
@@ -17,10 +18,7 @@ export const fetchPageForPath = async (language: string, path: string) => {
     throw new NotFoundError();
   }
 
-  const isServer = typeof window === 'undefined';
-  const storefrontApiUrl = isServer
-    ? process.env.STOREFRONT_API_URL!
-    : import.meta.env.VITE_STOREFRONT_API_URL!;
+  const storefrontApiUrl = viteEnv({ resolve: 'STOREFRONT_API_URL' });
 
   const page = await axios
     .get<Page>(

@@ -4,28 +4,26 @@ import { CacheModule } from '@nestjs/cache-manager';
 import { Module } from '@nestjs/common';
 import { PagesModule } from '../pages/pages.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { createEnv } from '@velo/helpers';
+import { nodeEnv } from '@velo/env';
 import { redisStore } from 'cache-manager-redis-store';
-
-const env = createEnv<['REDIS_URL', 'REDIS_KEY_PREFIX']>(process.env);
 
 @Module({
   imports: [
     TypeOrmModule.forRoot({
       type: 'postgres',
-      host: process.env.POSTGRES_HOST,
-      port: Number(process.env.POSTGRES_PORT),
-      username: process.env.POSTGRES_USER,
-      password: process.env.POSTGRES_PASSWORD,
-      database: process.env.POSTGRES_DB,
+      host: nodeEnv('POSTGRES_HOST'),
+      port: nodeEnv('POSTGRES_PORT'),
+      username: nodeEnv('POSTGRES_USER'),
+      password: nodeEnv('POSTGRES_PASSWORD'),
+      database: nodeEnv('POSTGRES_DB'),
       autoLoadEntities: true,
       synchronize: false,
     }),
     CacheModule.registerAsync({
       isGlobal: true,
       useFactory: async () => {
-        const url = env.required('REDIS_URL');
-        const keyPrefix = env.required('REDIS_KEY_PREFIX');
+        const url = nodeEnv('REDIS_URL');
+        const keyPrefix = nodeEnv('STOREFRONT_API');
 
         return {
           store: await redisStore({

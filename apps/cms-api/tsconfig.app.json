@@ -20,13 +20,16 @@
       "path": "../../libs/cms-events/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/nest-helpers/tsconfig.lib.json"
-    },
-    {
       "path": "../../libs/rabbitmq/tsconfig.lib.json"
     },
     {
       "path": "../../libs/pg-helpers/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/nest-helpers/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/env/tsconfig.lib.json"
     }
   ]
 }

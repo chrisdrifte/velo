@@ -3,6 +3,7 @@ import { config } from '../config/config.js';
 import fs from 'node:fs/promises';
 import { toDevInternalUrl } from '../helpers/toDevInternalUrl.js';
 import { writeFile } from '../helpers/writeFile.js';
+import { z } from 'zod';
 
 /**
  * Convert any schema value to its .env string representation.
@@ -37,7 +38,7 @@ async function readEnvFile(filePath: string): Promise<Map<string, string>> {
     }
     return map;
   } catch {
-    return new Map();
+    return new Map<string, string>();
   }
 }
 
@@ -66,23 +67,12 @@ function renderEnv(
   return lines.join('\n');
 }
 
-/** Get ALL schema keys, including optionals, across Zod v4/v3 shapes. */
+/** Get ALL keys from the object schema (includes optionals). */
 function getSchemaKeys(): string[] {
-  try {
-    // Prefer Zod's keyof() enumeration
-    const k: any = (EnvSchema as any).keyof?.();
-    const opts: string[] =
-      k?.options ?? k?._def?.values ?? k?._def?.options ?? [];
-    if (Array.isArray(opts) && opts.length) return opts;
-  } catch {
-    // do nothing
-  }
-  // Fallback to shape() access
-  const shape: any =
-    (EnvSchema as any).shape ?? (EnvSchema as any)._def?.shape?.();
-  if (shape) return Object.keys(shape);
-  // Last resort: whatever parse({}) returns
-  return Object.keys(EnvSchema.parse({}) as Record<string, unknown>);
+  // EnvSchema is a ZodObject; read its typed shape to enumerate keys
+  const obj = EnvSchema as unknown as z.ZodObject<z.ZodRawShape>;
+  const shape: z.ZodRawShape = obj.shape;
+  return Object.keys(shape);
 }
 
 /**
@@ -160,7 +150,7 @@ export class Sync {
   }
 
   /** Write .env.production.local from defaults + empty for optionals (so we can preserve existing). */
-  public async writeProdEnv() {
+  public async writeProdEnv(): Promise<void> {
     const schemaKeys = getSchemaKeys();
     const defaults = await this.getSchemaDefaults();
     const computed: Record<string, string> = {};
@@ -173,7 +163,7 @@ export class Sync {
   }
 
   /** Write .env.dev.local from defaults + dev transform for *_INTERNAL + empty for optionals. */
-  public async writeDevEnv() {
+  public async writeDevEnv(): Promise<void> {
     const schemaKeys = getSchemaKeys();
     const defaults = await this.getSchemaDefaults();
     const computed: Record<string, string> = {};
@@ -189,8 +179,8 @@ export class Sync {
     await writeFile(config.paths.envDevLocal, content);
   }
 
-  /** Generate libs/env-types/src/process.d.ts (all strings; optionals marked with ?:). */
-  public async writeProcessDts() {
+  /** Generate libs/env-types/src/__generated__/process.d.ts (all strings; optionals marked with ?:). */
+  public async writeProcessDts(): Promise<void> {
     const schemaKeys = getSchemaKeys();
     const defaults = await this.getSchemaDefaults();
     await fs.mkdir(config.paths.envTypesDir, { recursive: true });
@@ -199,7 +189,7 @@ export class Sync {
   }
 
   /** Generate .github/workflows/_setup-env.yml mapping each key to ${{ secrets.KEY }}. */
-  public async writeReusableWorkflow() {
+  public async writeReusableWorkflow(): Promise<void> {
     const schemaKeys = getSchemaKeys();
     await fs.mkdir(config.paths.ghWorkflowsDir, { recursive: true });
     const yml = renderReusableWorkflow(schemaKeys);
@@ -207,7 +197,7 @@ export class Sync {
   }
 
   /** Full sync. */
-  public async run() {
+  public async run(): Promise<void> {
     await this.writeProdEnv();
     await this.writeDevEnv();
     await this.writeProcessDts();

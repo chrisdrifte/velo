@@ -3,19 +3,19 @@
   "include": [],
   "references": [
     {
-      "path": "../../libs/puck-config"
+      "path": "../../libs/env"
     },
     {
       "path": "../../libs/i18n"
     },
     {
-      "path": "../../libs/tracker-react"
-    },
-    {
       "path": "../../libs/internal-layouts"
     },
     {
-      "path": "../../libs/helpers"
+      "path": "../../libs/tracker-react"
+    },
+    {
+      "path": "../../libs/puck-config"
     },
     {
       "path": "./tsconfig.app.json"

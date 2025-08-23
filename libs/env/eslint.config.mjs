@@ -19,4 +19,11 @@ export default [
       parser: await import('jsonc-eslint-parser'),
     },
   },
+  {
+    files: ['**/*'],
+    rules: {
+      'no-restricted-properties': 'off', // allows process.env
+      'no-restricted-syntax': 'off', // allows import.meta.env
+    },
+  },
 ];

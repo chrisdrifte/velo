@@ -1,15 +1,16 @@
 import { Client } from 'pg';
 import { MigrationRunner } from './classes/MigrationRunner.js';
 import { PopulateRunner } from './classes/PopulateRunner.js';
+import { nodeEnv } from '@velo/env';
 import path from 'node:path';
 
 (async () => {
   const credentials = {
-    host: process.env.POSTGRES_HOST,
-    port: parseInt(process.env.POSTGRES_PORT || '5432', 10),
-    user: process.env.POSTGRES_USER,
-    password: process.env.POSTGRES_PASSWORD,
-    database: process.env.POSTGRES_DB,
+    host: nodeEnv('POSTGRES_HOST'),
+    port: nodeEnv('POSTGRES_PORT'),
+    user: nodeEnv('POSTGRES_USER'),
+    password: nodeEnv('POSTGRES_PASSWORD'),
+    database: nodeEnv('POSTGRES_DB'),
   };
 
   const migrationClient = new Client({

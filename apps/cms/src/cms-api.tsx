@@ -1,15 +1,13 @@
 import { NotFoundError } from './errors/NotFoundError';
 import { queryOptions } from '@tanstack/react-query';
+import { viteEnv } from '@velo/env';
 import { z } from 'zod';
 
 const get = async function (
   pathTemplate: string,
   params: Record<string, unknown> = {}
 ) {
-  const rootUrl =
-    typeof window === 'undefined'
-      ? process.env.CMS_API_URL
-      : import.meta.env.VITE_CMS_API_URL;
+  const rootUrl = viteEnv({ resolve: 'CMS_API_URL' });
 
   const path = Object.entries(params).reduce(
     (path, [key, value]) =>
