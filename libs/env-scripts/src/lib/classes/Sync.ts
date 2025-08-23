@@ -107,80 +107,72 @@ function renderProcessDts(
  * can choose which GitHub Environment to read vars from.
  */
 function renderReusableWorkflow(schemaKeys: string[]): string {
-  // All script lines in `run: |` use this indent (10 spaces)
-  const RUN = '          ';
+  const indent = '          ';
 
-  // Emit one printf per key: printf '%s\n' 'KEY=${{ vars.KEY }}' >> .env
-  const printfLines =
-    schemaKeys.length > 0
-      ? schemaKeys
-          .map(
-            (k) =>
-              `${RUN}printf '%s\\n' '${k}='` +
-              '${{ vars.' +
-              k +
-              ' }}' +
-              ` >> .env`
-          )
-          .join('\n')
-      : `${RUN}# (no keys)\n${RUN}: > .env`;
+  // Generate simple echo statements for each environment variable
+  const envVars = schemaKeys
+    .map((key) => `${indent}echo "${key}=\${{ vars.${key} || '' }}" >> .env`)
+    .join('\n');
 
-  return [
-    `${config.generatedBanner}`,
-    'name: _setup-env',
-    '',
-    'on:',
-    '  workflow_call:',
-    '    inputs:',
-    '      environment:',
-    '        description: "GitHub Environment name holding variables (e.g. test)"',
-    '        required: false',
-    '        type: string',
-    '        default: test',
-    '      mode:',
-    '        description: "production | dev (for your jobs to branch on, if needed)"',
-    '        required: false',
-    '        type: string',
-    '    outputs:',
-    '      artifact_name:',
-    '        description: "Name of the artifact that contains the .env file"',
-    '        value: ${{ jobs.generate.outputs.artifact_name }}',
-    '',
-    'jobs:',
-    '  generate:',
-    '    environment: ${{ inputs.environment }}',
-    '    runs-on: ubuntu-latest',
-    '    outputs:',
-    '      artifact_name: ${{ steps.name.outputs.artifact_name }}',
-    '    steps:',
-    '      - id: gen',
-    '        shell: bash',
-    '        run: |',
-    `${RUN}set -euo pipefail`,
-    `${RUN}# Create/truncate .env`,
-    `${RUN}: > .env`,
-    printfLines,
-    '',
-    `${RUN}# Sanity check: require at least one KEY=value line`,
-    `${RUN}if ! grep -qE '^[A-Z0-9_]+=' .env; then`,
-    `${RUN}  echo "::error ::Generated .env is empty — check your environment variables."`,
-    `${RUN}  exit 1`,
-    `${RUN}fi`,
-    '',
-    '      - id: name',
-    '        shell: bash',
-    '        run: |',
-    `${RUN}echo "artifact_name=dotenv-\${{ inputs.environment }}" >> "$GITHUB_OUTPUT"`,
-    '',
-    '      - name: Upload .env',
-    '        uses: actions/upload-artifact@v4',
-    '        with:',
-    '          name: ${{ steps.name.outputs.artifact_name }}',
-    '          path: .env',
-    '          if-no-files-found: error',
-    '          retention-days: 1',
-    '',
-  ].join('\n');
+  return `${config.generatedBanner}
+name: _setup-env
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: "GitHub Environment name holding variables (e.g. test)"
+        required: false
+        type: string
+        default: test
+      mode:
+        description: "production | dev (for your jobs to branch on, if needed)"
+        required: false
+        type: string
+    outputs:
+      artifact_name:
+        description: "Name of the artifact that contains the .env file"
+        value: \${{ jobs.generate.outputs.artifact_name }}
+
+jobs:
+  generate:
+    environment: \${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    outputs:
+      artifact_name: \${{ steps.name.outputs.artifact_name }}
+    steps:
+      - id: gen
+        shell: bash
+        run: |
+${indent}set -euo pipefail
+${indent}echo "Creating .env file..."
+${indent}
+${indent}# Create .env file without echoing contents (to avoid secret detection issues)
+${indent}cat > .env << 'EOF'
+${envVars.replace(new RegExp(`echo "([^"]*)" >> \\.env`, 'g'), '$1')}
+${indent}EOF
+${indent}
+${indent}echo "File created successfully"
+${indent}wc -l .env
+${indent}
+${indent}if ! grep -qE '^[A-Z0-9_]+=' .env; then
+${indent}  echo "::error::No valid environment variables found"
+${indent}  exit 1
+${indent}fi
+
+      - id: name
+        shell: bash
+        run: |
+${indent}echo "artifact_name=dotenv-\${{ inputs.environment }}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload .env
+        uses: actions/upload-artifact@v4
+        with:
+          name: \${{ steps.name.outputs.artifact_name }}
+          path: .env
+          if-no-files-found: error
+          retention-days: 1
+`;
 }
 
 export class Sync {
