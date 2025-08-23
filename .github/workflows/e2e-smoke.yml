@@ -58,6 +58,11 @@ jobs:
           mv dotenv.env .env
           head -n 5 .env || true   # quick sanity peek (no secrets if your first 5 aren’t)
 
+      - name: Satisfy service env_file paths
+        run: |
+          cp .env .env.dev.local
+          cp .env .env.production.local
+
       - name: Install deps
         run: npm ci
 
