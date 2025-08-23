@@ -19,9 +19,6 @@ const viteEnvSchema = z.object({
   VITE_STOREFRONT_API_URL: z.string(),
 });
 
-console.log('process.env', process.env);
-console.log('import.meta.env', import.meta.env);
-
 viteEnvSchema.parse(import.meta.env);
 
 export const env = createEnv<
