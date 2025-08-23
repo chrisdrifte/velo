@@ -1,21 +1,97 @@
 version: 2
 updates:
-  - package-ecosystem: "npm"   
+  # --- npm packages across multiple dirs ---
+  - package-ecosystem: "npm"
     directories:
-      - "/"         
+      - "/"
       - "/apps/*"
       - "/libs/*"
     schedule:
       interval: "weekly"
+    groups:
+      # 1) all security advisories in one PR
+      security-updates:
+        applies-to: security-updates
+        patterns:
+          - "*"  # include all deps
+      # 2) one PR with all patch bumps
+      patch-updates:
+        applies-to: version-updates
+        update-types:
+          - "patch"
+        patterns:
+          - "*"
+      # 3) one PR with all minor bumps
+      minor-updates:
+        applies-to: version-updates
+        update-types:
+          - "minor"
+        patterns:
+          - "*"
+      # 4) one PR with all major bumps
+      major-updates:
+        applies-to: version-updates
+        update-types:
+          - "major"
+        patterns:
+          - "*"
 
+  # --- Dockerfiles (works best when tags follow SemVer) ---
   - package-ecosystem: "docker"
     directories:
-      - "/"          
-      - "/apps/*"   
+      - "/"
+      - "/apps/*"
     schedule:
       interval: "weekly"
+    groups:
+      security-updates:
+        applies-to: security-updates
+        patterns:
+          - "*"
+      patch-updates:
+        applies-to: version-updates
+        update-types:
+          - "patch"
+        patterns:
+          - "*"
+      minor-updates:
+        applies-to: version-updates
+        update-types:
+          - "minor"
+        patterns:
+          - "*"
+      major-updates:
+        applies-to: version-updates
+        update-types:
+          - "major"
+        patterns:
+          - "*"
 
+  # --- GitHub Actions (workflows live under /.github/workflows) ---
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
+    groups:
+      security-updates:
+        applies-to: security-updates
+        patterns:
+          - "*"
+      patch-updates:
+        applies-to: version-updates
+        update-types:
+          - "patch"
+        patterns:
+          - "*"
+      minor-updates:
+        applies-to: version-updates
+        update-types:
+          - "minor"
+        patterns:
+          - "*"
+      major-updates:
+        applies-to: version-updates
+        update-types:
+          - "major"
+        patterns:
+          - "*"
