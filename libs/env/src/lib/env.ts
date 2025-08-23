@@ -13,7 +13,7 @@ export const EnvSchema = z.object({
   TRAEFIK_DASHBOARD_URL: z.url().default('http://traefik.velo.localhost/'),
 
   // Postgres
-  POSTGRES_HOST: z.url().default('postgres'),
+  POSTGRES_HOST: z.string().default('postgres'),
   POSTGRES_PORT: z.number().default(5432),
   POSTGRES_DB: z.string().default('velo'),
   POSTGRES_USER: z.string().default('velo'),
