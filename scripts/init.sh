@@ -3,7 +3,7 @@
 
 set -euo pipefail
 
-REQUIRED_NODE_MAJOR=20
+REQUIRED_NODE_MAJOR=22
 REQUIRED_DOCKER_MAJOR=28
 NX="./node_modules/.bin/nx"
 
