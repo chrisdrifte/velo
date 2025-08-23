@@ -5,6 +5,15 @@ import { toDevInternalUrl } from '../helpers/toDevInternalUrl.js';
 import { writeFile } from '../helpers/writeFile.js';
 import { z } from 'zod';
 
+async function fileExists(p: string): Promise<boolean> {
+  try {
+    await fs.access(p);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Convert any schema value to its .env string representation.
  * - undefined → '' (empty, so preservation rules can keep existing)
@@ -181,21 +190,34 @@ export class Sync {
 
   /** Write .env.production.local from defaults + empty for optionals (so we can preserve existing). */
   public async writeProdEnv(): Promise<void> {
+    const exists = await fileExists(config.paths.envProdLocal);
+    if (exists) {
+      // File already exists — do not overwrite so local edits stick.
+      return;
+    }
     const schemaKeys = getSchemaKeys();
     const defaults = await this.getSchemaDefaults();
+
     const computed: Record<string, string> = {};
     for (const key of schemaKeys) {
       computed[key] = toEnvString(defaults[key as keyof typeof defaults]);
     }
-    const existing = await readEnvFile(config.paths.envProdLocal);
-    const content = renderEnv(schemaKeys, computed, existing);
+
+    // first write: render in stable order; no "preservation" needed since file is new
+    const content = renderEnv(schemaKeys, computed, new Map());
     await writeFile(config.paths.envProdLocal, content);
   }
 
   /** Write .env.dev.local from defaults + dev transform for *_INTERNAL + empty for optionals. */
   public async writeDevEnv(): Promise<void> {
+    const exists = await fileExists(config.paths.envDevLocal);
+    if (exists) {
+      // File already exists — do not overwrite so local edits stick.
+      return;
+    }
     const schemaKeys = getSchemaKeys();
     const defaults = await this.getSchemaDefaults();
+
     const computed: Record<string, string> = {};
     for (const key of schemaKeys) {
       let value = defaults[key as keyof typeof defaults];
@@ -204,8 +226,8 @@ export class Sync {
       }
       computed[key] = toEnvString(value);
     }
-    const existing = await readEnvFile(config.paths.envDevLocal);
-    const content = renderEnv(schemaKeys, computed, existing);
+
+    const content = renderEnv(schemaKeys, computed, new Map());
     await writeFile(config.paths.envDevLocal, content);
   }
 
