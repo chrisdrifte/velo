@@ -107,8 +107,9 @@ function renderProcessDts(
  * can choose which GitHub Environment to read vars from.
  */
 function renderReusableWorkflow(schemaKeys: string[]): string {
+  // Build lines like:   KEY=${{ vars.KEY }}
   const varLines = schemaKeys
-    .map((k) => `            echo "${k}=\${{ vars.${k} }}"`)
+    .map((k) => '  ' + k + '=' + '${{ vars.' + k + ' }}')
     .join('\n');
 
   return [
@@ -128,25 +129,43 @@ function renderReusableWorkflow(schemaKeys: string[]): string {
     `        required: false`,
     `        type: string`,
     `    outputs:`,
-    `      dotenv:`,
-    `        description: "KEY=... lines you can write into an .env file"`,
-    `        value: \${{ jobs.generate.outputs.dotenv }}`,
+    `      artifact_name:`,
+    `        description: "Name of the artifact that contains the .env file"`,
+    `        value: \${{ jobs.generate.outputs.artifact_name }}`,
     ``,
     `jobs:`,
     `  generate:`,
     `    environment: \${{ inputs.environment }}`,
     `    runs-on: ubuntu-latest`,
     `    outputs:`,
-    `      dotenv: \${{ steps.gen.outputs.dotenv }}`,
+    `      artifact_name: \${{ steps.name.outputs.artifact_name }}`,
     `    steps:`,
     `      - id: gen`,
     `        shell: bash`,
     `        run: |`,
-    `          {`,
-    `            echo "dotenv<<__ENV__"`,
-    varLines || `            # (no keys)`,
-    `            echo "__ENV__"`,
-    `          } >> "$GITHUB_OUTPUT"`,
+    `          set -euo pipefail`,
+    `          # Write the dotenv file`,
+    `          cat > .env <<'ENV'`,
+    varLines || `# (no keys)`,
+    `ENV`,
+    `          # Sanity check: require at least one non-empty line`,
+    `          if ! grep -qE '^[A-Z0-9_]+=' .env; then`,
+    `            echo "::error ::Generated .env is empty — check your environment variables."`,
+    `            exit 1`,
+    `          fi`,
+    ``,
+    `      - id: name`,
+    `        shell: bash`,
+    `        run: |`,
+    `          echo "artifact_name=dotenv-\${{ inputs.environment }}" >> "$GITHUB_OUTPUT"`,
+    ``,
+    `      - name: Upload .env`,
+    `        uses: actions/upload-artifact@v4`,
+    `        with:`,
+    `          name: \${{ steps.name.outputs.artifact_name }}`,
+    `          path: .env`,
+    `          if-no-files-found: error`,
+    `          retention-days: 1`,
     ``,
   ].join('\n');
 }

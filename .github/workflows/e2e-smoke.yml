@@ -58,14 +58,10 @@ jobs:
       - name: Install deps
         run: npm ci
 
-      - name: Write .env from setup-env output
-        run: |
-          DOTENV='${{ needs.setup-env.outputs.dotenv }}'
-          if [ -z "$DOTENV" ]; then
-            echo "::error ::setup-env produced an empty dotenv output (was the job skipped?)"
-            exit 1
-          fi
-          printf '%s\n' "$DOTENV" > .env
+      - uses: actions/download-artifact@v4
+        with:
+          name: env-file
+      - run: mv ./.env .env
 
       - name: Set up docker
         run: |
