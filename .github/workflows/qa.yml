@@ -38,5 +38,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run QA (lint + typecheck + unit tests)
-        run: npx nx run-many -t=lint,typecheck,test --parallel --output-style=stream
+      - name: Lint
+        run: npx nx run-many -t=lint --parallel --output-style=stream
+
+      - name: Typecheck
+        if: ${{ always() }}
+        run: npx nx run-many -t=typecheck --parallel --output-style=stream
+
+      - name: Unit tests
+        if: ${{ always() }}
+        run: npx nx run-many -t=test --parallel --output-style=stream
