@@ -58,10 +58,16 @@ jobs:
       - name: Install deps
         run: npm ci
 
-      - uses: actions/download-artifact@v4
+      - name: Download .env from setup-env
+        uses: actions/download-artifact@v4
         with:
-          name: env-file
-      - run: mv ./.env .env
+          name: ${{ needs.setup-env.outputs.artifact_name }}
+          path: .
+
+      - name: Verify .env
+        run: |
+          test -f .env || { echo "::error ::.env not found"; exit 1; }
+          head -n 5 .env || true
 
       - name: Set up docker
         run: |

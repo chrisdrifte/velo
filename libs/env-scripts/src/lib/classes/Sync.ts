@@ -107,10 +107,8 @@ function renderProcessDts(
  * can choose which GitHub Environment to read vars from.
  */
 function renderReusableWorkflow(schemaKeys: string[]): string {
-  // Build lines like:   KEY=${{ vars.KEY }}
-  const varLines = schemaKeys
-    .map((k) => '  ' + k + '=' + '${{ vars.' + k + ' }}')
-    .join('\n');
+  // Lines like: KEY=${{ vars.KEY }} — NO leading spaces
+  const varLines = schemaKeys.map((k) => `${k}=\${{ vars.${k} }}`).join('\n');
 
   return [
     `${config.generatedBanner}`,
