@@ -21,9 +21,6 @@ build
 
 out-tsc
 
-*.env
-.env*
-
 .vscode
 .idea
 
