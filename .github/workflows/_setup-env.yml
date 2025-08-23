@@ -4,6 +4,11 @@ name: _setup-env
 on:
   workflow_call:
     inputs:
+      environment:
+        description: "GitHub Environment name holding variables (e.g. test)"
+        required: false
+        type: string
+        default: test
       mode:
         description: "production | dev (for your jobs to branch on, if needed)"
         required: false
@@ -15,6 +20,7 @@ on:
 
 jobs:
   generate:
+    environment: ${{ inputs.environment }}
     runs-on: ubuntu-latest
     outputs:
       dotenv: ${{ steps.gen.outputs.dotenv }}
@@ -24,72 +30,72 @@ jobs:
         run: |
           {
             echo "dotenv<<__ENV__"
-          COMPOSE_PROFILES=${{ secrets.COMPOSE_PROFILES }}
-          COMPOSE_PROJECT_NAME=${{ secrets.COMPOSE_PROJECT_NAME }}
-          CUSTOM_UID=${{ secrets.CUSTOM_UID }}
-          CUSTOM_GID=${{ secrets.CUSTOM_GID }}
-          TRAEFIK_DASHBOARD_URL_PUBLIC=${{ secrets.TRAEFIK_DASHBOARD_URL_PUBLIC }}
-          POSTGRES_HOST=${{ secrets.POSTGRES_HOST }}
-          POSTGRES_PORT=${{ secrets.POSTGRES_PORT }}
-          POSTGRES_DB=${{ secrets.POSTGRES_DB }}
-          POSTGRES_USER=${{ secrets.POSTGRES_USER }}
-          POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }}
-          POSTGRES_DASHBOARD_URL_PUBLIC=${{ secrets.POSTGRES_DASHBOARD_URL_PUBLIC }}
-          RABBITMQ_DEFAULT_USER=${{ secrets.RABBITMQ_DEFAULT_USER }}
-          RABBITMQ_DEFAULT_PASS=${{ secrets.RABBITMQ_DEFAULT_PASS }}
-          RABBITMQ_URL=${{ secrets.RABBITMQ_URL }}
-          RABBITMQ_DASHBOARD_URL_PUBLIC=${{ secrets.RABBITMQ_DASHBOARD_URL_PUBLIC }}
-          REDIS_HOST=${{ secrets.REDIS_HOST }}
-          REDIS_PORT=${{ secrets.REDIS_PORT }}
-          REDIS_URL=${{ secrets.REDIS_URL }}
-          REDIS_DASHBOARD_URL_PUBLIC=${{ secrets.REDIS_DASHBOARD_URL_PUBLIC }}
-          RI_REDIS_ALIAS=${{ secrets.RI_REDIS_ALIAS }}
-          RI_REDIS_HOST=${{ secrets.RI_REDIS_HOST }}
-          RI_REDIS_PORT=${{ secrets.RI_REDIS_PORT }}
-          RI_ACCEPT_TERMS_AND_CONDITIONS=${{ secrets.RI_ACCEPT_TERMS_AND_CONDITIONS }}
-          RI_DATABASE_MANAGEMENT=${{ secrets.RI_DATABASE_MANAGEMENT }}
-          DOCS=${{ secrets.DOCS }}
-          DOCS_HOST=${{ secrets.DOCS_HOST }}
-          DOCS_PORT=${{ secrets.DOCS_PORT }}
-          DOCS_URL_PUBLIC=${{ secrets.DOCS_URL_PUBLIC }}
-          NO_WATCH_DOCS=${{ secrets.NO_WATCH_DOCS }}
-          CMS=${{ secrets.CMS }}
-          CMS_HOST=${{ secrets.CMS_HOST }}
-          CMS_PORT=${{ secrets.CMS_PORT }}
-          CMS_URL_PUBLIC=${{ secrets.CMS_URL_PUBLIC }}
-          CMS_URL_INTERNAL=${{ secrets.CMS_URL_INTERNAL }}
-          NO_WATCH_CMS=${{ secrets.NO_WATCH_CMS }}
-          CMS_API=${{ secrets.CMS_API }}
-          CMS_API_HOST=${{ secrets.CMS_API_HOST }}
-          CMS_API_PORT=${{ secrets.CMS_API_PORT }}
-          CMS_API_URL_PUBLIC=${{ secrets.CMS_API_URL_PUBLIC }}
-          CMS_API_URL_INTERNAL=${{ secrets.CMS_API_URL_INTERNAL }}
-          NO_WATCH_CMS_API=${{ secrets.NO_WATCH_CMS_API }}
-          PIM=${{ secrets.PIM }}
-          PIM_HOST=${{ secrets.PIM_HOST }}
-          PIM_PORT=${{ secrets.PIM_PORT }}
-          PIM_URL_PUBLIC=${{ secrets.PIM_URL_PUBLIC }}
-          PIM_URL_INTERNAL=${{ secrets.PIM_URL_INTERNAL }}
-          NO_WATCH_PIM=${{ secrets.NO_WATCH_PIM }}
-          PIM_API=${{ secrets.PIM_API }}
-          PIM_API_HOST=${{ secrets.PIM_API_HOST }}
-          PIM_API_PORT=${{ secrets.PIM_API_PORT }}
-          PIM_API_URL_PUBLIC=${{ secrets.PIM_API_URL_PUBLIC }}
-          PIM_API_URL_INTERNAL=${{ secrets.PIM_API_URL_INTERNAL }}
-          NO_WATCH_PIM_API=${{ secrets.NO_WATCH_PIM_API }}
-          STOREFRONT=${{ secrets.STOREFRONT }}
-          STOREFRONT_HOST=${{ secrets.STOREFRONT_HOST }}
-          STOREFRONT_PORT=${{ secrets.STOREFRONT_PORT }}
-          STOREFRONT_URL_PUBLIC=${{ secrets.STOREFRONT_URL_PUBLIC }}
-          STOREFRONT_URL_INTERNAL=${{ secrets.STOREFRONT_URL_INTERNAL }}
-          NO_WATCH_STOREFRONT=${{ secrets.NO_WATCH_STOREFRONT }}
-          STOREFRONT_API=${{ secrets.STOREFRONT_API }}
-          STOREFRONT_API_HOST=${{ secrets.STOREFRONT_API_HOST }}
-          STOREFRONT_API_PORT=${{ secrets.STOREFRONT_API_PORT }}
-          STOREFRONT_API_URL_PUBLIC=${{ secrets.STOREFRONT_API_URL_PUBLIC }}
-          STOREFRONT_API_URL_INTERNAL=${{ secrets.STOREFRONT_API_URL_INTERNAL }}
-          NO_WATCH_STOREFRONT_API=${{ secrets.NO_WATCH_STOREFRONT_API }}
-          STOREFRONT_WORKER=${{ secrets.STOREFRONT_WORKER }}
-          NO_WATCH_STOREFRONT_WORKER=${{ secrets.NO_WATCH_STOREFRONT_WORKER }}
+            echo "COMPOSE_PROFILES=${{ vars.COMPOSE_PROFILES }}"
+            echo "COMPOSE_PROJECT_NAME=${{ vars.COMPOSE_PROJECT_NAME }}"
+            echo "CUSTOM_UID=${{ vars.CUSTOM_UID }}"
+            echo "CUSTOM_GID=${{ vars.CUSTOM_GID }}"
+            echo "TRAEFIK_DASHBOARD_URL_PUBLIC=${{ vars.TRAEFIK_DASHBOARD_URL_PUBLIC }}"
+            echo "POSTGRES_HOST=${{ vars.POSTGRES_HOST }}"
+            echo "POSTGRES_PORT=${{ vars.POSTGRES_PORT }}"
+            echo "POSTGRES_DB=${{ vars.POSTGRES_DB }}"
+            echo "POSTGRES_USER=${{ vars.POSTGRES_USER }}"
+            echo "POSTGRES_PASSWORD=${{ vars.POSTGRES_PASSWORD }}"
+            echo "POSTGRES_DASHBOARD_URL_PUBLIC=${{ vars.POSTGRES_DASHBOARD_URL_PUBLIC }}"
+            echo "RABBITMQ_DEFAULT_USER=${{ vars.RABBITMQ_DEFAULT_USER }}"
+            echo "RABBITMQ_DEFAULT_PASS=${{ vars.RABBITMQ_DEFAULT_PASS }}"
+            echo "RABBITMQ_URL=${{ vars.RABBITMQ_URL }}"
+            echo "RABBITMQ_DASHBOARD_URL_PUBLIC=${{ vars.RABBITMQ_DASHBOARD_URL_PUBLIC }}"
+            echo "REDIS_HOST=${{ vars.REDIS_HOST }}"
+            echo "REDIS_PORT=${{ vars.REDIS_PORT }}"
+            echo "REDIS_URL=${{ vars.REDIS_URL }}"
+            echo "REDIS_DASHBOARD_URL_PUBLIC=${{ vars.REDIS_DASHBOARD_URL_PUBLIC }}"
+            echo "RI_REDIS_ALIAS=${{ vars.RI_REDIS_ALIAS }}"
+            echo "RI_REDIS_HOST=${{ vars.RI_REDIS_HOST }}"
+            echo "RI_REDIS_PORT=${{ vars.RI_REDIS_PORT }}"
+            echo "RI_ACCEPT_TERMS_AND_CONDITIONS=${{ vars.RI_ACCEPT_TERMS_AND_CONDITIONS }}"
+            echo "RI_DATABASE_MANAGEMENT=${{ vars.RI_DATABASE_MANAGEMENT }}"
+            echo "DOCS=${{ vars.DOCS }}"
+            echo "DOCS_HOST=${{ vars.DOCS_HOST }}"
+            echo "DOCS_PORT=${{ vars.DOCS_PORT }}"
+            echo "DOCS_URL_PUBLIC=${{ vars.DOCS_URL_PUBLIC }}"
+            echo "NO_WATCH_DOCS=${{ vars.NO_WATCH_DOCS }}"
+            echo "CMS=${{ vars.CMS }}"
+            echo "CMS_HOST=${{ vars.CMS_HOST }}"
+            echo "CMS_PORT=${{ vars.CMS_PORT }}"
+            echo "CMS_URL_PUBLIC=${{ vars.CMS_URL_PUBLIC }}"
+            echo "CMS_URL_INTERNAL=${{ vars.CMS_URL_INTERNAL }}"
+            echo "NO_WATCH_CMS=${{ vars.NO_WATCH_CMS }}"
+            echo "CMS_API=${{ vars.CMS_API }}"
+            echo "CMS_API_HOST=${{ vars.CMS_API_HOST }}"
+            echo "CMS_API_PORT=${{ vars.CMS_API_PORT }}"
+            echo "CMS_API_URL_PUBLIC=${{ vars.CMS_API_URL_PUBLIC }}"
+            echo "CMS_API_URL_INTERNAL=${{ vars.CMS_API_URL_INTERNAL }}"
+            echo "NO_WATCH_CMS_API=${{ vars.NO_WATCH_CMS_API }}"
+            echo "PIM=${{ vars.PIM }}"
+            echo "PIM_HOST=${{ vars.PIM_HOST }}"
+            echo "PIM_PORT=${{ vars.PIM_PORT }}"
+            echo "PIM_URL_PUBLIC=${{ vars.PIM_URL_PUBLIC }}"
+            echo "PIM_URL_INTERNAL=${{ vars.PIM_URL_INTERNAL }}"
+            echo "NO_WATCH_PIM=${{ vars.NO_WATCH_PIM }}"
+            echo "PIM_API=${{ vars.PIM_API }}"
+            echo "PIM_API_HOST=${{ vars.PIM_API_HOST }}"
+            echo "PIM_API_PORT=${{ vars.PIM_API_PORT }}"
+            echo "PIM_API_URL_PUBLIC=${{ vars.PIM_API_URL_PUBLIC }}"
+            echo "PIM_API_URL_INTERNAL=${{ vars.PIM_API_URL_INTERNAL }}"
+            echo "NO_WATCH_PIM_API=${{ vars.NO_WATCH_PIM_API }}"
+            echo "STOREFRONT=${{ vars.STOREFRONT }}"
+            echo "STOREFRONT_HOST=${{ vars.STOREFRONT_HOST }}"
+            echo "STOREFRONT_PORT=${{ vars.STOREFRONT_PORT }}"
+            echo "STOREFRONT_URL_PUBLIC=${{ vars.STOREFRONT_URL_PUBLIC }}"
+            echo "STOREFRONT_URL_INTERNAL=${{ vars.STOREFRONT_URL_INTERNAL }}"
+            echo "NO_WATCH_STOREFRONT=${{ vars.NO_WATCH_STOREFRONT }}"
+            echo "STOREFRONT_API=${{ vars.STOREFRONT_API }}"
+            echo "STOREFRONT_API_HOST=${{ vars.STOREFRONT_API_HOST }}"
+            echo "STOREFRONT_API_PORT=${{ vars.STOREFRONT_API_PORT }}"
+            echo "STOREFRONT_API_URL_PUBLIC=${{ vars.STOREFRONT_API_URL_PUBLIC }}"
+            echo "STOREFRONT_API_URL_INTERNAL=${{ vars.STOREFRONT_API_URL_INTERNAL }}"
+            echo "NO_WATCH_STOREFRONT_API=${{ vars.NO_WATCH_STOREFRONT_API }}"
+            echo "STOREFRONT_WORKER=${{ vars.STOREFRONT_WORKER }}"
+            echo "NO_WATCH_STOREFRONT_WORKER=${{ vars.NO_WATCH_STOREFRONT_WORKER }}"
             echo "__ENV__"
           } >> "$GITHUB_OUTPUT"

@@ -44,7 +44,7 @@ STOREFRONT_HOST=wrong.local
     mkdirMock.mockResolvedValue(undefined);
   });
 
-  it('run() writes prod env, dev env, types, and reusable workflow', async () => {
+  it('run() writes prod env, dev env, types, reusable workflow, and client define files', async () => {
     const sync = new Sync();
     await sync.run();
 
@@ -59,6 +59,7 @@ STOREFRONT_HOST=wrong.local
     expect(prodContent).toContain('NO_WATCH_CMS=true');
     // overwrites STOREFRONT_HOST with default 'velo.localhost'
     expect(prodContent).toContain('STOREFRONT_HOST=velo.localhost');
+    // has the generated header
     expect(
       prodContent.startsWith('# This file was automatically generated')
     ).toBe(true);
@@ -70,7 +71,7 @@ STOREFRONT_HOST=wrong.local
 
     // *_INTERNAL hostnames get "-dev" appended (note trailing slash from WHATWG URL)
     expect(devContent).toContain('CMS_URL_INTERNAL=http://cms-dev:3001/');
-    // preserves NO_WATCH_PIM=false
+    // preserves existing explicit values
     expect(devContent).toContain('NO_WATCH_PIM=false');
 
     // 3) libs/env-types/src/process.d.ts
@@ -78,16 +79,34 @@ STOREFRONT_HOST=wrong.local
     expect(dtsCall).toBeDefined();
     const dtsContent = String(dtsCall?.[1]);
     expect(dtsContent).toContain('interface ProcessEnv');
-    expect(dtsContent).toContain('COMPOSE_PROFILES: string;'); // required
-    expect(dtsContent).toContain('NO_WATCH_CMS?: string;'); // optional
+    // required key
+    expect(dtsContent).toContain('COMPOSE_PROFILES: string;');
+    // optional key
+    expect(dtsContent).toContain('NO_WATCH_CMS?: string;');
 
     // 4) .github/workflows/_setup-env.yml
     const wfCall = calls.find(([p]) => p === config.paths.ghReusableSetupEnv);
     expect(wfCall).toBeDefined();
     const wfContent = String(wfCall?.[1]);
     expect(wfContent).toContain('name: _setup-env');
+    // now maps to vars.* instead of secrets.*
     expect(wfContent).toContain(
-      'COMPOSE_PROFILES=${{ secrets.COMPOSE_PROFILES }}'
+      'COMPOSE_PROFILES=${{ vars.COMPOSE_PROFILES }}'
+    );
+
+    // 5) client define TS files for *_PUBLIC keys
+    const cmsDefineCall = calls.find(([p]) => p === config.paths.cmsEnv);
+    const pimDefineCall = calls.find(([p]) => p === config.paths.pimEnv);
+    const sfDefineCall = calls.find(([p]) => p === config.paths.storefrontEnv);
+
+    expect(cmsDefineCall).toBeDefined();
+    expect(pimDefineCall).toBeDefined();
+    expect(sfDefineCall).toBeDefined();
+
+    // light sanity: exported define helper exists (don’t assert exact object shape)
+    const cmsDefineContent = String(cmsDefineCall?.[1]);
+    expect(cmsDefineContent).toContain(
+      'export const define = (mode: string) => mode === "production" ? prod : dev;'
     );
   });
 
@@ -118,7 +137,7 @@ NO_WATCH_STOREFRONT=true
     expect(prodCall).toBeDefined();
     const prodContent = String(prodCall?.[1]);
 
-    // Overwrite non-empty default
+    // Overwrite when default is non-empty
     expect(prodContent).toContain('COMPOSE_PROJECT_NAME=velo');
     expect(prodContent).not.toContain('COMPOSE_PROJECT_NAME=my-custom');
 
