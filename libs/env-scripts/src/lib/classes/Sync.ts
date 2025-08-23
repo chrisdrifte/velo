@@ -101,13 +101,16 @@ function renderProcessDts(
 }
 
 /**
- * Render reusable GitHub workflow that maps each env key to the same-named secret.
- * Exposes a single output "dotenv" containing KEY=${'${{ secrets.KEY }}'} lines.
+ * Render reusable GitHub workflow that maps each env key to the same-named
+ * environment variable (vars.*). Exposes a single output "dotenv" containing
+ * KEY=${'${{ vars.KEY }}'} lines. Accepts an `environment` input so callers
+ * can choose which GitHub Environment to read vars from.
  */
 function renderReusableWorkflow(schemaKeys: string[]): string {
-  const secretLines = schemaKeys
-    .map((k) => `          ${k}=\${{ secrets.${k} }}`)
+  const varLines = schemaKeys
+    .map((k) => `            echo "${k}=\${{ vars.${k} }}"`)
     .join('\n');
+
   return [
     `${config.generatedBanner}`,
     `name: _setup-env`,
@@ -115,6 +118,11 @@ function renderReusableWorkflow(schemaKeys: string[]): string {
     `on:`,
     `  workflow_call:`,
     `    inputs:`,
+    `      environment:`,
+    `        description: "GitHub Environment name holding variables (e.g. test)"`,
+    `        required: false`,
+    `        type: string`,
+    `        default: test`,
     `      mode:`,
     `        description: "production | dev (for your jobs to branch on, if needed)"`,
     `        required: false`,
@@ -126,6 +134,7 @@ function renderReusableWorkflow(schemaKeys: string[]): string {
     ``,
     `jobs:`,
     `  generate:`,
+    `    environment: \${{ inputs.environment }}`,
     `    runs-on: ubuntu-latest`,
     `    outputs:`,
     `      dotenv: \${{ steps.gen.outputs.dotenv }}`,
@@ -135,7 +144,7 @@ function renderReusableWorkflow(schemaKeys: string[]): string {
     `        run: |`,
     `          {`,
     `            echo "dotenv<<__ENV__"`,
-    secretLines || `          # (no keys)`,
+    varLines || `            # (no keys)`,
     `            echo "__ENV__"`,
     `          } >> "$GITHUB_OUTPUT"`,
     ``,
