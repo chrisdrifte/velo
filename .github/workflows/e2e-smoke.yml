@@ -59,16 +59,14 @@ jobs:
       - name: Install deps
         run: npm ci
 
-      - name: Download .env from setup-env
-        uses: actions/download-artifact@v4
-        with:
-          name: ${{ needs.setup-env.outputs.artifact_name }}
-          path: .
-
-      - name: Verify .env
+      - name: Write .env
         run: |
-          test -f .env || { echo "::error ::.env not found"; exit 1; }
-          head -n 5 .env || true
+          DOTENV="${{ needs.setup-env.outputs.dotenv }}"
+          if [ -z "$DOTENV" ]; then
+            echo "::error ::setup-env produced no output"
+            exit 1
+          fi
+          printf '%s\n' "$DOTENV" > .env
 
       - name: Set up docker
         run: |
