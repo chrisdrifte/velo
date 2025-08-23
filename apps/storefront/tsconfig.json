@@ -3,6 +3,9 @@
   "include": [],
   "references": [
     {
+      "path": "../../libs/puck-helpers"
+    },
+    {
       "path": "../../libs/env"
     },
     {

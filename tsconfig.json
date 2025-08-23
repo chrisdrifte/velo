@@ -86,6 +86,9 @@
     },
     {
       "path": "./libs/env-types"
+    },
+    {
+      "path": "./libs/puck-helpers"
     }
   ],
   "ts-node": {

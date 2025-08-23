@@ -1,5 +1,6 @@
+import { defineClientEnv, nodeEnv } from '@velo/env';
+
 import { defineConfig } from 'vite';
-import { nodeEnv } from '@velo/env';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
@@ -14,7 +15,7 @@ export default defineConfig(({}) => {
     cacheDir: '../../node_modules/.vite/apps/storefront',
     server: { host, port, strictPort: true },
     preview: { host, port, strictPort: true },
-    define: {},
+    define: defineClientEnv('VITE_'),
     plugins: [
       tanstackStart({
         customViteReactPlugin: true,

@@ -43,6 +43,9 @@
   ],
   "references": [
     {
+      "path": "../../libs/puck-helpers/tsconfig.lib.json"
+    },
+    {
       "path": "../../libs/env/tsconfig.lib.json"
     },
     {

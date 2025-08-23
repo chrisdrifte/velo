@@ -1,4 +1,4 @@
-import { NotFoundError } from './errors/NotFoundError';
+import { createPuckPage } from '@velo/puck-helpers';
 import { queryOptions } from '@tanstack/react-query';
 import { viteEnv } from '@velo/env';
 import { z } from 'zod';
@@ -17,13 +17,23 @@ const get = async function (
 
   const endpoint = new URL(path, rootUrl).toString();
 
-  const result = await fetch(endpoint).then((response) => response.json());
+  try {
+    const result = await fetch(endpoint).then((response) => response.json());
 
-  if (!result) {
-    throw new NotFoundError();
+    if (!result) {
+      return createPuckPage({
+        name: 'Not found',
+        content: 'This page does not exist',
+      });
+    }
+
+    return result;
+  } catch (err) {
+    return createPuckPage({
+      name: 'Error',
+      content: err instanceof Error ? err.message : 'Something went wrong',
+    });
   }
-
-  return result;
 };
 
 /**
@@ -45,7 +55,7 @@ export const pages = () =>
   get('/pages').then((result) => PageSummaryArraySchema.parse(result));
 
 export const pagesQueryOptions = queryOptions({
-  queryKey: [pages.name],
+  queryKey: ['pages'],
   queryFn: () => pages(),
 });
 
@@ -67,6 +77,6 @@ export const page = (params: { pageId: string }) =>
 
 export const pageQueryOptions = (params: { pageId: string }) =>
   queryOptions({
-    queryKey: [page.name, params],
+    queryKey: ['pages', params],
     queryFn: () => page(params),
   });

@@ -1,6 +1,7 @@
+import { defineClientEnv, nodeEnv } from '@velo/env';
+
 /// <reference types="vitest" />
 import { defineConfig } from 'vite';
-import { nodeEnv } from '@velo/env';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
@@ -23,7 +24,7 @@ export default defineConfig(() => {
       port,
       strictPort: true,
     },
-    define: {},
+    define: defineClientEnv('VITE_'),
     plugins: [
       tanstackRouter({ target: 'react', autoCodeSplitting: true }), // before react
       react(),
