@@ -16,7 +16,8 @@ jobs:
 
     env:
       CI: true
-      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+      NX_DAEMON: false
 
     steps:
       - name: Checkout
@@ -29,9 +30,17 @@ jobs:
         with:
           node-version: 22
           cache: 'npm'
+          cache-dependency-path: |
+            **/package-lock.json
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Build libs
+        run: npx nx run-many -t build --projects="$(npx nx show projects --type=lib --withTarget=build --sep=,)" --parallel --verbose
+
+      - name: Sync workspace
+        run: npm run sync
 
       - name: Lint
         run: npx nx run-many -t=lint --parallel --output-style=stream
