@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 export const EnvSchema = z.object({
   // Compose
-  COMPOSE_PROFILES: z.string().default('infra,dev,nest,csr,ssr'),
+  COMPOSE_PROFILES: z.string().default('infra,dev,docs'),
   COMPOSE_PROJECT_NAME: z.string().default('velo'),
 
   // User

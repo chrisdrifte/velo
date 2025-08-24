@@ -76,9 +76,6 @@
       "path": "./libs/internal-layouts"
     },
     {
-      "path": "./apps/docs"
-    },
-    {
       "path": "./libs/env"
     },
     {

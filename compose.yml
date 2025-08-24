@@ -1,4 +1,4 @@
-x-node-base: &node-base
+x-node-base: &node_base
   build:
     context: .
     target: dev
@@ -28,16 +28,14 @@ services:
     env_file: .env.dev.local           
     user: "${CUSTOM_UID:-1000}:${CUSTOM_GID:-1000}"
     command: >
-      sh -lc "
-        npm ci &&
-        NX_DAEMON=false npx nx sync
-      "
+      sh -lc "npm ci"
     restart: "no"
     volumes:
       - .:/workspace:cached
       - node_modules:/workspace/node_modules
       - dist:/workspace/dist
       - nx:/workspace/.nx
+    profiles: ["dev"]
 
   traefik:
     image: traefik:v3.1
@@ -151,41 +149,11 @@ services:
     restart: "no"
     profiles: ["infra", "ci"]
 
-  docs-dev:
-    image: ${COMPOSE_PROJECT_NAME}/${DOCS}:dev
-    <<: *node-base
-    env_file: .env.dev.local
-    environment:
-      APP: ${DOCS}
-      TYPE: ssr
-      PORT: ${DOCS_PORT}
-    command: ["start"]
-    labels:
-      - traefik.enable=true
-      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
-      - traefik.http.routers.docs-dev.rule=Host(`${DOCS_HOST}`)
-      - traefik.http.services.docs-dev.loadbalancer.server.port=${DOCS_PORT}
-    healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://localhost:${DOCS_PORT}/ || exit 1"]
-      interval: 5s
-      timeout: 3s
-      retries: 30
-      start_period: 20s
-    profiles: ["dev", "docs"]
-
   docs:
-    image: ${COMPOSE_PROJECT_NAME}/${DOCS}:prod
-    build:
-      context: .
-      target: nginx-runner
-      args:
-        APP: ${DOCS}
+    image: nginx:1.29-alpine
     networks: [web]
-    env_file: .env.production.local
-    environment:
-      APP: ${DOCS}
-      TYPE: ssr
-      PORT: 80
+    volumes:
+      - ./docs:/usr/share/nginx/html:ro
     labels:
       - traefik.enable=true
       - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
@@ -201,7 +169,7 @@ services:
 
   cms-dev:
     image: ${COMPOSE_PROJECT_NAME}/${CMS}:dev
-    <<: *node-base
+    <<: *node_base
     env_file: .env.dev.local
     environment:
       APP: ${CMS}
@@ -250,7 +218,7 @@ services:
 
   cms-api-dev:
     image: ${COMPOSE_PROJECT_NAME}/${CMS_API}:dev
-    <<: *node-base
+    <<: *node_base
     networks: [web, events, monitoring]
     env_file: .env.dev.local
     environment:
@@ -310,7 +278,7 @@ services:
 
   pim-dev:
     image: ${COMPOSE_PROJECT_NAME}/${PIM}:dev
-    <<: *node-base
+    <<: *node_base
     env_file: .env.dev.local
     environment:
       APP: ${PIM}
@@ -359,7 +327,7 @@ services:
 
   pim-api-dev:
     image: ${COMPOSE_PROJECT_NAME}/${PIM_API}:dev
-    <<: *node-base
+    <<: *node_base
     networks: [web, events, monitoring]
     env_file: .env.dev.local
     environment:
@@ -419,7 +387,7 @@ services:
 
   storefront-dev:
     image: ${COMPOSE_PROJECT_NAME}/${STOREFRONT}:dev
-    <<: *node-base
+    <<: *node_base
     env_file: .env.dev.local
     environment:
       APP: ${STOREFRONT}
@@ -461,7 +429,7 @@ services:
 
   storefront-api-dev:
     image: ${COMPOSE_PROJECT_NAME}/${STOREFRONT_API}:dev
-    <<: *node-base
+    <<: *node_base
     networks: [web, events, monitoring]
     env_file: .env.dev.local
     environment:
@@ -514,7 +482,7 @@ services:
 
   storefront-worker-dev:
     image: ${COMPOSE_PROJECT_NAME}/${STOREFRONT_WORKER}:dev
-    <<: *node-base
+    <<: *node_base
     networks: [web, events, monitoring]
     env_file: .env.dev.local
     environment:

@@ -1,0 +1,3 @@
+- [Home](/)
+- [Installation](installation.md)
+- [Common tasks](common-tasks.md)
