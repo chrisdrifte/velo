@@ -58,8 +58,8 @@ group "Sync code"
 npm run sync
 endgroup
 
-group "Build env"
-NX_DAEMON=false NODE_ENV=production npx nx build env
+group "Build libs"
+NX_DAEMON=false NODE_ENV=production npx nx run-many -t build --projects="$(npx nx show projects --type=lib --withTarget=build --sep=,)" --parallel --verbose
 endgroup
 
 group "Set up docker (network + build)"
