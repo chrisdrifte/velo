@@ -37,11 +37,6 @@ ensure_deps() {
     log "node_modules empty → npm ci"
     npm ci
   fi
-
-  if [ ! -x node_modules/.bin/docusaurus ]; then
-    log "missing executable → npm ci"
-    npm ci
-  fi
 }
 
 nx_inspect_flag() {
