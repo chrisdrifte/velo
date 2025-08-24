@@ -62,6 +62,10 @@ group "Build libs"
 NX_DAEMON=false NODE_ENV=production npx nx run-many -t build --projects="$(npx nx show projects --type=lib --withTarget=build --sep=,)" --parallel --verbose
 endgroup
 
+group "Start infra":
+docker compose --env-file "$DEV_ENV_FILE" --profile infra up -d
+endgroup
+
 group "Set up docker (network + build)"
 docker network inspect monitoring >/dev/null 2>&1 || docker network create monitoring
 docker_compose build --parallel
