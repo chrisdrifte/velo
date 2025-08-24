@@ -190,7 +190,7 @@ compose up --force-recreate --abort-on-container-exit db-migrate
 echo "ℹ️  Checking everything works"
 npm run qa
 echo "🚀 Starting dev…"
-compose --profile infra --profile tools --profile dev --profile nest --profile csr --profile ssr up -d --remove-orphans --force-recreate
+compose --profile infra --profile tools --profile dev --profile docs up -d --remove-orphans --force-recreate
 
 # ---- Wait only on the URLs you care about ------------------------------------
 WAIT_ENV_VARS=(
