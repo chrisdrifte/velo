@@ -48,30 +48,14 @@ jobs:
           cp .env .env.dev.local
           cp .env .env.production.local
 
-      - name: Install deps
-        run: npm ci
-
-      - name: Sync code
-        run: npm run sync
-
-      - name: Build env
-        run: NX_DAEMON=false NODE_ENV=production npx nx build env
-
-      - name: Set up docker
-        run: |
-          docker network create monitoring
-          docker compose --env-file .env --profile infra --profile ci build --parallel
-
-      - name: Install Playwright (Chromium only)
-        run: npx playwright install --with-deps chromium
-
-      - name: Run docker
-        run: |
-          docker compose --env-file .env --profile infra --profile ci up -d
-
-      - name: Run Playwright E2E @smoke tests
-        run: |
-          npx playwright test -c apps/tests/playwright.config.ts --grep "@smoke"
+      - name: Run CI script
+        run: ./scripts/ci.sh
+        env:
+          COMPOSE_ENV_FILE: .env
+          COMPOSE_PROFILES: infra,ci
+          PLAYWRIGHT_CONFIG: apps/tests/playwright.config.ts
+          PLAYWRIGHT_GREP: '@smoke'
+          BROWSERS: chromium
 
       - name: Upload Playwright report
         if: always()
