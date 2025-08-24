@@ -19,16 +19,33 @@ jobs:
     needs: setup-env
     environment: test
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      DOCKER_BUILDKIT: 1
+      COMPOSE_DOCKER_CLI_BUILD: 1
 
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
 
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: |
+            **/package-lock.json
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-
 
       - name: Download .env from setup-env
         uses: actions/download-artifact@v5
@@ -47,6 +64,9 @@ jobs:
         run: |
           cp .env .env.dev.local
           cp .env .env.production.local
+
+      - name: Docker compose pull
+        run: docker compose --env-file .env.production.local pull --quiet
 
       - name: Run e2e @smoke tests against test environment
         run: ./scripts/ci.sh
