@@ -55,11 +55,11 @@ npm ci
 endgroup
 
 group "Sync code"
-npm run sync
+NX_DAEMON=false NODE_ENV=production npm run sync
 endgroup
 
 group "Build libs"
-NX_DAEMON=false NODE_ENV=production npx nx run-many -t build --projects="$(npx nx show projects --type=lib --withTarget=build --sep=,)" --parallel --verbose
+NX_DAEMON=false NODE_ENV=production npx nx run-many -t build --projects="$(NX_DAEMON=false npx nx show projects --type=lib --withTarget=build --sep=,)" --parallel --verbose
 endgroup
 
 group "Start infra":
