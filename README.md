@@ -8,11 +8,20 @@ maintainability.
 - NVM (or Node 22)
 - Docker v28
 
-# Documentation
+# Getting started
 
 Clone the repo and run
 
 ```sh
 nvm use
 npm run init
+```
+
+# Documentation
+
+To read the docs without installing everything, run
+
+```sh
+nvm use
+npm run docs
 ```

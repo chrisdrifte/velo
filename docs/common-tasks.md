@@ -32,6 +32,26 @@ You can reset the database to a fresh state with `npm run db-reset`.
 
 If you need to alter the database, create a new migration script in `apps/db/src/migrations` and then run `npm run db-migrate`.
 
+### Creating a new table
+
+Add a new migration, `<XXXX>_create_table_<app-name>_<table-name>.sql`
+
+| Segment      | Value                                                                                                                |
+| ------------ | -------------------------------------------------------------------------------------------------------------------- |
+| `XXXX`       | If the highest number in the migrations directory is 0005, this should be 0006                                       |
+| `app-name`   | The name of the app which may access the data. Should be the shortest prefix of all apps (eg. `cms`, not `cms-api`). |
+| `table-name` | The name of the table which the migration will create.                                                               |
+
+The content of the file should be all the necessary queries to create the table,
+including any initial data.
+
+### Suggested naming for migrations
+
+| Segment                                             | Value                          |
+| --------------------------------------------------- | ------------------------------ |
+| `<XXXX>_update_table_<app-name>_<table-name>.sql`   | Update table structure or rows |
+| `<XXXX>_populate_table_<app-name>_<table-name>.sql` | Insert table data              |
+
 ## Syncing the workspace
 
 Velo and its dependencies use code-gen to reduce the effort of maintaining a
