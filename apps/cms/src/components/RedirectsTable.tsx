@@ -4,7 +4,7 @@ import { ArrowTopRightIcon } from '@radix-ui/react-icons';
 import { CreateButton } from './CreateButton';
 import { EditButton } from './EditButton';
 import { TableTitle } from './TableTitle';
-import { redirectsQueryOptions } from '../cms-api';
+import { redirectsQueryOptions } from '../api/handlers/redirects/redirectsQueryOptions';
 import { useSuspenseQuery } from '@tanstack/react-query';
 
 export function RedirectsTable() {

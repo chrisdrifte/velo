@@ -1,5 +1,3 @@
-import * as cmsApi from '../../cms-api';
-
 import { Content, Footer, Header } from '@velo/storefront-ui';
 import { Data, Puck } from '@measured/puck';
 import { useEffect, useState } from 'react';
@@ -8,15 +6,17 @@ import { PagePreviewButton } from '../../components/PagePreviewButton';
 import { PagePublishButton } from '../../components/PagePublishButton';
 import { Text } from '@radix-ui/themes';
 import { createFileRoute } from '@tanstack/react-router';
+import { healthcheck } from '../../api/handlers/healthcheck/healthcheck';
 import { isProbablyDeepEqual } from '../../helpers/isProbablyDeepEqual';
+import { pageQueryOptions } from '../../api/handlers/page/pageQueryOptions';
 import { puckConfig } from '@velo/puck-config';
-import { useSavePageDataMutation } from '../../cms-api';
+import { useSavePageDataMutation } from '../../api/handlers/savePageData/useSavePageDataMutation';
 import { useSuspenseQuery } from '@tanstack/react-query';
 
 export const Route = createFileRoute('/page-edit/$pageId')({
   loader: async ({ context, params }) => {
     await context.queryClient.ensureQueryData(
-      cmsApi.pageQueryOptions({ pageId: params.pageId }),
+      pageQueryOptions({ pageId: params.pageId }),
     );
     return null;
   },
@@ -30,14 +30,14 @@ const HEALTHCHECK_INTERVAL_UNHEALTHY = 15_000;
 
 function PageEdit() {
   const { pageId } = Route.useParams();
-  const { data: page } = useSuspenseQuery(cmsApi.pageQueryOptions({ pageId }));
+  const { data: page } = useSuspenseQuery(pageQueryOptions({ pageId }));
 
   // monitor health
   const [healthy, setHealthy] = useState(true);
 
   const handleHealthcheck = async () => {
     try {
-      const healthy = await cmsApi.healthcheck();
+      const healthy = await healthcheck();
       setHealthy(healthy);
       return;
     } catch (err) {
