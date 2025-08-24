@@ -96,6 +96,7 @@ fi
 echo "ℹ️  Making scripts executable"
 chmod +x docker/start.sh || true
 chmod +x docker/db-migrate-entry.sh || true
+chmod +x scripts/ci.sh || true
 
 # --- Git: only do what’s needed -----------------------------------------------
 if $HAS_CHANGES; then git stash -u -m "init-script auto-stash $(date -Iseconds)" || true; fi
