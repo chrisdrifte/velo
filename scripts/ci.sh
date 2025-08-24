@@ -9,6 +9,12 @@ PLAYWRIGHT_CONFIG="${PLAYWRIGHT_CONFIG:-apps/tests/playwright.config.ts}"
 PLAYWRIGHT_GREP="${PLAYWRIGHT_GREP:-@smoke}"
 BROWSERS="${BROWSERS:-chromium}"    
 
+# Early error if the env file is missing
+if [ ! -f "$COMPOSE_ENV_FILE" ]; then
+  echo "::error title=Missing env file::Could not find '$COMPOSE_ENV_FILE' in $(pwd)" 1>&2
+  exit 2
+fi
+
 # --- Paths ---
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
