@@ -61,7 +61,7 @@ services:
     image: postgres:16-alpine
     env_file: .env.dev.local
     environment:
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD_SECRET}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD_SECRET:?POSTGRES_PASSWORD_SECRET is required}
     ports: ["5432:5432"]
     volumes: [pg_data:/var/lib/postgresql/data]
     healthcheck:
@@ -75,7 +75,8 @@ services:
   pgweb:
     image: sosedoff/pgweb:latest
     env_file: .env.dev.local
-    environment:
+    environment:      
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD_SECRET:?POSTGRES_PASSWORD_SECRET is required}
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD_SECRET}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}?sslmode=disable
     labels:
       - traefik.enable=true
@@ -91,7 +92,7 @@ services:
     image: rabbitmq:3.13-management
     env_file: .env.dev.local
     environment:
-      - RABBITMQ_DEFAULT_PASS=${RABBITMQ_DEFAULT_PASS_SECRET}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS_SECRET:?RABBITMQ_DEFAULT_PASS_SECRET is required}
     healthcheck:
       test: ["CMD-SHELL", "rabbitmq-diagnostics -q ping"]
       interval: 5s

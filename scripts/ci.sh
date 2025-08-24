@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 
 # --- Config (override via env) ---
-DEV_ENV_FILE="${PROD_ENV_FILE:-.env.dev.local}"
+DEV_ENV_FILE="${DEV_ENV_FILE:-.env.dev.local}"
 PROD_ENV_FILE="${PROD_ENV_FILE:-.env.production.local}"
 COMPOSE_PROFILES="${COMPOSE_PROFILES:-infra,ci}"
 PLAYWRIGHT_CONFIG="${PLAYWRIGHT_CONFIG:-apps/tests/playwright.config.ts}"
