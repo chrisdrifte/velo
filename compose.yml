@@ -147,7 +147,7 @@ services:
       postgres:
         condition: service_healthy
     restart: "no"
-    profiles: ["infra", "ci"]
+    profiles: ["dev", "prod", "ci"]
 
   docs:
     image: nginx:1.29-alpine

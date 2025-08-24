@@ -66,7 +66,7 @@ jobs:
           cp .env .env.production.local
 
       - name: Docker compose pull
-        run: docker compose --env-file .env.production.local pull --quiet
+        run: docker compose --env-file .env.dev.local --profile infra pull --quiet
 
       - name: Run e2e @smoke tests against test environment
         run: ./scripts/ci.sh
