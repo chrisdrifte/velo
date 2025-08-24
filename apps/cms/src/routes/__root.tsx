@@ -61,6 +61,21 @@ function RootComponent() {
     'none' | 'publishing' | 'published' | 'error'
   >('none');
 
+  const handlePublishPage = async (pageId: string) => {
+    setPublishState('publishing');
+
+    try {
+      const result = await publishPage({ pageId });
+      console.log(result);
+
+      // give the user time to see the previous "publishing" state
+      setTimeout(() => setPublishState('published'), 1_000);
+    } catch (err) {
+      setPublishState('error');
+      console.error(err);
+    }
+  };
+
   const getContextNav = () => {
     switch (current?.routeId) {
       case '/page-edit/$pageId':
@@ -71,28 +86,13 @@ function RootComponent() {
         );
 
       case '/page-preview/$pageId':
-        const handlePublishPage = async () => {
-          setPublishState('publishing');
-
-          try {
-            const result = await publishPage({ pageId: current.params.pageId });
-            console.log(result);
-
-            // give the user time to see the previous "publishing" state
-            setTimeout(() => setPublishState('published'), 1_000);
-          } catch (err) {
-            setPublishState('error');
-            console.error(err);
-          }
-        };
-
         return (
           <Flex gap="2" align="center">
             <BackToDashboardButton />
             <PageEditButton pageId={current.params.pageId} withText />
             <PagePublishButton
               state={publishState}
-              onClick={handlePublishPage}
+              onClick={() => handlePublishPage(current.params.pageId)}
             />
           </Flex>
         );
