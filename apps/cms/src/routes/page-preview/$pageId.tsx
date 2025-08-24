@@ -1,5 +1,7 @@
 import * as cmsApi from '../../cms-api';
 
+import { Content, Footer, Header } from '@velo/storefront-ui';
+
 import { Render } from '@measured/puck';
 import { createFileRoute } from '@tanstack/react-router';
 import { puckConfig } from '@velo/puck-config';
@@ -19,5 +21,13 @@ function PagePreview() {
   const { pageId } = Route.useParams();
   const { data: page } = useSuspenseQuery(cmsApi.pageQueryOptions({ pageId }));
 
-  return <Render config={puckConfig} data={page.data} />;
+  return (
+    <main>
+      <Header />
+      <Content>
+        <Render config={puckConfig} data={page.data} />
+      </Content>
+      <Footer />
+    </main>
+  );
 }

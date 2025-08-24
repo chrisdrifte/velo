@@ -1,5 +1,6 @@
 import * as cmsApi from '../../cms-api';
 
+import { Content, Footer, Header } from '@velo/storefront-ui';
 import { Data, Puck } from '@measured/puck';
 import { useEffect, useState } from 'react';
 
@@ -134,7 +135,19 @@ function PageEdit() {
 
   return (
     <Puck
-      config={puckConfig}
+      config={{
+        ...puckConfig,
+        root: {
+          ...puckConfig.root,
+          render: ({ children }: { children: React.ReactNode }) => (
+            <main>
+              <Header />
+              <Content>{children}</Content>
+              <Footer />
+            </main>
+          ),
+        },
+      }}
       overrides={{
         headerActions: () => {
           return (
