@@ -35,7 +35,7 @@ RUN --mount=type=cache,target=/home/node/.npm,uid=1000,gid=1000 \
 COPY --chown=node:node . .
 
 RUN --mount=type=cache,target=/workspace/.nxcache,uid=1000,gid=1000 \
-    NX_DAEMON=false NODE_ENV=production npx nx build env --verbose
+    NX_DAEMON=false NODE_ENV=production npx nx run-many -t build --projects="$(npx nx show projects --type=lib --withTarget=build --sep=,)" --parallel --verbose
 
 RUN npm run sync
 
