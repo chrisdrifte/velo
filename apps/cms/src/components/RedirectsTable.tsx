@@ -18,10 +18,6 @@ export function RedirectsTable() {
           <ArrowTopRightIcon className="size-8" />
           Redirects
         </TableTitle>
-
-        <Box px="3">
-          <CreateButton />
-        </Box>
       </Flex>
 
       <Box py="4">
@@ -32,7 +28,9 @@ export function RedirectsTable() {
               <Table.ColumnHeaderCell>From</Table.ColumnHeaderCell>
               <Table.ColumnHeaderCell>To</Table.ColumnHeaderCell>
               <Table.ColumnHeaderCell>Type</Table.ColumnHeaderCell>
-              <Table.ColumnHeaderCell />
+              <Table.ColumnHeaderCell justify="end" align="center">
+                <CreateButton />
+              </Table.ColumnHeaderCell>
             </Table.Row>
           </Table.Header>
 
