@@ -5,14 +5,14 @@ import { z } from 'zod';
 
 const get = async function (
   pathTemplate: string,
-  params: Record<string, unknown> = {}
+  params: Record<string, unknown> = {},
 ) {
   const rootUrl = viteEnv({ resolve: 'CMS_API_URL' });
 
   const path = Object.entries(params).reduce(
     (path, [key, value]) =>
       path.replace(new RegExp(`:${key}`, 'g'), String(value)),
-    pathTemplate
+    pathTemplate,
   );
 
   const endpoint = new URL(path, rootUrl).toString();
@@ -80,3 +80,29 @@ export const pageQueryOptions = (params: { pageId: string }) =>
     queryKey: ['pages', params],
     queryFn: () => page(params),
   });
+
+/**
+ * Redirects
+ */
+
+export const RedirectSummarySchema = z
+  .object({
+    id: z.string(),
+    language: z.string(),
+    path: z.string(),
+    url: z.string(),
+    httpCode: z.number(),
+  })
+  .strict();
+
+export const RedirectSummaryArraySchema = z.array(RedirectSummarySchema);
+
+export type RedirectSummary = z.infer<typeof RedirectSummarySchema>;
+
+export const redirects = () =>
+  get('/redirects').then((result) => RedirectSummaryArraySchema.parse(result));
+
+export const redirectsQueryOptions = queryOptions({
+  queryKey: ['redirects'],
+  queryFn: () => redirects(),
+});

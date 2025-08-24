@@ -1,0 +1,61 @@
+import { Box, Container, Flex, Table } from '@radix-ui/themes';
+
+import { ArrowTopRightIcon } from '@radix-ui/react-icons';
+import { CreateButton } from './CreateButton';
+import { EditButton } from './EditButton';
+import { TableTitle } from './TableTitle';
+import { redirectsQueryOptions } from '../cms-api';
+import { useSuspenseQuery } from '@tanstack/react-query';
+
+export function RedirectsTable() {
+  const redirectsQuery = useSuspenseQuery(redirectsQueryOptions);
+  const redirects = redirectsQuery.data;
+
+  return (
+    <Container p="8">
+      <Flex justify="between" align="center">
+        <TableTitle>
+          <ArrowTopRightIcon className="size-8" />
+          Redirects
+        </TableTitle>
+
+        <Box px="3">
+          <CreateButton />
+        </Box>
+      </Flex>
+
+      <Box py="4">
+        <Table.Root>
+          <Table.Header>
+            <Table.Row>
+              <Table.ColumnHeaderCell>Language</Table.ColumnHeaderCell>
+              <Table.ColumnHeaderCell>From</Table.ColumnHeaderCell>
+              <Table.ColumnHeaderCell>To</Table.ColumnHeaderCell>
+              <Table.ColumnHeaderCell>Type</Table.ColumnHeaderCell>
+              <Table.ColumnHeaderCell />
+            </Table.Row>
+          </Table.Header>
+
+          <Table.Body>
+            {[...redirects].map((redirect) => {
+              return (
+                <Table.Row key={redirect.id}>
+                  <Table.RowHeaderCell>{redirect.language}</Table.RowHeaderCell>
+                  <Table.RowHeaderCell>{redirect.path}</Table.RowHeaderCell>
+                  <Table.RowHeaderCell>{redirect.url}</Table.RowHeaderCell>
+                  <Table.RowHeaderCell>{redirect.httpCode}</Table.RowHeaderCell>
+
+                  <Table.Cell justify="end">
+                    <Flex gap="2" justify="end">
+                      <EditButton />
+                    </Flex>
+                  </Table.Cell>
+                </Table.Row>
+              );
+            })}
+          </Table.Body>
+        </Table.Root>
+      </Box>
+    </Container>
+  );
+}
