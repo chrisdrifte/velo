@@ -36,13 +36,16 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - run: npx tsc -v && npx tsc --showConfig | jq '.compilerOptions.lib'
+      - run: npx tsc --showConfig -p apps/cms/tsconfig.app.json | jq '.compilerOptions.lib'
 
       - name: Typecheck
         run: npx nx run-many -t=typecheck --parallel --output-style=stream
+        continue-on-error: false
 
       - name: Lint
         run: npx nx run-many -t=lint --parallel --output-style=stream
+        continue-on-error: false
 
       - name: Unit tests
         run: npx nx run-many -t=test --parallel --output-style=stream
+        continue-on-error: false
