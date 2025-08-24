@@ -19,10 +19,6 @@ export function PagesTable() {
           <FileIcon className="size-8" />
           Pages
         </TableTitle>
-
-        <Box px="3">
-          <PageCreateButton />
-        </Box>
       </Flex>
 
       <Box py="4">
@@ -30,7 +26,9 @@ export function PagesTable() {
           <Table.Header>
             <Table.Row>
               <Table.ColumnHeaderCell>Name</Table.ColumnHeaderCell>
-              <Table.ColumnHeaderCell />
+              <Table.ColumnHeaderCell justify="end">
+                <PageCreateButton />
+              </Table.ColumnHeaderCell>
             </Table.Row>
           </Table.Header>
 
