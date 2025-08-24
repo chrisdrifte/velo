@@ -1,18 +1,24 @@
 import * as cmsApi from '../../cms-api';
 
 import { Data, Puck } from '@measured/puck';
-import { createFileRoute, useLoaderData } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 
 import { PagePreviewButton } from '../../components/PagePreviewButton';
 import { PagePublishButton } from '../../components/PagePublishButton';
 import { Text } from '@radix-ui/themes';
+import { createFileRoute } from '@tanstack/react-router';
 import { isProbablyDeepEqual } from '../../helpers/isProbablyDeepEqual';
 import { puckConfig } from '@velo/puck-config';
 import { useSavePageDataMutation } from '../../cms-api';
+import { useSuspenseQuery } from '@tanstack/react-query';
 
 export const Route = createFileRoute('/page-edit/$pageId')({
-  loader: async ({ params }) => ({ page: await cmsApi.page(params) }),
+  loader: async ({ context, params }) => {
+    await context.queryClient.ensureQueryData(
+      cmsApi.pageQueryOptions({ pageId: params.pageId }),
+    );
+    return null;
+  },
   component: PageEdit,
 });
 
@@ -21,9 +27,8 @@ const HEALTHCHECK_INTERVAL_HEALTHY = 60_000;
 const HEALTHCHECK_INTERVAL_UNHEALTHY = 15_000;
 
 function PageEdit() {
-  const loaderData = useLoaderData({ from: '/page-edit/$pageId' });
-
   const { pageId } = Route.useParams();
+  const { data: page } = useSuspenseQuery(cmsApi.pageQueryOptions({ pageId }));
 
   // monitor health
   const [healthy, setHealthy] = useState(true);
@@ -146,7 +151,7 @@ function PageEdit() {
           );
         },
       }}
-      data={loaderData.page.data}
+      data={page.data}
       onChange={(data) => {
         setSaveState('unsaved');
         setUnsavedData(data);
