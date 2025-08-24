@@ -7,7 +7,7 @@
     "noImplicitAny": false,
     "resolveJsonModule": true,
     "types": ["@playwright/test", "node"],
-    "lib": ["DOM"]
+    "lib": ["ES2022", "DOM", "DOM.Iterable"]
   },
   "include": ["package.json", "playwright.config.ts", "src/**/*.ts"],
   "references": [

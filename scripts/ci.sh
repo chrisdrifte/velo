@@ -3,11 +3,23 @@
 set -Eeuo pipefail
 
 # --- Config (override via env) ---
-COMPOSE_ENV_FILE="${COMPOSE_ENV_FILE:-.env.production.local}"
+DEV_ENV_FILE="${DEV_ENV_FILE:-.env.dev.local}"
+PROD_ENV_FILE="${PROD_ENV_FILE:-.env.production.local}"
 COMPOSE_PROFILES="${COMPOSE_PROFILES:-infra,ci}"
 PLAYWRIGHT_CONFIG="${PLAYWRIGHT_CONFIG:-apps/tests/playwright.config.ts}"
 PLAYWRIGHT_GREP="${PLAYWRIGHT_GREP:-@smoke}"
 BROWSERS="${BROWSERS:-chromium}"    
+
+# Early error if the env file is missing
+if [ ! -f "$DEV_ENV_FILE" ]; then
+  echo "::error title=Missing dev env file::Could not find '$DEV_ENV_FILE' in $(pwd)" 1>&2
+  exit 2
+fi
+
+if [ ! -f "$PROD_ENV_FILE" ]; then
+  echo "::error title=Missing prod env file::Could not find '$PROD_ENV_FILE' in $(pwd)" 1>&2
+  exit 2
+fi
 
 # --- Paths ---
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -21,7 +33,7 @@ docker_compose() {
   local profiles=(${COMPOSE_PROFILES//,/ })
   local args=()
   for p in "${profiles[@]}"; do args+=("--profile" "$p"); done
-  docker compose --env-file "$COMPOSE_ENV_FILE" "${args[@]}" "$@"
+  docker compose --env-file "$PROD_ENV_FILE" "${args[@]}" "$@"
 }
 
 on_error_local() {
@@ -43,11 +55,15 @@ npm ci
 endgroup
 
 group "Sync code"
-npm run sync
+NX_DAEMON=false NODE_ENV=production npm run sync
 endgroup
 
-group "Build env"
-NX_DAEMON=false NODE_ENV=production npx nx build env
+group "Build libs"
+NX_DAEMON=false NODE_ENV=production npx nx run-many -t build --projects="$(NX_DAEMON=false npx nx show projects --type=lib --withTarget=build --sep=,)" --parallel --verbose
+endgroup
+
+group "Start infra":
+docker compose --env-file "$DEV_ENV_FILE" --profile infra up -d
 endgroup
 
 group "Set up docker (network + build)"
