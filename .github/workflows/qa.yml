@@ -36,17 +36,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build libs
-        run: npx nx run-many -t build --projects="$(npx nx show projects --type=lib --withTarget=build --sep=,)" --parallel --verbose
-
-      - name: Sync workspace
-        run: npm run sync
-
-      - name: Lint
-        run: npx nx run-many -t=lint --parallel --output-style=stream
+      - run: npx tsc -v && npx tsc --showConfig | jq '.compilerOptions.lib'
 
       - name: Typecheck
         run: npx nx run-many -t=typecheck --parallel --output-style=stream
+
+      - name: Lint
+        run: npx nx run-many -t=lint --parallel --output-style=stream
 
       - name: Unit tests
         run: npx nx run-many -t=test --parallel --output-style=stream
