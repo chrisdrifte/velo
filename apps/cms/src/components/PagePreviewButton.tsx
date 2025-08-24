@@ -1,4 +1,4 @@
-import { Button, ButtonProps } from '@radix-ui/themes';
+import { Button, ButtonProps, Spinner } from '@radix-ui/themes';
 
 import { DesktopIcon } from '@radix-ui/react-icons';
 import { Link } from '@tanstack/react-router';
@@ -8,10 +8,12 @@ export type PagePreviewButtonProps = Omit<
   'color' | 'aria-label' | 'title'
 > & {
   pageId: string;
+  isSaving?: boolean;
 };
 
 export function PagePreviewButton({
   pageId,
+  isSaving = false,
   ...buttonProps
 }: PagePreviewButtonProps) {
   return (
@@ -22,7 +24,7 @@ export function PagePreviewButton({
         title="Preview"
         {...buttonProps}
       >
-        <DesktopIcon />
+        {!isSaving ? <DesktopIcon /> : <Spinner />}
       </Button>
     </Link>
   );

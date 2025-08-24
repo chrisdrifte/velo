@@ -14,7 +14,6 @@ import { BackToDashboardButton } from '../components/BackToDashboardButton';
 import { Flex } from '@radix-ui/themes';
 import { Language } from '@velo/i18n';
 import { PageEditButton } from '../components/PageEditButton';
-import { PagePreviewButton } from '../components/PagePreviewButton';
 import { QueryClient } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
@@ -61,7 +60,6 @@ function RootComponent() {
         return (
           <Flex gap="2" align="center">
             <BackToDashboardButton />
-            <PagePreviewButton pageId={current.params.pageId} />
           </Flex>
         );
 

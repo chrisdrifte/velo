@@ -13,7 +13,10 @@ export default [
   // Kill focused tests in CI
   {
     files: ['**/*.{spec,e2e}.ts'],
-    rules: { 'playwright/no-focused-test': 'error' },
+    rules: {
+      'playwright/no-focused-test': 'error',
+      'playwright/no-standalone-expect': 'off',
+    },
   },
   ...eslintTests,
   ...eslintEnvBan,

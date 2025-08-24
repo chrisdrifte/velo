@@ -1,10 +1,9 @@
+import { Content } from './Content';
 import { render } from '@testing-library/react';
 
-import { HeadingBlock } from './HeadingBlock';
-
-describe('HeadingBlock', () => {
+describe('Content', () => {
   it('should render successfully', () => {
-    const { baseElement } = render(<HeadingBlock />);
+    const { baseElement } = render(<Content />);
     expect(baseElement).toBeTruthy();
   });
 });

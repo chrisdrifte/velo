@@ -1,17 +1,33 @@
 import * as cmsApi from '../../cms-api';
 
-import { createFileRoute, useLoaderData } from '@tanstack/react-router';
+import { Content, Footer, Header } from '@velo/storefront-ui';
 
 import { Render } from '@measured/puck';
+import { createFileRoute } from '@tanstack/react-router';
 import { puckConfig } from '@velo/puck-config';
+import { useSuspenseQuery } from '@tanstack/react-query';
 
 export const Route = createFileRoute('/page-preview/$pageId')({
-  loader: async ({ params }) => ({ page: await cmsApi.page(params) }),
+  loader: async ({ context, params }) => {
+    await context.queryClient.ensureQueryData(
+      cmsApi.pageQueryOptions({ pageId: params.pageId }),
+    );
+    return null;
+  },
   component: PagePreview,
 });
 
 function PagePreview() {
-  const loaderData = useLoaderData({ from: '/page-preview/$pageId' });
+  const { pageId } = Route.useParams();
+  const { data: page } = useSuspenseQuery(cmsApi.pageQueryOptions({ pageId }));
 
-  return <Render config={puckConfig} data={loaderData.page.data} />;
+  return (
+    <main>
+      <Header />
+      <Content>
+        <Render config={puckConfig} data={page.data} />
+      </Content>
+      <Footer />
+    </main>
+  );
 }
