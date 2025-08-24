@@ -5,6 +5,7 @@ import { createFileRoute, useLoaderData } from '@tanstack/react-router';
 import { Puck } from '@measured/puck';
 import { puckConfig } from '@velo/puck-config';
 import { useEffect } from 'react';
+import { useSavePageDataMutation } from '../../cms-api';
 
 export const Route = createFileRoute('/page-edit/$pageId')({
   loader: async ({ params }) => ({ page: await cmsApi.page(params) }),
@@ -13,6 +14,10 @@ export const Route = createFileRoute('/page-edit/$pageId')({
 
 function PageEdit() {
   const loaderData = useLoaderData({ from: '/page-edit/$pageId' });
+
+  const { pageId } = Route.useParams();
+
+  const savePageData = useSavePageDataMutation(pageId);
 
   // fix issue where puck editor does not appear until resize event is called
   useEffect(() => {
@@ -23,9 +28,8 @@ function PageEdit() {
     <Puck
       config={puckConfig}
       data={loaderData.page.data}
-      onPublish={(data) => {
-        console.log('Publish', data);
-        return undefined;
+      onPublish={async (data) => {
+        await savePageData.mutateAsync({ data });
       }}
     />
   );
