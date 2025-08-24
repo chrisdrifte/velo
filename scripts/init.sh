@@ -194,10 +194,10 @@ compose --profile infra --profile tools --profile dev --profile docs up -d --rem
 
 # ---- Wait only on the URLs you care about ------------------------------------
 WAIT_ENV_VARS=(
-  TRAEFIK_DASHBOARD_URL
-  POSTGRES_DASHBOARD_URL
-  RABBITMQ_DASHBOARD_URL
-  REDIS_DASHBOARD_URL
+  TRAEFIK_DASHBOARD_URL_PUBLIC
+  POSTGRES_DASHBOARD_URL_PUBLIC
+  RABBITMQ_DASHBOARD_URL_PUBLIC
+  REDIS_DASHBOARD_URL_PUBLIC
   DOCS_URL_PUBLIC
   CMS_URL_PUBLIC
   CMS_API_URL_PUBLIC
