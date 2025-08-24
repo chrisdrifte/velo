@@ -36,6 +36,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Assert cms TypeScript libs
+        run: |
+          npx tsc --showConfig -p apps/cms/tsconfig.app.json | jq -e '
+            (.compilerOptions.lib|index("ES2022")) and
+            (.compilerOptions.lib|index("DOM"))' >/dev/null
+
       - name: Typecheck
         run: npx nx run-many -t=typecheck --parallel --output-style=stream
         continue-on-error: false
