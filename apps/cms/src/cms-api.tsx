@@ -71,7 +71,21 @@ export async function mutate<T = unknown>(
 }
 
 const pageKey = (params: { pageId?: string } = {}) =>
-  params ? (['pages', params] as const) : (['pages'] as const);
+  params ? (['cms-api', 'pages', params] as const) : (['pages'] as const);
+
+/**
+ * API health
+ */
+
+export const healthcheck = () =>
+  get('/')
+    .then(() => true)
+    .catch(() => false);
+
+export const healthcheckQueryOptions = queryOptions({
+  queryKey: ['cms-api', 'healthcheck'],
+  queryFn: () => healthcheck(),
+});
 
 /**
  * Page Summaries
