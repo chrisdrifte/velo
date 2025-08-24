@@ -25,10 +25,15 @@ services:
   volumes_warmup:
     image: node:22-alpine
     working_dir: /workspace
-    env_file: .env.dev.local           
+    env_file: .env.dev.local
     user: "${CUSTOM_UID:-1000}:${CUSTOM_GID:-1000}"
     command: >
-      sh -lc "npm ci"
+      sh -lc 'if [ -d node_modules ] && [ "$(ls -A node_modules 2>/dev/null)" ]; then
+                echo "node_modules present → skipping npm ci";
+              else
+                echo "node_modules missing/empty → running npm ci";
+                npm ci;
+              fi'
     restart: "no"
     volumes:
       - .:/workspace:cached

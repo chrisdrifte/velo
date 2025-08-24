@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -19,7 +19,17 @@
     <div id="app"></div>
 
     <script>
-      window.$docsify = { loadSidebar: true, subMaxLevel: 2 };
+      window.$docsify = {
+        loadSidebar: true,
+        subMaxLevel: 2,
+        plugins: [
+          function (hook, vm) {
+            hook.doneEach(function () {
+              document.title = `Velo Docs - ${document.title}`;
+            });
+          },
+        ],
+      };
     </script>
 
     <!-- Required -->

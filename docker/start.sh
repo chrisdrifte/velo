@@ -34,13 +34,8 @@ log() { printf "[start.sh] %s\n" "$*"; }
 
 ensure_deps() {
   if [ ! -d node_modules ] || [ -z "$(ls -A node_modules 2>/dev/null || true)" ]; then
-    log "node_modules empty → npm ci"
-    npm ci
-  fi
-
-  if [ ! -x node_modules/.bin/docusaurus ]; then
-    log "missing executable → npm ci"
-    npm ci
+    echo "::error title=Dependencies not installed::node_modules is missing or empty. Run 'npm ci' first."
+    exit 3
   fi
 }
 
