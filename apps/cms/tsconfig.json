@@ -6,6 +6,9 @@
       "path": "../../libs/puck-config"
     },
     {
+      "path": "../../libs/storefront-ui"
+    },
+    {
       "path": "../../libs/i18n"
     },
     {

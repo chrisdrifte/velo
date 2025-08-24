@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { Header } from './Content';
+import { Content } from './Content';
 
 const meta = {
-  component: Header,
+  component: Content,
   parameters: {
     layout: 'fullscreen',
   },
-} satisfies Meta<typeof Header>;
+} satisfies Meta<typeof Content>;
 
 export default meta;
 

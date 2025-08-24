@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 
+import { Content, Footer, Header } from '@velo/storefront-ui';
 import {
   HeadContent,
   Outlet,
@@ -87,7 +88,13 @@ function RootComponent() {
           <ReactQueryDevtools buttonPosition="bottom-left" />
           <TanStackRouterDevtools position="bottom-right" />
 
-          <Outlet />
+          <main>
+            <Header />
+            <Content>
+              <Outlet />
+            </Content>
+            <Footer />
+          </main>
 
           <Scripts />
         </AdminLayout>

@@ -1,9 +1,9 @@
-import { Header } from './Content';
+import { Content } from './Content';
 import { render } from '@testing-library/react';
 
-describe('Header', () => {
+describe('Content', () => {
   it('should render successfully', () => {
-    const { baseElement } = render(<Header />);
+    const { baseElement } = render(<Content />);
     expect(baseElement).toBeTruthy();
   });
 });
