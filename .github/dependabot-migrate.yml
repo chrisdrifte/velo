@@ -1,0 +1,104 @@
+name: migrate nx & storybook
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  migrate:
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Fetch Dependabot metadata
+        id: meta
+        uses: dependabot/fetch-metadata@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Checkout PR branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+
+      - name: Setup Node (npm)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install (clean)
+        run: npm ci
+
+      - name: Generate + run Nx migrations
+        if: >
+          contains(steps.meta.outputs.dependency-names, 'nx') ||
+          contains(steps.meta.outputs.dependency-names, '@nx/') ||
+          contains(steps.meta.outputs.dependency-names, '@nrwl/')
+        shell: bash
+        run: |
+          echo "Changed dependencies: ${{ steps.meta.outputs.dependency-names }}"
+
+          # Build a list of Nx packages that changed in this PR
+          node -e 'const names=(process.env.NAMES||"").split(",").map(s=>s.trim());
+                   const nx=names.filter(n=>n==="nx"||n.startsWith("@nx/")||n.startsWith("@nrwl/"));
+                   console.log([...new Set(nx)].join("\n"))' \
+            NAMES="${{ steps.meta.outputs.dependency-names }}" > nx-packages.txt
+
+          if [ ! -s nx-packages.txt ]; then
+            echo "No Nx packages detected in this PR."; exit 0
+          fi
+
+          echo "Nx packages touched:"; cat nx-packages.txt
+
+          # For each changed Nx package, resolve the *installed* version from node_modules,
+          # then ask Nx to generate the appropriate migrations.
+          while read -r pkg; do
+            # Convert scope path for node_modules
+            pkgdir="node_modules/${pkg}"
+            if [ ! -d "$pkgdir" ]; then
+              echo "Package $pkg not installed yet (workspace hoist?). Running npm i to ensure presence."
+              npm i --no-audit --no-fund
+            fi
+            ver=$(node -p "require('./' + process.argv[1] + '/package.json').version" "$pkgdir" 2>/dev/null || echo "")
+            if [ -n "$ver" ]; then
+              echo "Generating migrations for $pkg@$ver"
+              npx nx migrate "$pkg@$ver" || true
+            else
+              echo "Could not resolve version for $pkg; skipping generate for this package."
+            fi
+          done < nx-packages.txt
+
+          # If migrate updated package.json, lock it and install
+          if git diff --name-only | grep -q "^package.json$"; then
+            echo "package.json changed by Nx migrate; installing..."
+            npm install --no-audit --no-fund
+          fi
+
+          # Run pending migrations (no-op when none exist)
+          npx nx migrate --run-migrations --ifExists || true
+
+      - name: Run Storybook automigrate
+        if: >
+          contains(steps.meta.outputs.dependency-names, 'storybook') ||
+          contains(steps.meta.outputs.dependency-names, '@storybook/')
+        shell: bash
+        run: |
+          set -e
+          for SB_DIR in libs/internal-ui/.storybook libs/storefront-ui/.storybook; do
+            if [ -d "$SB_DIR" ]; then
+              echo "Automigrating Storybook config at $SB_DIR"
+              npx storybook@latest automigrate --yes --config-dir "$SB_DIR" --package-manager npm || true
+            else
+              echo "Skipping missing Storybook dir: $SB_DIR"
+            fi
+          done
+
+      - name: Commit migration changes (if any)
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: 'chore(deps): apply Nx/Storybook migrations'
+          branch: ${{ github.event.pull_request.head.ref }}
