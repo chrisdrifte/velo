@@ -10,26 +10,12 @@ concurrency:
 
 jobs:
   setup-env:
-    if: >
-      startsWith(github.event.pull_request.head.ref, 'release-please--')
-      || contains(github.event.pull_request.labels.*.name, 'autorelease: pending')
-      || startsWith(github.event.pull_request.title, 'chore(main): release')
-      || github.actor == 'release-please[bot]'
-      || github.actor == 'github-actions[bot]'
-
     uses: ./.github/workflows/_setup-env.yml
     with:
       environment: test
     secrets: inherit
 
   e2e:
-    if: >
-      startsWith(github.event.pull_request.head.ref, 'release-please--')
-      || contains(github.event.pull_request.labels.*.name, 'autorelease: pending')
-      || startsWith(github.event.pull_request.title, 'chore(main): release')
-      || github.actor == 'release-please[bot]'
-      || github.actor == 'github-actions[bot]'
-
     needs: setup-env
     environment: test
     runs-on: ubuntu-latest
