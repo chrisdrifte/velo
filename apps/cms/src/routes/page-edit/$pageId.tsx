@@ -23,6 +23,7 @@ export const Route = createFileRoute('/page-edit/$pageId')({
 });
 
 const SAVE_INTERVAL = 3_000;
+const SAVING_INTERVAL = 1_000;
 const HEALTHCHECK_INTERVAL_HEALTHY = 60_000;
 const HEALTHCHECK_INTERVAL_UNHEALTHY = 15_000;
 
@@ -99,7 +100,8 @@ function PageEdit() {
       setUnsavedData(undefined);
     }
 
-    setSaveState('saved');
+    // give the user time to see the previous "saving" state
+    setTimeout(() => setSaveState('saved'), SAVING_INTERVAL);
   };
 
   // save after a short period, to improve performance

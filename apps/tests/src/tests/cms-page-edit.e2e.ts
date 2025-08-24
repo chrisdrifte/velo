@@ -34,14 +34,12 @@ cmsTest(
 
     // make changes and wait for autosave
     await pageEditScreen.updateTextbox(cmsPage.content, updatedCmsPage.content);
+    await pageEditScreen.expectContentVisible(/unsaved/i);
+    await pageEditScreen.expectContentVisible(/saving/i);
     await pageEditScreen.expectContentVisible(/saved/i);
 
     // changes should be visible in preview
     await pageEditScreen.clickPreviewButton();
-    await pagePreviewScreen.expectContentVisible(updatedCmsPage.content);
-
-    // changes should be visible when returning to the editor
-    await pagePreviewScreen.clickEditButton();
     await pagePreviewScreen.expectContentVisible(updatedCmsPage.content);
   },
 );

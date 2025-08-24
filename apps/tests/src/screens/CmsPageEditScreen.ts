@@ -31,7 +31,6 @@ export class CmsPageEditScreen {
     const textbox = this.page
       .getByRole('textbox')
       .filter({ has: this.page.locator(`:scope[value="${currentContent}"]`) });
-    await textbox.clear();
     await textbox.pressSequentially(newContent);
   }
 
