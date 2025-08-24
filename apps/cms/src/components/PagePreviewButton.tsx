@@ -9,13 +9,30 @@ export type PagePreviewButtonProps = Omit<
 > & {
   pageId: string;
   isSaving?: boolean;
+  withText?: boolean;
 };
 
 export function PagePreviewButton({
   pageId,
   isSaving = false,
+  withText = false,
   ...buttonProps
 }: PagePreviewButtonProps) {
+  if (isSaving) {
+    return (
+      <Button
+        color="gray"
+        aria-label="Preview"
+        title="Preview"
+        disabled={true}
+        {...buttonProps}
+      >
+        <Spinner />
+        {withText && 'Preview Page'}
+      </Button>
+    );
+  }
+
   return (
     <Link to="/page-preview/$pageId" params={{ pageId }}>
       <Button
@@ -24,7 +41,8 @@ export function PagePreviewButton({
         title="Preview"
         {...buttonProps}
       >
-        {!isSaving ? <DesktopIcon /> : <Spinner />}
+        <DesktopIcon />
+        {withText && 'Preview Page'}
       </Button>
     </Link>
   );

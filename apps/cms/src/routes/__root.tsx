@@ -14,9 +14,11 @@ import { BackToDashboardButton } from '../components/BackToDashboardButton';
 import { Flex } from '@radix-ui/themes';
 import { Language } from '@velo/i18n';
 import { PageEditButton } from '../components/PageEditButton';
+import { PagePublishButton } from '../components/PagePublishButton';
 import { QueryClient } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools';
+import { publishPage } from '../api/handlers/publishPage/publishPage';
 import puckCss from '@measured/puck/puck.css?url';
 import tailwindCss from '../styles/tailwind.css?url';
 import { useState } from 'react';
@@ -51,10 +53,15 @@ function RootComponent() {
   const navigate = useNavigate();
 
   const matches = useMatches();
+  const current = matches.at(-1);
+
+  // publish page
+
+  const [publishState, setPublishState] = useState<
+    'none' | 'publishing' | 'published' | 'error'
+  >('none');
 
   const getContextNav = () => {
-    const current = matches.at(-1);
-
     switch (current?.routeId) {
       case '/page-edit/$pageId':
         return (
@@ -64,10 +71,29 @@ function RootComponent() {
         );
 
       case '/page-preview/$pageId':
+        const handlePublishPage = async () => {
+          setPublishState('publishing');
+
+          try {
+            const result = await publishPage({ pageId: current.params.pageId });
+            console.log(result);
+
+            // give the user time to see the previous "publishing" state
+            setTimeout(() => setPublishState('published'), 1_000);
+          } catch (err) {
+            setPublishState('error');
+            console.error(err);
+          }
+        };
+
         return (
           <Flex gap="2" align="center">
             <BackToDashboardButton />
-            <PageEditButton pageId={current.params.pageId} />
+            <PageEditButton pageId={current.params.pageId} withText />
+            <PagePublishButton
+              state={publishState}
+              onClick={handlePublishPage}
+            />
           </Flex>
         );
 

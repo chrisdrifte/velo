@@ -8,16 +8,19 @@ export type PageEditButtonProps = Omit<
   'color' | 'aria-label' | 'title'
 > & {
   pageId: string;
+  withText?: boolean;
 };
 
 export function PageEditButton({
   pageId,
+  withText = false,
   ...buttonProps
 }: PageEditButtonProps) {
   return (
     <Link to="/page-edit/$pageId" params={{ pageId }}>
       <Button color="blue" {...buttonProps} aria-label="Edit" title="Edit">
         <Pencil1Icon />
+        {withText && 'Edit Page'}
       </Button>
     </Link>
   );

@@ -3,7 +3,6 @@ import { Data, Puck } from '@measured/puck';
 import { useEffect, useState } from 'react';
 
 import { PagePreviewButton } from '../../components/PagePreviewButton';
-import { PagePublishButton } from '../../components/PagePublishButton';
 import { Text } from '@radix-ui/themes';
 import { createFileRoute } from '@tanstack/react-router';
 import { healthcheck } from '../../api/handlers/healthcheck/healthcheck';
@@ -24,7 +23,6 @@ export const Route = createFileRoute('/page-edit/$pageId')({
 });
 
 const SAVE_INTERVAL = 3_000;
-const SAVING_INTERVAL = 1_000;
 const HEALTHCHECK_INTERVAL_HEALTHY = 60_000;
 const HEALTHCHECK_INTERVAL_UNHEALTHY = 15_000;
 
@@ -102,7 +100,7 @@ function PageEdit() {
     }
 
     // give the user time to see the previous "saving" state
-    setTimeout(() => setSaveState('saved'), SAVING_INTERVAL);
+    setTimeout(() => setSaveState('saved'), 1_000);
   };
 
   // save after a short period, to improve performance
@@ -159,9 +157,8 @@ function PageEdit() {
               <PagePreviewButton
                 pageId={pageId}
                 isSaving={saveState !== 'saved'}
+                withText
               />
-
-              <PagePublishButton />
             </>
           );
         },
