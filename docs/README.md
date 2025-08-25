@@ -2,7 +2,18 @@
 
 Welcome to velo! Get started by [taking a look at the storefront](http://velo.localhost/), managing content via the [cms](http://cms.velo.localhost/), or editing product data with the [pim](http://pim.velo.localhost).
 
-To understand the why behind the how, check out the [project philosophy](/philosophy).
+## What is Velo?
+
+Velo is a toy project by [@chrisdrifte](https://github.com/chrisdrifte), which aims to build all the features of an ecommerce platform capable of serving 1MM+ requests per day for a 3MM+ list of products.
+
+The goal is to find simple solutions to real world problems, as well as experiment with new techniques unencumbered by legacy systems. 
+
+Goal features:
+
+- 10+ languages
+- Integrated analytics, feature flags, ab tests
+- <1 second page load on homepage, PDP, and SRP
+- Outstanding developer experience
 
 ## Project Structure
 
@@ -55,9 +66,9 @@ Common tasks are generally available as `npm` scripts.
 | NPM Script      | Description                                                 |
 | --------------- | ----------------------------------------------------------- |
 | `npm start`     | Start all services in prod mode                             |
-| `npm run build` | Rebuild docker services (eg. after installing new packages) |
 | `npm run dev`   | Start all services in dev mode                              |
 | `npm run qa`    | Run linting, typechcking, and tests                         |
+| `npm run build` | Rebuild docker services (eg. after installing new packages) |
 | `npm run sync`  | Synchronise code (eg. after importing a new package)        |
 
 See `package.json` for more.
@@ -76,4 +87,4 @@ To view the scripts for a certain app or lib, use `npx nx show project <project-
 
 ## Config
 
-All dev config is located at `.env` , which is a useful way to discover the urls, credentials, and other information about the dev environment.
+All dev config is located at `.env.dev.local` , which is a useful way to discover the urls, credentials, and other information about the dev environment.

@@ -1,9 +1,5 @@
 # Tracking
 
-Privacy-first tracking of all users is provided by plausible, which does not
-require user consent. However, other tracking systems can be easily be
-integrated.
-
 Tracking events are decoupled from tracking services. The UI emits events, and
 tracking services subscribe to them.
 
