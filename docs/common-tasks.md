@@ -14,7 +14,7 @@ Most dependencies can be upgraded by merging dependabot releases. The following 
 
 New deps can be added via `npm`:
 
-```sh
+```bash
 npm i package-name
 
 # update packages inside the dev containers
