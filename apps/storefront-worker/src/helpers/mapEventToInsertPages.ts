@@ -1,4 +1,4 @@
-import type { CmsPagePublishedV1 } from '@velo/cms-events';
+import type { CmsPagePublishedV1Schema } from '@velo/cms-events';
 import { InsertPagesDto } from '../types/InsertPagesDto.js';
 import { InsertRowDto } from '../types/InsertRowDto.js';
 
@@ -10,6 +10,10 @@ function normalizePath(path: string): string {
 }
 
 function isValidLanguage(tag: string): boolean {
+  if (tag === '**') {
+    return true;
+  }
+
   return /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(tag);
 }
 
@@ -27,7 +31,7 @@ function dedupeRows(rows: InsertRowDto[]): InsertRowDto[] {
 }
 
 export function mapEventToInsertPages(
-  event: CmsPagePublishedV1
+  event: CmsPagePublishedV1Schema,
 ): InsertPagesDto {
   const rows: InsertRowDto[] = (event.routes ?? []).map((r) => ({
     language: (r as { language?: string }).language ?? '',
@@ -43,7 +47,7 @@ export function mapEventToInsertPages(
       r.name.length > 0 &&
       r.publishedAt.length > 0 &&
       isValidLanguage(r.language) &&
-      r.path.length > 0
+      r.path.length > 0,
   );
 
   return {

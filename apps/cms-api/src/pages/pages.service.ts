@@ -11,7 +11,7 @@ import { toDto } from '@velo/nest-helpers';
 
 import { RabbitClient } from '@velo/rabbitmq';
 
-import type { CmsPagePublishedV1 } from '@velo/cms-events';
+import type { CmsPagePublishedV1Schema } from '@velo/cms-events';
 import { randomUUID } from 'node:crypto';
 import { sha256Hex, stableStringify } from '@velo/helpers';
 import { RABBIT_CLIENT } from './rabbit.tokens';
@@ -22,7 +22,7 @@ export class PagesService {
     @InjectRepository(Page) private pagesRepository: Repository<Page>,
     @InjectRepository(PageRoute)
     private routesRepository: Repository<PageRoute>,
-    @Inject(RABBIT_CLIENT) private rabbit: RabbitClient
+    @Inject(RABBIT_CLIENT) private rabbit: RabbitClient,
   ) {}
 
   createPage(name: string, data: object): Promise<Page> {
@@ -46,7 +46,7 @@ export class PagesService {
 
   async updatePage(
     id: string,
-    dto: UpdatePageDto
+    dto: UpdatePageDto,
   ): Promise<ViewPageDto | null> {
     const entity = await this.pagesRepository.findOne({ where: { id } });
     if (!entity) return null;
@@ -64,7 +64,7 @@ export class PagesService {
   }
 
   /** Build and publish CmsPagePublished@v1; returns the emitted event */
-  async publishPage(id: string): Promise<CmsPagePublishedV1> {
+  async publishPage(id: string): Promise<CmsPagePublishedV1Schema> {
     const page = await this.pagesRepository.findOne({ where: { id } });
     if (!page) throw new NotFoundException(`Page with ID ${id} not found`);
 
@@ -92,7 +92,7 @@ export class PagesService {
     const eventId = randomUUID();
     const nowIso = new Date().toISOString();
 
-    const event: CmsPagePublishedV1 = {
+    const event: CmsPagePublishedV1Schema = {
       type: 'CmsPagePublished@v1',
       eventId,
       name: payloadBase.name,
@@ -115,7 +115,7 @@ export class PagesService {
           'x-page-id': id,
           'x-content-hash': contentHash,
         },
-      }
+      },
     );
 
     return event;

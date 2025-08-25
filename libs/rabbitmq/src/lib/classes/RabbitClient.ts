@@ -62,15 +62,15 @@ export class RabbitClient {
     queue: string,
     exchange: string,
     bindings: Binding[],
-    options: QueueOptions = {}
+    options: QueueOptions = {},
   ): Promise<void> {
     const ch = await this.getSubChannel();
     const durable = options.durable ?? true;
 
     const args: Record<string, unknown> = {};
-    if (options.deadLetterExchange)
+    if (options.deadLetterExchange !== undefined)
       args['x-dead-letter-exchange'] = options.deadLetterExchange;
-    if (options.deadLetterRoutingKey)
+    if (options.deadLetterRoutingKey !== undefined)
       args['x-dead-letter-routing-key'] = options.deadLetterRoutingKey;
     if (typeof options.messageTtl === 'number')
       args['x-message-ttl'] = options.messageTtl;
@@ -85,7 +85,7 @@ export class RabbitClient {
     exchange: string,
     routingKey: string,
     payload: unknown,
-    opts: PublishOptions = {}
+    opts: PublishOptions = {},
   ): Promise<void> {
     const ch = await this.getPubChannel();
     const persistent = opts.persistent ?? true;
@@ -108,7 +108,7 @@ export class RabbitClient {
       ack: () => void;
       nack: (requeue?: boolean) => void;
     }) => Promise<void> | void,
-    options: ConsumeOptions = {}
+    options: ConsumeOptions = {},
   ): Promise<string> {
     const ch = await this.getSubChannel();
     await ch.prefetch(options.prefetch ?? 10);
@@ -134,7 +134,7 @@ export class RabbitClient {
           nack(false);
         }
       },
-      { noAck: options.noAck ?? false, consumerTag: options.consumerTag }
+      { noAck: options.noAck ?? false, consumerTag: options.consumerTag },
     );
     return res.consumerTag!;
   }

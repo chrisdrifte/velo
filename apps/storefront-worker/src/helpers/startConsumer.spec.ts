@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { sha256Hex, stableStringify } from '@velo/helpers';
 
-import type { CmsPagePublishedV1 } from '@velo/cms-events';
+import type { CmsPagePublishedV1Schema } from '@velo/cms-events';
 import { startConsumer } from './startConsumer.js';
 
 type HandlerArg = {
@@ -21,7 +21,7 @@ function makeRabbitMock() {
         async (_queue: string, handler: (m: HandlerArg) => Promise<void>) => {
           savedHandler = handler;
           return 'ctag-1';
-        }
+        },
       ),
       close: vi.fn(async () => {}),
     },
@@ -33,8 +33,8 @@ function makeRabbitMock() {
 }
 
 async function makeEvent(
-  overrides: Partial<CmsPagePublishedV1> = {}
-): Promise<CmsPagePublishedV1> {
+  overrides: Partial<CmsPagePublishedV1Schema> = {},
+): Promise<CmsPagePublishedV1Schema> {
   const base = {
     type: 'CmsPagePublished@v1' as const,
     eventId: '11111111-1111-4111-8111-111111111111',

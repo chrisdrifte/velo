@@ -7,11 +7,11 @@ import { InsertPagesDto } from './dto/insert-pages.dto';
 @Injectable()
 export class PagesService {
   constructor(
-    @InjectRepository(Page) private readonly repo: Repository<Page>
+    @InjectRepository(Page) private readonly repo: Repository<Page>,
   ) {}
 
   async insertFromEvent(
-    dto: InsertPagesDto
+    dto: InsertPagesDto,
   ): Promise<{ inserted: number; skipped: number }> {
     let inserted = 0,
       skipped = 0;
@@ -47,7 +47,7 @@ export class PagesService {
 
   async resolveLatest(
     language: string,
-    path: string
+    path: string,
   ): Promise<{
     language: string;
     path: string;
@@ -58,7 +58,8 @@ export class PagesService {
   }> {
     const row = await this.repo
       .createQueryBuilder('p')
-      .where('p.language = :language AND p.path = :path', { language, path })
+      .where('p.path = :path', { path })
+      .andWhere('p.language IN (:...langs)', { langs: [language, '**'] })
       .orderBy('p.publishedAt', 'DESC')
       .getOne();
 

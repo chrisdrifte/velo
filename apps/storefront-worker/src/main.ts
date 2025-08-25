@@ -5,16 +5,18 @@ import { startConsumer } from './helpers/startConsumer.js';
 
 async function bootstrap() {
   const rabbitUrl = nodeEnv('RABBITMQ_URL_SECRET');
+
   const exchange = 'cms.events';
-  const queue = 'storefront-worker.cms-page-published.v1';
-  const routingKey = 'cms.page.published.v1';
+  const queue = 'storefront-worker.cms';
+  const routingKey = 'cms.#';
+
   const prefetch = 16;
   const apiBase = nodeEnv('STOREFRONT_API_URL_INTERNAL');
   const apiToken = undefined;
 
   const rabbit = new RabbitClient(rabbitUrl);
   await rabbit.connect();
-  console.log('[bootstrap] connected to RabbitMQ');
+  console.info('[bootstrap] connected to RabbitMQ');
 
   const api = new StorefrontApiClient(apiBase, apiToken);
 
@@ -28,7 +30,7 @@ async function bootstrap() {
   });
 
   const shutdown = async () => {
-    console.log('[bootstrap] shutting down...');
+    console.info('[bootstrap] shutting down...');
     await stopConsuming().catch(() => undefined);
     process.exit(0);
   };
@@ -36,7 +38,7 @@ async function bootstrap() {
   process.on('SIGINT', shutdown);
   process.on('SIGTERM', shutdown);
 
-  console.log('[bootstrap] storefront-worker started');
+  console.info('[bootstrap] storefront-worker started');
 }
 
 bootstrap().catch((err) => {
