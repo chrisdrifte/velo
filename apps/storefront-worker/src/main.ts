@@ -51,7 +51,9 @@ async function bootstrap() {
     console.info('[bootstrap] shutting down...');
     try {
       await stopConsuming();
-    } catch {}
+    } catch {
+      // do nothing
+    }
     await new Promise<void>((resolve) => server.close(() => resolve()));
     process.exit(0);
   };
