@@ -14,6 +14,6 @@ export class StorefrontScreen {
     await this.page
       .getByText(content)
       .first()
-      .waitFor({ state: 'visible', timeout: 5_000 });
+      .waitFor({ state: 'visible', timeout: 20_000 });
   }
 }

@@ -24,7 +24,7 @@ export const Route = createFileRoute('/page-edit/$pageId')({
 
 const SAVE_INTERVAL = 3_000;
 const HEALTHCHECK_INTERVAL_HEALTHY = 60_000;
-const HEALTHCHECK_INTERVAL_UNHEALTHY = 15_000;
+const HEALTHCHECK_INTERVAL_UNHEALTHY = 120_000;
 
 function PageEdit() {
   const { pageId } = Route.useParams();

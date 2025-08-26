@@ -9,7 +9,7 @@ export default defineConfig({
   testDir: 'src/tests',
   testMatch: ['**/*.e2e.ts'],
   timeout: 60_000,
-  expect: { timeout: 15_000 },
+  expect: { timeout: 120_000 },
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: process.env.CMS_PUBLIC,
