@@ -1,8 +1,3 @@
-# Velo
-
-Velo is a full stack e-commerce platform focused on performance and long-term
-maintainability.
-
 # Requirements
 
 - NVM (or Node 22)
@@ -19,9 +14,4 @@ npm run init
 
 # Documentation
 
-To read the docs without installing everything, run
-
-```sh
-nvm use
-npm run docs
-```
+The docs are publicly available at https://chrisdrifte.github.io/velo/
