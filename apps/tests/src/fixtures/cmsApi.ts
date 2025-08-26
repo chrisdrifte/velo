@@ -35,4 +35,27 @@ export class CmsApi {
       } & typeof data
     >;
   }
+
+  async createRoute(language: string, path: string, pageId) {
+    const data = {
+      language,
+      path,
+      pageId,
+    };
+
+    const res = await this.request.post(`${this.base}/page-routes`, {
+      headers: { 'content-type': 'application/json' },
+      data: data,
+    });
+    if (res.status() < 200 || res.status() >= 300) {
+      throw new Error(
+        `Failed to create page: HTTP ${res.status()} ${await res.text()}`,
+      );
+    }
+    return res.json() as Promise<
+      {
+        id?: string;
+      } & typeof data
+    >;
+  }
 }

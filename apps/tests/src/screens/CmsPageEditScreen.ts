@@ -1,7 +1,14 @@
 import { expect, type Page } from '@playwright/test';
 
 export class CmsPageEditScreen {
-  constructor(private page: Page) {}
+  constructor(
+    private page: Page,
+    private url: string,
+  ) {}
+
+  async open(pageId: string) {
+    await this.page.goto(`${this.url}/${pageId}`);
+  }
 
   async waitForText(text: string | RegExp) {
     await this.page

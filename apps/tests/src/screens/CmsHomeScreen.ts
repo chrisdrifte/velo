@@ -2,10 +2,13 @@ import type { Page } from '@playwright/test';
 import { getAssociatedButton } from '../helpers/getAssociateButton';
 
 export class CmsHomeScreen {
-  constructor(private page: Page, private uiBase: string) {}
+  constructor(
+    private page: Page,
+    private url: string,
+  ) {}
 
   async open() {
-    await this.page.goto(`${this.uiBase}/`);
+    await this.page.goto(`${this.url}`);
   }
 
   async waitForText(text: string) {
