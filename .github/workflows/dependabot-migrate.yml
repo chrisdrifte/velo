@@ -8,6 +8,10 @@ permissions:
   contents: write
   pull-requests: write
 
+concurrency:
+  group: dependabot-migrate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   migrate:
     if: github.actor == 'dependabot[bot]'
@@ -29,8 +33,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
 
       - name: Install (clean)
+        if: contains(steps.meta.outputs.dependency-names, 'nx') ||
+          contains(steps.meta.outputs.dependency-names, '@nx/') ||
+          contains(steps.meta.outputs.dependency-names, '@nrwl/') ||
+          contains(steps.meta.outputs.dependency-names, 'storybook') ||
+          contains(steps.meta.outputs.dependency-names, '@storybook/')
         run: npm ci
 
       - name: Generate + run Nx migrations
