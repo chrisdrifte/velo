@@ -42,8 +42,6 @@ export function mapEventToInsertPages(
     publishedAt: event.publishedAt,
   }));
 
-  console.log(event, rows);
-
   const filtered = rows.filter(
     (r) =>
       r.name.length > 0 &&

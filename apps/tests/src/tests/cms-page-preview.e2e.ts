@@ -34,8 +34,6 @@ cmsTest(
       route.pageId,
     );
 
-    console.log('path', route.path);
-
     expect(createdRoute?.id).toBeDefined();
 
     await pagePreviewScreen.open(createdPage!.id as string);

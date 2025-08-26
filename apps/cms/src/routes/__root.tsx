@@ -65,8 +65,7 @@ function RootComponent() {
     setPublishState('publishing');
 
     try {
-      const result = await publishPage({ pageId });
-      console.log(result);
+      await publishPage({ pageId });
 
       // give the user time to see the previous "publishing" state
       setTimeout(() => setPublishState('published'), 1_000);
