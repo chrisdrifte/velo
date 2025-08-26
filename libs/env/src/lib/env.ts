@@ -104,6 +104,7 @@ export const EnvSchema = z.object({
 
   // Storefront Worker
   STOREFRONT_WORKER: z.string().default('storefront-worker'),
+  STOREFRONT_WORKER_PORT: z.number().default(3007),
   NO_WATCH_STOREFRONT_WORKER: z.coerce.boolean().optional(),
 });
 

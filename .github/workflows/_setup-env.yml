@@ -99,6 +99,7 @@ jobs:
           printf '%s\n' "STOREFRONT_API_URL_INTERNAL=${{ vars.STOREFRONT_API_URL_INTERNAL }}" >> "$envfile"
           printf '%s\n' "NO_WATCH_STOREFRONT_API=${{ vars.NO_WATCH_STOREFRONT_API }}" >> "$envfile"
           printf '%s\n' "STOREFRONT_WORKER=${{ vars.STOREFRONT_WORKER }}" >> "$envfile"
+          printf '%s\n' "STOREFRONT_WORKER_PORT=${{ vars.STOREFRONT_WORKER_PORT }}" >> "$envfile"
           printf '%s\n' "NO_WATCH_STOREFRONT_WORKER=${{ vars.NO_WATCH_STOREFRONT_WORKER }}" >> "$envfile"
           # sanity check
           test -s "$envfile" || { echo "::error ::Generated .env is empty"; exit 1; }

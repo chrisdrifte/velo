@@ -67,6 +67,7 @@ declare namespace NodeJS {
     STOREFRONT_API_URL_INTERNAL: string;
     NO_WATCH_STOREFRONT_API?: string;
     STOREFRONT_WORKER: string;
+    STOREFRONT_WORKER_PORT: string;
     NO_WATCH_STOREFRONT_WORKER?: string;
   }
 }

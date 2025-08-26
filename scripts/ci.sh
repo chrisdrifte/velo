@@ -80,7 +80,8 @@ fi
 endgroup
 
 group "Start docker stack"
-docker_compose up -d
+docker_compose up -d --wait --wait-timeout 120 \
+  cms pim storefront cms-api pim-api storefront-api storefront-worker
 endgroup
 
 group "Run Playwright E2E tests"

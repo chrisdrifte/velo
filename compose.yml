@@ -167,10 +167,6 @@ services:
       - traefik.http.services.docs.loadbalancer.server.port=80
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost/ || exit 1"]
-      interval: 60s
-      timeout: 3s
-      retries: 20
-      start_period: 30s
     profiles: ["docs"]
 
   cms-dev:
@@ -189,10 +185,6 @@ services:
       - traefik.http.services.cms-dev.loadbalancer.server.port=${CMS_PORT}
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:${CMS_PORT}/ || exit 1"]
-      interval: 5s
-      timeout: 3s
-      retries: 30
-      start_period: 20s
     profiles: ["dev"]
 
   cms:
@@ -216,10 +208,6 @@ services:
       - traefik.http.services.cms.loadbalancer.server.port=80
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost/ || exit 1"]
-      interval: 60s
-      timeout: 3s
-      retries: 20
-      start_period: 30s
     profiles: ["prod", "ci"]
 
   cms-api-dev:
@@ -244,10 +232,6 @@ services:
       - traefik.http.services.cms-api-dev.loadbalancer.server.port=${CMS_API_PORT}
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:${CMS_API_PORT}/ || exit 1"]
-      interval: 5s
-      timeout: 3s
-      retries: 30
-      start_period: 20s
     profiles: ["dev"]
 
   cms-api:
@@ -276,10 +260,6 @@ services:
       - traefik.http.services.cms-api.loadbalancer.server.port=${CMS_API_PORT}
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:${CMS_API_PORT}/ || exit 1"]
-      interval: 60s
-      timeout: 3s
-      retries: 20
-      start_period: 30s
     profiles: ["prod", "ci"]
 
   pim-dev:
@@ -298,10 +278,6 @@ services:
       - traefik.http.services.pim-dev.loadbalancer.server.port=${PIM_PORT}
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:${PIM_PORT}/ || exit 1"]
-      interval: 5s
-      timeout: 3s
-      retries: 30
-      start_period: 20s
     profiles: ["dev"]
 
   pim:
@@ -325,10 +301,6 @@ services:
       - traefik.http.services.pim.loadbalancer.server.port=80
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost/ || exit 1"]
-      interval: 60s
-      timeout: 3s
-      retries: 20
-      start_period: 30s
     profiles: ["prod", "ci"]
 
   pim-api-dev:
@@ -353,10 +325,6 @@ services:
       - traefik.http.services.pim-api-dev.loadbalancer.server.port=${PIM_API_PORT}
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:${PIM_API_PORT}/ || exit 1"]
-      interval: 5s
-      timeout: 3s
-      retries: 30
-      start_period: 20s
     profiles: ["dev"]
 
   pim-api:
@@ -385,10 +353,6 @@ services:
       - traefik.http.services.pim-api.loadbalancer.server.port=${PIM_API_PORT}
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:${PIM_API_PORT}/ || exit 1"]
-      interval: 60s
-      timeout: 3s
-      retries: 20
-      start_period: 30s
     profiles: ["prod", "ci"]
 
   storefront-dev:
@@ -423,7 +387,9 @@ services:
       TYPE: ssr
       PORT: ${STOREFRONT_PORT}
       NITRO_PORT: ${STOREFRONT_PORT}
-    depends_on: { storefront-api: { condition: service_healthy } }
+    depends_on: 
+      storefront-api: { condition: service_healthy }
+      storefront-worker: { condition: service_healthy }
     labels:
       - traefik.enable=true
       - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
@@ -494,11 +460,14 @@ services:
     environment:
       APP: ${STOREFRONT_WORKER}
       TYPE: worker
+      PORT: ${STOREFRONT_WORKER_PORT}
       NODE_ENV: development
       NODE_OPTIONS: --enable-source-maps
       INSPECT: "false"
       INSPECT_PORT: "9229"
     command: ["start"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:${STOREFRONT_WORKER_PORT}/ || exit 1"]
     profiles: ["dev"]
 
   storefront-worker:
@@ -513,12 +482,15 @@ services:
     environment:
       APP: ${STOREFRONT_WORKER}
       TYPE: worker
+      PORT: ${STOREFRONT_WORKER_PORT}
       NODE_ENV: production
       NODE_OPTIONS: --enable-source-maps
     depends_on:
       storefront-api: { condition: service_healthy }
       rabbitmq: { condition: service_healthy }
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:${STOREFRONT_WORKER_PORT}/ || exit 1"]
     profiles: ["prod", "ci"]
 
 networks:
