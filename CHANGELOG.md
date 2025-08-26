@@ -1,5 +1,44 @@
 # Changelog
 
+## [0.5.0](https://github.com/chrisdrifte/velo/compare/v0.4.0...v0.5.0) (2025-08-26)
+
+
+### Features
+
+* **102:** Display page routes in cms ([#140](https://github.com/chrisdrifte/velo/issues/140)) ([bdc19ec](https://github.com/chrisdrifte/velo/commit/bdc19ecbae037ac8f116bf17411b9f19f98ed701))
+* **102:** View redirects in cms ([#139](https://github.com/chrisdrifte/velo/issues/139)) ([8777212](https://github.com/chrisdrifte/velo/commit/87772121877daf7eb01ccfcd953528c11dda3faa))
+* **141:** Edit cms data in cms ([#142](https://github.com/chrisdrifte/velo/issues/142)) ([7e61cc2](https://github.com/chrisdrifte/velo/commit/7e61cc29d8c0adaafd5482b861e9d3bfca8ddc1f))
+* **143:** Publish cms data to storefront ([#150](https://github.com/chrisdrifte/velo/issues/150)) ([2c799f2](https://github.com/chrisdrifte/velo/commit/2c799f2bae1c087969b61edb2be3c855304f176b))
+* Migrate to docsify ([#137](https://github.com/chrisdrifte/velo/issues/137)) ([d882114](https://github.com/chrisdrifte/velo/commit/d882114a24ac95fb3f82043451c0c8f05ee67944))
+* Update docs ([dc816ab](https://github.com/chrisdrifte/velo/commit/dc816ab2ce5ddab27398ec49cba293864075693e))
+
+
+### Bug Fixes
+
+* Add .nojekyll ([#147](https://github.com/chrisdrifte/velo/issues/147)) ([176898b](https://github.com/chrisdrifte/velo/commit/176898b075bf126c3e04e8cf88463024aa2b035d))
+* e2e workflow ([#138](https://github.com/chrisdrifte/velo/issues/138)) ([4e760a4](https://github.com/chrisdrifte/velo/commit/4e760a476c2a949c4f119746074481345660c5de))
+* Move dependabot migrate to workflows ([#148](https://github.com/chrisdrifte/velo/issues/148)) ([1d46518](https://github.com/chrisdrifte/velo/commit/1d465183a1ae262cf00a303c388d457c3cf07a55))
+
+
+### Documentation
+
+* Update docs ([#146](https://github.com/chrisdrifte/velo/issues/146)) ([fc7dbbc](https://github.com/chrisdrifte/velo/commit/fc7dbbc444c365b922633ede141bf943d9a56a78))
+
+
+### Chores
+
+* Add release please changelog sections ([#131](https://github.com/chrisdrifte/velo/issues/131)) ([fb11643](https://github.com/chrisdrifte/velo/commit/fb116437b8e9b46f8c1cbbc6a2423bb15e010a51))
+* **deps-dev:** bump @swc/core ([#145](https://github.com/chrisdrifte/velo/issues/145)) ([0ca8305](https://github.com/chrisdrifte/velo/commit/0ca83051a2ded82a6747d5388ce764e93a2e22f6))
+* **deps-dev:** bump @types/node from 22.17.2 to 24.3.0 ([#136](https://github.com/chrisdrifte/velo/issues/136)) ([4c46390](https://github.com/chrisdrifte/velo/commit/4c46390a533058ceb7509d57b8bf520e75f3e541))
+* **deps-dev:** bump eslint ([#133](https://github.com/chrisdrifte/velo/issues/133)) ([4f3c433](https://github.com/chrisdrifte/velo/commit/4f3c43323477fbe63751ac92e6febca7a0a52e1a))
+* **deps-dev:** bump jsdom from 22.1.0 to 26.1.0 ([#135](https://github.com/chrisdrifte/velo/issues/135)) ([700246f](https://github.com/chrisdrifte/velo/commit/700246fe60d476e0a29fb62f21e129b17a22db66))
+* **deps-dev:** bump prettier from 2.8.8 to 3.6.2 ([#134](https://github.com/chrisdrifte/velo/issues/134)) ([ec4282d](https://github.com/chrisdrifte/velo/commit/ec4282ddbcdf35b262d65d01c77641c396d0c5e8))
+* **deps-dev:** bump webpack-cli from 5.1.4 to 6.0.1 ([#144](https://github.com/chrisdrifte/velo/issues/144)) ([0e8d55e](https://github.com/chrisdrifte/velo/commit/0e8d55eac756856337cfcd6565181b1d004b14f9))
+* **deps:** bump actions/checkout from 4 to 5 ([#115](https://github.com/chrisdrifte/velo/issues/115)) ([0e6d92e](https://github.com/chrisdrifte/velo/commit/0e6d92e03f1692a8c9775f7ab897146a8ece514c))
+* **deps:** bump actions/download-artifact from 4 to 5 ([#130](https://github.com/chrisdrifte/velo/issues/130)) ([0982778](https://github.com/chrisdrifte/velo/commit/098277806be0122202fe7d3e973aa47e105e970c))
+* **deps:** bump the minor-updates group across 1 directory with 26 updates ([#126](https://github.com/chrisdrifte/velo/issues/126)) ([3c134b2](https://github.com/chrisdrifte/velo/commit/3c134b23d00e2545e04b912a4fc15410550b8b9f))
+* **deps:** bump the patch-updates group across 1 directory with 15 updates ([#132](https://github.com/chrisdrifte/velo/issues/132)) ([c3ae4c3](https://github.com/chrisdrifte/velo/commit/c3ae4c3a0ba6ff4a16aa7e0cc7b96c1c45bd7832))
+
 ## [0.4.0](https://github.com/chrisdrifte/velo/compare/v0.3.0...v0.4.0) (2025-08-23)
 
 
