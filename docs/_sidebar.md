@@ -1,3 +1,5 @@
 - [Home](/)
 - [Installation](installation.md)
 - [Common tasks](common-tasks.md)
+- [I18n](i18n.md)
+- [Tracking](tracking.md)

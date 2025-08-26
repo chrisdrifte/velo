@@ -2,7 +2,9 @@
 
 ## Upgrading deps
 
-Most dependencies can be upgraded by merging dependabot releases. The following migration scripts are also run automatically:
+Most dependencies can be upgraded by merging dependabot releases.
+
+However, some migrations may require user intervention. If so, the following scripts can be run manually:
 
 | Dep                     | Command                                                                   |
 | ----------------------- | ------------------------------------------------------------------------- |
