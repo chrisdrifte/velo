@@ -1,22 +1,21 @@
-import * as cmsApi from '../../cms-api';
-
 import { Content, Footer, Header } from '@velo/storefront-ui';
 import { Data, Puck } from '@measured/puck';
 import { useEffect, useState } from 'react';
 
 import { PagePreviewButton } from '../../components/PagePreviewButton';
-import { PagePublishButton } from '../../components/PagePublishButton';
 import { Text } from '@radix-ui/themes';
 import { createFileRoute } from '@tanstack/react-router';
+import { healthcheck } from '../../api/handlers/healthcheck/healthcheck';
 import { isProbablyDeepEqual } from '../../helpers/isProbablyDeepEqual';
+import { pageQueryOptions } from '../../api/handlers/page/pageQueryOptions';
 import { puckConfig } from '@velo/puck-config';
-import { useSavePageDataMutation } from '../../cms-api';
+import { useSavePageDataMutation } from '../../api/handlers/savePageData/useSavePageDataMutation';
 import { useSuspenseQuery } from '@tanstack/react-query';
 
 export const Route = createFileRoute('/page-edit/$pageId')({
   loader: async ({ context, params }) => {
     await context.queryClient.ensureQueryData(
-      cmsApi.pageQueryOptions({ pageId: params.pageId }),
+      pageQueryOptions({ pageId: params.pageId }),
     );
     return null;
   },
@@ -24,20 +23,19 @@ export const Route = createFileRoute('/page-edit/$pageId')({
 });
 
 const SAVE_INTERVAL = 3_000;
-const SAVING_INTERVAL = 1_000;
 const HEALTHCHECK_INTERVAL_HEALTHY = 60_000;
-const HEALTHCHECK_INTERVAL_UNHEALTHY = 15_000;
+const HEALTHCHECK_INTERVAL_UNHEALTHY = 120_000;
 
 function PageEdit() {
   const { pageId } = Route.useParams();
-  const { data: page } = useSuspenseQuery(cmsApi.pageQueryOptions({ pageId }));
+  const { data: page } = useSuspenseQuery(pageQueryOptions({ pageId }));
 
   // monitor health
   const [healthy, setHealthy] = useState(true);
 
   const handleHealthcheck = async () => {
     try {
-      const healthy = await cmsApi.healthcheck();
+      const healthy = await healthcheck();
       setHealthy(healthy);
       return;
     } catch (err) {
@@ -102,7 +100,7 @@ function PageEdit() {
     }
 
     // give the user time to see the previous "saving" state
-    setTimeout(() => setSaveState('saved'), SAVING_INTERVAL);
+    setTimeout(() => setSaveState('saved'), 1_000);
   };
 
   // save after a short period, to improve performance
@@ -159,9 +157,8 @@ function PageEdit() {
               <PagePreviewButton
                 pageId={pageId}
                 isSaving={saveState !== 'saved'}
+                withText
               />
-
-              <PagePublishButton />
             </>
           );
         },

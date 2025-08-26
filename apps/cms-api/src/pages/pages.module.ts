@@ -33,7 +33,7 @@ import { nodeEnv } from '@velo/env';
           } catch (err) {
             const delay = Math.min(1000 * 2 ** retries, 15000);
             log.warn(
-              `RabbitMQ connect failed: ${String(err)}. Retrying in ${delay}ms`
+              `RabbitMQ connect failed: ${String(err)}. Retrying in ${delay}ms`,
             );
             setTimeout(() => connectWithRetry(retries + 1), delay);
           }

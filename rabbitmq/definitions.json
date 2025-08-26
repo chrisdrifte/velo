@@ -1,0 +1,43 @@
+{
+  "vhosts": [{ "name": "/" }],
+  "exchanges": [
+    {
+      "name": "cms.events",
+      "vhost": "/",
+      "type": "topic",
+      "durable": true,
+      "arguments": {}
+    }
+  ],
+  "queues": [
+    {
+      "name": "storefront-worker.cms",
+      "vhost": "/",
+      "durable": true,
+      "arguments": {
+        "x-dead-letter-exchange": "",
+        "x-dead-letter-routing-key": "storefront-worker.cms.retry"
+      }
+    },
+    {
+      "name": "storefront-worker.cms.retry",
+      "vhost": "/",
+      "durable": true,
+      "arguments": {
+        "x-message-ttl": 600000,
+        "x-dead-letter-exchange": "",
+        "x-dead-letter-routing-key": "storefront-worker.cms"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "vhost": "/",
+      "source": "cms.events",
+      "destination": "storefront-worker.cms",
+      "destination_type": "queue",
+      "routing_key": "cms.#",
+      "arguments": {}
+    }
+  ]
+}

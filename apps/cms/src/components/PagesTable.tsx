@@ -5,7 +5,7 @@ import { PageCreateButton } from '../components/PageCreateButton';
 import { PageEditButton } from './PageEditButton';
 import { PagePreviewButton } from '../components/PagePreviewButton';
 import { TableTitle } from './TableTitle';
-import { pagesQueryOptions } from '../cms-api';
+import { pagesQueryOptions } from '../api/handlers/pages/pagesQueryOptions';
 import { useSuspenseQuery } from '@tanstack/react-query';
 
 export function PagesTable() {

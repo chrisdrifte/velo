@@ -24,7 +24,10 @@ function IsLanguage() {
       propertyName,
       validator: {
         validate(value: unknown) {
-          return typeof value === 'string' && languageRe.test(value);
+          return (
+            typeof value === 'string' &&
+            (value === '**' || languageRe.test(value))
+          );
         },
       },
     });

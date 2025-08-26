@@ -1,11 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { sha256Hex, stableStringify } from '@velo/helpers';
 
-import type { CmsPagePublishedV1 } from '@velo/cms-events';
+import type { CmsPagePublishedV1Schema } from '@velo/cms-events';
 import { startConsumer } from './startConsumer.js';
+
+type RawMessage = { fields: { routingKey: string } };
 
 type HandlerArg = {
   body: unknown;
+  raw: RawMessage;
   ack: () => void;
   nack: (requeue?: boolean) => void;
 };
@@ -18,10 +21,15 @@ function makeRabbitMock() {
       assertExchange: vi.fn(async () => {}),
       assertQueueAndBind: vi.fn(async () => {}),
       consume: vi.fn(
-        async (_queue: string, handler: (m: HandlerArg) => Promise<void>) => {
+        async (
+          _queue: string,
+          handler: (m: HandlerArg) => Promise<void>,
+          // options are ignored, but we accept them so the signature matches
+          _opts?: unknown,
+        ) => {
           savedHandler = handler;
           return 'ctag-1';
-        }
+        },
       ),
       close: vi.fn(async () => {}),
     },
@@ -33,8 +41,8 @@ function makeRabbitMock() {
 }
 
 async function makeEvent(
-  overrides: Partial<CmsPagePublishedV1> = {}
-): Promise<CmsPagePublishedV1> {
+  overrides: Partial<CmsPagePublishedV1Schema> = {},
+): Promise<CmsPagePublishedV1Schema> {
   const base = {
     type: 'CmsPagePublished@v1' as const,
     eventId: '11111111-1111-4111-8111-111111111111',
@@ -67,6 +75,7 @@ async function makeEvent(
 describe('startConsumer', () => {
   let rabbit: ReturnType<typeof makeRabbitMock>;
   let api: { insertPages: ReturnType<typeof vi.fn> };
+  const raw: RawMessage = { fields: { routingKey: 'cms.page.published.v1' } };
 
   beforeEach(() => {
     rabbit = makeRabbitMock();
@@ -87,7 +96,7 @@ describe('startConsumer', () => {
     const nack = vi.fn();
 
     const event = await makeEvent();
-    await rabbit.handler({ body: event, ack, nack });
+    await rabbit.handler({ body: event, raw, ack, nack });
 
     expect(api.insertPages).toHaveBeenCalledTimes(1);
     expect(ack).toHaveBeenCalled();
@@ -97,7 +106,7 @@ describe('startConsumer', () => {
     expect(rabbit.api.close).toHaveBeenCalled();
   });
 
-  it('nacks (DLQ) on unsupported event type', async () => {
+  it('acks on unsupported event type (ignored)', async () => {
     await startConsumer({
       rabbit: rabbit.api as any,
       exchange: 'cms.events',
@@ -112,16 +121,17 @@ describe('startConsumer', () => {
 
     await rabbit.handler({
       body: { type: 'CmsPagePublished@v2' }, // unsupported
+      raw,
       ack,
       nack,
     });
 
     expect(api.insertPages).not.toHaveBeenCalled();
-    expect(ack).not.toHaveBeenCalled();
-    expect(nack).toHaveBeenCalledWith(false);
+    expect(ack).toHaveBeenCalled();
+    expect(nack).not.toHaveBeenCalled();
   });
 
-  it('nacks (DLQ) on content hash mismatch', async () => {
+  it('acks on content hash mismatch (poison)', async () => {
     await startConsumer({
       rabbit: rabbit.api as any,
       exchange: 'cms.events',
@@ -138,11 +148,11 @@ describe('startConsumer', () => {
     // mess with the hash
     (event as any).contentHash = '0'.repeat(64);
 
-    await rabbit.handler({ body: event, ack, nack });
+    await rabbit.handler({ body: event, raw, ack, nack });
 
     expect(api.insertPages).not.toHaveBeenCalled();
-    expect(ack).not.toHaveBeenCalled();
-    expect(nack).toHaveBeenCalledWith(false);
+    expect(ack).toHaveBeenCalled();
+    expect(nack).not.toHaveBeenCalled();
   });
 
   it('acks when mapper yields no rows', async () => {
@@ -162,14 +172,14 @@ describe('startConsumer', () => {
       routes: [{ language: 'zz_@@', path: '' }] as any,
     });
 
-    await rabbit.handler({ body: event, ack, nack });
+    await rabbit.handler({ body: event, raw, ack, nack });
 
     expect(api.insertPages).not.toHaveBeenCalled();
     expect(ack).toHaveBeenCalled();
     expect(nack).not.toHaveBeenCalled();
   });
 
-  it('nacks(requeue=true) on transient error (API failure)', async () => {
+  it('nacks(false) to send transient errors to the retry DLQ', async () => {
     api.insertPages.mockRejectedValueOnce(new Error('boom'));
 
     await startConsumer({
@@ -185,9 +195,9 @@ describe('startConsumer', () => {
     const nack = vi.fn();
 
     const event = await makeEvent();
-    await rabbit.handler({ body: event, ack, nack });
+    await rabbit.handler({ body: event, raw, ack, nack });
 
     expect(ack).not.toHaveBeenCalled();
-    expect(nack).toHaveBeenCalledWith(true);
+    expect(nack).toHaveBeenCalledWith(false);
   });
 });

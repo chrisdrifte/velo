@@ -1,13 +1,16 @@
 import { type Binding } from '@velo/rabbitmq';
-import type { CmsPagePublishedV1 } from '@velo/cms-events';
+import { CmsPagePublishedV1Schema } from '@velo/cms-events';
 import { isRecord } from '@velo/helpers';
 import { mapEventToInsertPages } from './mapEventToInsertPages.js';
 import { verifyContentHash } from './verifyContentHash.js';
 import type { ConsumerDeps } from '../types/ConsumerDeps.js';
 
 export async function startConsumer(
-  deps: ConsumerDeps
+  deps: ConsumerDeps,
 ): Promise<() => Promise<void>> {
+  const RETRY_DELAY_MS = 600_000;
+  const retryQueue = `${deps.queue}.retry`;
+
   await deps.rabbit.assertExchange({
     exchange: deps.exchange,
     type: 'topic',
@@ -19,27 +22,32 @@ export async function startConsumer(
   ];
   await deps.rabbit.assertQueueAndBind(deps.queue, deps.exchange, bindings, {
     durable: true,
+    deadLetterExchange: '',
+    deadLetterRoutingKey: retryQueue,
+  });
+
+  await deps.rabbit.assertQueueAndBind(retryQueue, deps.exchange, [], {
+    durable: true,
+    messageTtl: RETRY_DELAY_MS,
+    deadLetterExchange: '',
+    deadLetterRoutingKey: deps.queue,
   });
 
   const tag = await deps.rabbit.consume(
     deps.queue,
-    async ({ body, ack, nack }) => {
+    async ({ body, raw, ack, nack }) => {
       try {
         if (!isRecord(body)) {
-          console.warn('[consumer] non-object message body; DLQ');
-          return nack(false);
+          console.warn('[consumer] non-object body; ack (poison)');
+          return ack();
         }
 
-        const event = body as CmsPagePublishedV1;
-
-        if (event.type !== 'CmsPagePublished@v1') {
-          console.warn(
-            `[consumer] unsupported event type=${String(
-              (event as { type?: unknown }).type
-            )}; DLQ`
-          );
-          return nack(false);
+        if (body.type !== 'CmsPagePublished@v1') {
+          console.info(`[consumer] ignore type=${body.type}; ack`);
+          return ack();
         }
+
+        const event = CmsPagePublishedV1Schema.parse(body);
 
         const ok = await verifyContentHash(
           {
@@ -47,38 +55,37 @@ export async function startConsumer(
             data: (event.data ?? {}) as Record<string, unknown>,
             routes: (event.routes ?? []) as unknown[],
           },
-          event.contentHash
+          event.contentHash,
         );
-
         if (!ok) {
           console.warn(
-            `[consumer] content hash mismatch eventId=${event.eventId}; DLQ`
+            `[consumer] content hash mismatch eventId=${event.eventId}; ack (poison)`,
           );
-          return nack(false);
+          return ack();
         }
 
         const dto = mapEventToInsertPages(event);
         if (dto.rows.length === 0) {
           console.warn(
-            `[consumer] no valid rows eventId=${event.eventId}; ack`
+            `[consumer] no valid rows eventId=${event.eventId}; ack`,
           );
           return ack();
         }
 
         const { inserted, skipped } = await deps.api.insertPages(dto);
-        console.log(
-          `[consumer] ok eventId=${event.eventId} rows=${dto.rows.length} inserted=${inserted} skipped=${skipped}`
+        console.info(
+          `[consumer] ok eventId=${event.eventId} inserted=${inserted} skipped=${skipped} rk=${raw.fields.routingKey}`,
         );
         return ack();
       } catch (err) {
-        console.error('[consumer] transient failure, requeue', err);
-        return nack(true);
+        console.error('[consumer] transient failure; send to retry', err);
+        return nack(false);
       }
     },
-    { prefetch: deps.prefetch }
+    { prefetch: deps.prefetch },
   );
 
-  console.log(`[consumer] consuming tag=${tag}`);
+  console.info(`[consumer] consuming tag=${tag}`);
   return async () => {
     await deps.rabbit.close();
   };

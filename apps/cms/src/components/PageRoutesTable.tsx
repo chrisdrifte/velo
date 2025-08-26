@@ -4,7 +4,7 @@ import { CreateButton } from './CreateButton';
 import { Link2Icon } from '@radix-ui/react-icons';
 import { PageRoutesTableRow } from './PageRoutesTableRow';
 import { TableTitle } from './TableTitle';
-import { pageRoutesQueryOptions } from '../cms-api';
+import { pageRoutesQueryOptions } from '../api/handlers/pageRoutes/pageRoutesQueryOptions';
 import { useSuspenseQuery } from '@tanstack/react-query';
 
 export function PageRoutesTable() {
