@@ -6,10 +6,8 @@ import {
   Outlet,
   Scripts,
   createRootRouteWithContext,
-  useNavigate,
 } from '@tanstack/react-router';
 
-import { AdminLayout } from '@velo/internal-layouts';
 import { Language } from '@velo/i18n';
 import { QueryClient } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
@@ -18,7 +16,6 @@ import puckCss from '@measured/puck/puck.css?url';
 import radixCss from '@radix-ui/themes/styles.css?url';
 import tailwindCss from '../styles/tailwind.css?url';
 import { useState } from 'react';
-import { viteEnv } from '@velo/env';
 
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
@@ -46,9 +43,7 @@ export const Route = createRootRouteWithContext<{
 });
 
 function RootComponent() {
-  const [currentLanguage, setCurrentLanguage] = useState<Language>('en');
-
-  const navigate = useNavigate();
+  const [currentLanguage] = useState<Language>('en');
 
   return (
     <html lang={currentLanguage}>
@@ -56,48 +51,18 @@ function RootComponent() {
         <HeadContent />
       </head>
       <body>
-        <AdminLayout
-          scopeLinks={[
-            { url: viteEnv('CMS_URL_PUBLIC'), label: 'CMS' },
-            { url: viteEnv('PIM_URL_PUBLIC'), label: 'PIM' },
-            { url: viteEnv('STOREFRONT_URL_PUBLIC'), label: 'Storefront' },
-          ]}
-          currentScopeLabel="Storefront"
-          currentLanguage={currentLanguage}
-          devLinks={[
-            {
-              url: viteEnv('TRAEFIK_DASHBOARD_URL_PUBLIC'),
-              label: 'Traefik',
-            },
-            {
-              url: viteEnv('POSTGRES_DASHBOARD_URL_PUBLIC'),
-              label: 'Postgres',
-            },
-            {
-              url: viteEnv('RABBITMQ_DASHBOARD_URL_PUBLIC'),
-              label: 'RabbitMQ',
-            },
-            { url: viteEnv('REDIS_DASHBOARD_URL_PUBLIC'), label: 'Redis' },
-          ]}
-          docsLink={{ url: viteEnv('DOCS_URL_PUBLIC'), label: 'Docs' }}
-          onLogoClick={() => {
-            navigate({ to: '/$' });
-          }}
-          onLanguageChange={setCurrentLanguage}
-        >
-          <ReactQueryDevtools buttonPosition="bottom-left" />
-          <TanStackRouterDevtools position="bottom-right" />
+        <ReactQueryDevtools buttonPosition="bottom-left" />
+        <TanStackRouterDevtools position="bottom-right" />
 
-          <main>
-            <Header />
-            <Content>
-              <Outlet />
-            </Content>
-            <Footer />
-          </main>
+        <main>
+          <Header />
+          <Content>
+            <Outlet />
+          </Content>
+          <Footer />
+        </main>
 
-          <Scripts />
-        </AdminLayout>
+        <Scripts />
       </body>
     </html>
   );
