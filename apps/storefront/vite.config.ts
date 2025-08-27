@@ -35,15 +35,7 @@ export default defineConfig(({ mode }) => {
       }),
       react(),
       tailwindcss(),
-      Sonda(
-        analyze
-          ? { format: 'html', open: true, gzip: true }
-          : {
-              format: 'json',
-              open: false,
-              gzip: true,
-            },
-      ),
+      Sonda({ enabled: analyze, format: 'html', open: true, gzip: true }),
     ],
     build: {
       outDir: './dist',
