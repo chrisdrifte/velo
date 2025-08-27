@@ -122,11 +122,8 @@ jobs:
           let tot = { sUn:0, sGz:0, cUn:0, cGz:0 };
 
           for (const r of rows) {
+            if(!r.found || (!r.scriptUn && !r.styleUn)) { continue }
             md += `| ${r.name} | ${r.found?fmt(r.scriptUn):'—'} | ${r.found?fmt(r.scriptGz):'—'} | ${r.found?fmt(r.styleUn):'—'} | ${r.found?fmt(r.styleGz):'—'} |\n`;
-            if (r.found) { tot.sUn+=r.scriptUn; tot.sGz+=r.scriptGz; tot.cUn+=r.styleUn; tot.cGz+=r.styleGz; }
-          }
-          if (anyFound && rows.length > 1) {
-            md += `| **Total** | **${fmt(tot.sUn)}** | **${fmt(tot.sGz)}** | **${fmt(tot.cUn)}** | **${fmt(tot.cGz)}** |\n`;
           }
 
           console.log(md);
