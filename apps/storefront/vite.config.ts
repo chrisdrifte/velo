@@ -1,9 +1,9 @@
+import Sonda from 'sonda/vite';
 import { define } from './vite.env.gen.js';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
-import webpackStatsPlugin from 'rollup-plugin-webpack-stats';
 
 export default defineConfig(({ mode }) => {
   const host = process.env.HOST ?? '0.0.0.0';
@@ -23,13 +23,18 @@ export default defineConfig(({ mode }) => {
       }),
       react(),
       tailwindcss(),
-      webpackStatsPlugin(),
+      Sonda({
+        format: 'json',
+        open: false,
+        gzip: true,
+      }),
     ],
     build: {
       outDir: './dist',
       emptyOutDir: true,
       reportCompressedSize: true,
       commonjsOptions: { transformMixedEsModules: true },
+      sourcemap: true,
     },
     ssr: {
       noExternal: ['@velo/puck-helpers'],
