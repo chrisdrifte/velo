@@ -58,7 +58,7 @@ jobs:
 
       # cms
       - name: Build cms
-        run: nx build cms
+        run: npx nx build cms
 
       - name: Send cms bundle stats to RelativeCI
         uses: relative-ci/agent-action@v3
@@ -69,7 +69,7 @@ jobs:
 
       # pim
       - name: Build pim
-        run: nx build pim
+        run: npx nx build pim
 
       - name: Send pim bundle stats to RelativeCI
         uses: relative-ci/agent-action@v3
@@ -80,7 +80,7 @@ jobs:
 
       # storefront
       - name: Build storefront
-        run: nx build storefront
+        run: npx nx build storefront
 
       - name: Send pim bundle stats to RelativeCI
         uses: relative-ci/agent-action@v3
