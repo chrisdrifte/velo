@@ -1,11 +1,11 @@
 /// <reference types="vitest" />
 
+import Sonda from 'sonda/vite';
 import { define } from './vite.env.gen.js';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
-import webpackStatsPlugin from 'rollup-plugin-webpack-stats';
 
 export default defineConfig(({ mode }) => {
   const host = process.env.HOST ?? '0.0.0.0';
@@ -30,7 +30,11 @@ export default defineConfig(({ mode }) => {
       tanstackRouter({ target: 'react', autoCodeSplitting: true }), // before react
       react(),
       tailwindcss(),
-      webpackStatsPlugin(),
+      Sonda({
+        format: 'json',
+        open: false,
+        gzip: true,
+      }),
     ],
     build: {
       outDir: './dist',
