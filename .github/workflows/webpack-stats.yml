@@ -27,7 +27,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
         with:
-          fetch-depth: 2
+          fetch-depth: 0
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -58,7 +58,7 @@ jobs:
       - name: Sync code
         run: npm run sync
 
-      - name: Compute affected apps
+      - name: Compute affected projects (libs & apps with build)
         id: affected
         shell: bash
         run: |
@@ -71,26 +71,46 @@ jobs:
             HEAD="${{ github.sha }}"
           fi
 
-          APPS=$(npx nx show projects --affected --withTarget=build --type=app --base="$BASE" --head="$HEAD" --sep=, 2>/dev/null || true)
+          get_projects () {
+            local type="$1"
+            npx nx show projects \
+              --affected --withTarget=build --type="$type" \
+              --base="$BASE" --head="$HEAD" --sep=, 2>/dev/null || true
+          }
 
+          APPS="$(get_projects app)"
+          LIBS="$(get_projects lib)"
+
+          # Normalize commas
           APPS="${APPS#,}"; APPS="${APPS%,}"
-          COUNT=0
-          if [[ -n "$APPS" ]]; then
-            IFS=',' read -ra ARR <<<"$APPS"
-            COUNT="${#ARR[@]}"
-          fi
+          LIBS="${LIBS#,}"; LIBS="${LIBS%,}"
 
-          echo "apps=$APPS"   >> "$GITHUB_OUTPUT"
-          echo "count=$COUNT" >> "$GITHUB_OUTPUT"
+          # Counts
+          count_list () { [[ -z "$1" ]] && echo 0 || awk -F',' '{print NF}' <<<"$1" ; }
+          COUNT_APPS="$(count_list "$APPS")"
+          COUNT_LIBS="$(count_list "$LIBS")"
+
+          echo "apps=$APPS"        >> "$GITHUB_OUTPUT"
+          echo "libs=$LIBS"        >> "$GITHUB_OUTPUT"
+          echo "count_apps=$COUNT_APPS" >> "$GITHUB_OUTPUT"
+          echo "count_libs=$COUNT_LIBS" >> "$GITHUB_OUTPUT"
+
+          echo "Affected libs : ${LIBS:-<none>}"
+          echo "Affected apps : ${APPS:-<none>}"
+
+      - name: Build affected libs
+        if: steps.affected.outputs.count_libs != '0'
+        run: |
+          npx nx run-many -t build --projects="${{ steps.affected.outputs.libs }}" --parallel --verbose
 
       - name: Build affected apps
-        if: steps.affected.outputs.count != '0'
+        if: steps.affected.outputs.count_apps != '0'
         run: |
           npx nx run-many -t build --projects="${{ steps.affected.outputs.apps }}" --parallel --verbose
 
       - name: Generate bundle size report (raw + gzip)
         id: report
-        if: steps.affected.outputs.count != '0'
+        if: steps.affected.outputs.count_apps != '0'
         env:
           NAMES: ${{ steps.affected.outputs.apps }}
         shell: bash
@@ -106,7 +126,7 @@ jobs:
           const names = namesCsv ? namesCsv.split(',').map(s => s.trim()).filter(Boolean) : [];
           if (!names.length) {
             console.log('No affected apps passed to report step; skipping.');
-            process.exit(0);  // be graceful even if the IF check was wrong
+            process.exit(0);
           }
 
           const fmt = (b) => b >= 1024*1024 ? (b/1024/1024).toFixed(2)+' MB' : (b/1024).toFixed(1)+' KB';
@@ -134,7 +154,8 @@ jobs:
             for (const f of walk(distDir)) {
               if (f.endsWith('.map')) continue;
               if (f.endsWith('.js') || f.endsWith('.css')) {
-                const buf = fs.readFileSync(f);
+                const buf = fs.existsSync(f) ? fs.readFileSync(f) : null;
+                if (!buf) continue;
                 const gz = zlib.gzipSync(buf);
                 const size = buf.length, gzSize = gz.length;
                 if (f.endsWith('.js'))  { jsRaw += size;  jsGz += gzSize; }
@@ -152,7 +173,7 @@ jobs:
             rows.push({ app: name, ...t });
           }
 
-          let md = `### Bundle sizes (raw / gzip) for \`${process.env.GITHUB_SHA?.slice(0,7) || ''}\`\n\n`;
+          let md = `### Bundle sizes (raw / gzip) for \`${(process.env.GITHUB_SHA||'').slice(0,7)}\`\n\n`;
           md += `| App | JS (raw) | JS (gzip) | CSS (raw) | CSS (gzip) |\n|---|---:|---:|---:|---:|\n`;
           let total = { jsRaw:0, jsGz:0, cssRaw:0, cssGz:0 };
           for (const r of rows) {
@@ -166,23 +187,24 @@ jobs:
           console.log(md);
           NODE
 
+          DELIM="EOF_$(date +%s%N)"
           {
-            echo "markdown<<EOF"
+            echo "markdown<<$DELIM"
             cat bundle-report.md
-            echo "EOF"
+            echo "$DELIM"
           } >> "$GITHUB_OUTPUT"
 
       - name: Post / update PR comment
-        if: github.event_name == 'pull_request' && steps.affected.outputs.count != '0'
+        if: github.event_name == 'pull_request' && steps.affected.outputs.count_apps != '0'
         uses: marocchino/sticky-pull-request-comment@v2
         with:
           header: bundle-size
           message: ${{ steps.report.outputs.markdown }}
 
       - name: Add job summary
-        if: steps.affected.outputs.count != '0'
+        if: steps.affected.outputs.count_apps != '0'
         run: cat bundle-report.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Nothing affected — skip comment
-        if: steps.affected.outputs.count == '0'
+        if: steps.affected.outputs.count_apps == '0'
         run: echo "No affected apps with a 'build' target; skipping build and comment."
