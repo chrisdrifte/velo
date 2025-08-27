@@ -2,9 +2,12 @@ name: webpack stats
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
 
 jobs:
   setup-env:
@@ -14,7 +17,11 @@ jobs:
     secrets: inherit
 
   build:
+    needs: setup-env
     runs-on: ubuntu-latest
+    env:
+      NODE_ENV: production
+      NX_DAEMON: 'false'
 
     steps:
       - name: Checkout
@@ -36,15 +43,12 @@ jobs:
           name: ${{ needs.setup-env.outputs.artifact_name }}
           path: ${{ github.workspace }}
 
-      - name: Place .env
+      - name: Place .env files
         shell: bash
         run: |
           set -euo pipefail
           test -f dotenv.env || { echo "::error ::dotenv.env not found"; ls -la; exit 1; }
           mv dotenv.env .env
-
-      - name: Satisfy service env_file paths
-        run: |
           cp .env .env.dev.local
           cp .env .env.production.local
 
@@ -52,102 +56,129 @@ jobs:
         run: npm ci
 
       - name: Sync code
-        run: NX_DAEMON=false NODE_ENV=production npm run sync
+        run: npm run sync
 
-      - name: Build libs
-        run: NX_DAEMON=false NODE_ENV=production npx nx run-many -t build --projects="$(NX_DAEMON=false npx nx show projects --type=lib --withTarget=build --sep=,)" --parallel --verbose
+      - name: Compute affected apps
+        id: affected
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+            HEAD="${{ github.event.pull_request.head.sha }}"
+          else
+            BASE="${{ github.event.before }}"
+            HEAD="${{ github.sha }}"
+          fi
 
-      - name: Build apps
-        run: NX_DAEMON=false NODE_ENV=production npx nx run-many -t build --projects="cms,pim,storefront" --parallel --verbose
+          APPS=$(npx nx show projects --affected --withTarget=build --type=app --base="$BASE" --head="$HEAD" --sep=, 2>/dev/null || true)
 
-      - name: Create bundle size report
+          APPS="${APPS#,}"; APPS="${APPS%,}"
+          COUNT=0
+          if [[ -n "$APPS" ]]; then
+            IFS=',' read -ra ARR <<<"$APPS"
+            COUNT="${#ARR[@]}"
+          fi
+
+          echo "apps=$APPS"   >> "$GITHUB_OUTPUT"
+          echo "count=$COUNT" >> "$GITHUB_OUTPUT"
+
+      - name: Build affected apps
+        if: steps.affected.outputs.count != '0'
+        run: |
+          npx nx run-many -t build --projects="${{ steps.affected.outputs.apps }}" --parallel --verbose
+
+      - name: Generate bundle size report (raw + gzip)
         id: report
-        uses: actions/github-script@v7
-        env:
-          APP_PATHS: 'apps/cms apps/pim apps/storefront'
-        with:
-          script: |
-            const fs = require('fs');
-            const path = require('path');
+        if: steps.affected.outputs.count != '0'
+        shell: bash
+        run: |
+          set -euo pipefail
+          node <<'NODE' > bundle-report.md
+          const { execSync } = require('child_process');
+          const fs = require('fs');
+          const path = require('path');
+          const zlib = require('zlib');
 
-            function fmt(bytes) {
-              if (bytes >= 1024*1024) return (bytes/1024/1024).toFixed(2)+' MB';
-              return (bytes/1024).toFixed(1)+' KB';
-            }
-            function walk(dir) {
-              let files = [];
-              if (!fs.existsSync(dir)) return files;
-              for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-                const p = path.join(dir, e.name);
-                if (e.isDirectory()) files = files.concat(walk(p));
-                else files.push(p);
+          const namesCsv = process.env.NAMES || '';
+          const names = namesCsv ? namesCsv.split(',').map(s => s.trim()).filter(Boolean) : [];
+          if (!names.length) { process.exit(1); }
+
+          const fmt = (bytes) => bytes >= 1024*1024
+            ? (bytes/1024/1024).toFixed(2)+' MB'
+            : (bytes/1024).toFixed(1)+' KB';
+
+          const projectRoot = (name) => {
+            const out = execSync(`npx nx show project ${name} --json`, { stdio: ['ignore', 'pipe', 'ignore'] }).toString();
+            return JSON.parse(out).root; // e.g. apps/cms
+          };
+
+          const walk = (dir) => {
+            if (!fs.existsSync(dir)) return [];
+            const stack = [dir], files = [];
+            while (stack.length) {
+              const d = stack.pop();
+              for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+                const p = path.join(d, e.name);
+                if (e.isDirectory()) stack.push(p); else files.push(p);
               }
-              return files;
             }
-            function fromDist(distDir) {
-              let js=0, css=0;
-              for (const f of walk(distDir)) {
-                if (f.endsWith('.map')) continue;
-                if (f.endsWith('.js')) js += fs.statSync(f).size;
-                if (f.endsWith('.css')) css += fs.statSync(f).size;
+            return files;
+          };
+
+          const sumFor = (distDir) => {
+            let jsRaw=0, jsGz=0, cssRaw=0, cssGz=0;
+            for (const file of walk(distDir)) {
+              if (file.endsWith('.map')) continue;
+              if (file.endsWith('.js') || file.endsWith('.css')) {
+                const buf = fs.readFileSync(file);
+                const gz = zlib.gzipSync(buf);
+                const size = buf.length, gzSize = gz.length;
+                if (file.endsWith('.js'))  { jsRaw += size;  jsGz += gzSize; }
+                if (file.endsWith('.css')) { cssRaw += size; cssGz += gzSize; }
               }
-              return { js, css };
             }
-            function fromStats(statsPath, distDir) {
-              try {
-                if (!fs.existsSync(statsPath)) return null;
-                const stats = JSON.parse(fs.readFileSync(statsPath, 'utf8'));
-                let assets = [];
-                const add = (o) => {
-                  if (Array.isArray(o?.assets)) assets.push(...o.assets);
-                  if (o?.children) for (const c of o.children) add(c);
-                };
-                add(stats);
-                if (!assets.length && stats.assetsByChunkName) {
-                  for (const files of Object.values(stats.assetsByChunkName)) {
-                    for (const name of (Array.isArray(files)?files:[files])) {
-                      const fp = path.join(distDir, name);
-                      const size = fs.existsSync(fp) ? fs.statSync(fp).size : 0;
-                      assets.push({ name, size });
-                    }
-                  }
-                }
-                let js=0, css=0;
-                for (const a of assets) {
-                  const name = a.name || a.filename || '';
-                  const size = typeof a.size === 'number' ? a.size : 0;
-                  if (name.endsWith('.map')) continue;
-                  if (name.endsWith('.js')) js += size;
-                  if (name.endsWith('.css')) css += size;
-                }
-                if (js===0 && css===0) return null;
-                return { js, css };
-              } catch { return null; }
-            }
+            return { jsRaw, jsGz, cssRaw, cssGz };
+          };
 
-            const apps = process.env.APP_PATHS.split(/\s+/).filter(Boolean);
-            const rows = [];
-            for (const appPath of apps) {
-              const app = path.basename(appPath);
-              const distDir = path.join(appPath, 'dist');
-              const statsPath = path.join(distDir, 'webpack-stats.json');
-              let totals = fromStats(statsPath, distDir);
-              if (!totals) totals = fromDist(distDir);
-              rows.push({ app, ...totals });
-            }
+          const rows = [];
+          for (const name of names) {
+            const root = projectRoot(name);
+            const dist = path.join(root, 'dist');
+            const t = sumFor(dist);
+            rows.push({ app: name, ...t });
+          }
 
-            let md = `### Bundle sizes for ${context.sha.substring(0,7)}\n\n`;
-            md += `| App | JS | CSS |\n|---|---:|---:|\n`;
-            for (const r of rows) md += `| ${r.app} | ${fmt(r.js)} | ${fmt(r.css)} |\n`;
+          // markdown
+          let md = `### Bundle sizes (raw / gzip) for \`${process.env.GITHUB_SHA?.slice(0,7) || ''}\`\n\n`;
+          md += `| App | JS (raw) | JS (gzip) | CSS (raw) | CSS (gzip) |\n|---|---:|---:|---:|---:|\n`;
+          let total = { jsRaw:0, jsGz:0, cssRaw:0, cssGz:0 };
+          for (const r of rows) {
+            total.jsRaw += r.jsRaw; total.jsGz += r.jsGz;
+            total.cssRaw += r.cssRaw; total.cssGz += r.cssGz;
+            md += `| ${r.app} | ${fmt(r.jsRaw)} | ${fmt(r.jsGz)} | ${fmt(r.cssRaw)} | ${fmt(r.cssGz)} |\n`;
+          }
+          if (rows.length > 1) {
+            md += `| **Total** | **${fmt(total.jsRaw)}** | **${fmt(total.jsGz)}** | **${fmt(total.cssRaw)}** | **${fmt(total.cssGz)}** |\n`;
+          }
+          console.log(md);
+          NODE
 
-            core.setOutput('markdown', md);
+          {
+            echo "markdown<<'EOF'"; cat bundle-report.md; echo "EOF";
+          } >> "$GITHUB_OUTPUT"
 
       - name: Post / update PR comment
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && steps.affected.outputs.count != '0'
         uses: marocchino/sticky-pull-request-comment@v2
         with:
           header: bundle-size
           message: ${{ steps.report.outputs.markdown }}
 
       - name: Add job summary
-        run: echo "${{ steps.report.outputs.markdown }}" >> $GITHUB_STEP_SUMMARY
+        if: steps.affected.outputs.count != '0'
+        run: cat bundle-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Nothing affected — skip comment
+        if: steps.affected.outputs.count == '0'
+        run: echo "No affected apps with a 'build' target; skipping build and comment."
