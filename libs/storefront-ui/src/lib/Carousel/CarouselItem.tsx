@@ -9,10 +9,7 @@ export function CarouselItem({
       role="group"
       aria-roledescription="slide"
       data-slot="carousel-item"
-      className={clsx(
-        'min-w-0 shrink-0 grow-0 basis-full rounded overflow-hidden flex',
-        className,
-      )}
+      className={clsx('min-w-0 shrink-0 grow-0 basis-full flex', className)}
       {...props}
     />
   );

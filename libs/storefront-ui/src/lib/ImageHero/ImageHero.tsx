@@ -1,0 +1,61 @@
+import { Carousel } from '../Carousel/Carousel';
+import { CarouselContent } from '../Carousel/CarouselContent';
+import { CarouselItem } from '../Carousel/CarouselItem';
+import { CarouselNextButton } from '../Carousel/CarouselNextButton';
+import { CarouselPrevButton } from '../Carousel/CarouselPrevButton';
+import { Container } from '../Container/Container';
+
+type ImageHeroItem = {
+  id: string;
+  url: string;
+  description: string;
+};
+
+type ImageHeroProps = {
+  sliderItems?: ImageHeroItem[];
+  asideItems?: ImageHeroItem[];
+};
+
+export const ImageHero = ({
+  sliderItems = [],
+  asideItems = [],
+}: ImageHeroProps) => {
+  return (
+    <section role="banner">
+      <Container>
+        <div className="grid gap-4" style={{ gridTemplateColumns: '2fr 1fr' }}>
+          <Carousel variant="inner" className="h-120 overflow-hidden rounded">
+            <CarouselContent className="h-full">
+              {sliderItems.map((item) => (
+                <CarouselItem key={item.id} className="h-full">
+                  <img
+                    src={item.url}
+                    alt={item.description}
+                    className="size-full object-fit bg-gray-100"
+                  />
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            <CarouselPrevButton />
+            <CarouselNextButton />
+          </Carousel>
+
+          <div className="grid grid-rows-3 h-120 gap-4">
+            {asideItems.slice(0, 3).map((item) => (
+              <div
+                key={item.id}
+                className="size-full flex overflow-hidden rounded"
+              >
+                <img
+                  src={item.url}
+                  alt={item.description}
+                  className="size-full object-fit bg-gray-100"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      </Container>
+    </section>
+  );
+};

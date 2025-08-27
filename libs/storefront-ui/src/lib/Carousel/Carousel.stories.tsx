@@ -30,7 +30,7 @@ const DummySlide = () => (
     <img
       src="https://picsum.photos/1200/400"
       alt="image"
-      className="w-full h-100 object-fill"
+      className="w-full h-100 object-fit"
     />
   </div>
 );
