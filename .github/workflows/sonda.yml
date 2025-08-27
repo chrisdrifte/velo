@@ -117,7 +117,7 @@ jobs:
           }
 
           const anyFound = rows.some(r => r.found);
-          let md = `### Sonda bundle sizes (raw / gzip) for \`${(process.env.GITHUB_SHA||'').slice(0,7)}\`\n\n`;
+          let md = `### Bundle sizes for \`${(process.env.GITHUB_SHA||'').slice(0,7)}\`\n\n`;
           md += `| App | Script (raw) | Script (gzip) | Style (raw) | Style (gzip) |\n|---|---:|---:|---:|---:|\n`;
           let tot = { sUn:0, sGz:0, cUn:0, cGz:0 };
 
