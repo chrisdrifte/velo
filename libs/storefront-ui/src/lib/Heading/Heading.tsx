@@ -1,8 +1,8 @@
 import { Container } from '../Container/Container';
 
-type HeadingBlockProps = React.PropsWithChildren;
+type HeadingProps = React.PropsWithChildren;
 
-export const HeadingBlock = ({ children }: HeadingBlockProps) => {
+export const Heading = ({ children }: HeadingProps) => {
   return (
     <Container>
       <h1 className="font-bold text-2xl">{children}</h1>

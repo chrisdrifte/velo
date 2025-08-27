@@ -9,7 +9,7 @@ export class ViewPageDto {
       content: [
         {
           props: { children: 'Hello, world', id: 'id' },
-          type: 'HeadingBlock',
+          type: 'Heading',
         },
       ],
       root: {},

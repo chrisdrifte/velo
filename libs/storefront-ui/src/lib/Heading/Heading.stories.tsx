@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { HeadingBlock } from './HeadingBlock';
+import { Heading } from './Heading';
 
 const meta = {
-  component: HeadingBlock,
-} satisfies Meta<typeof HeadingBlock>;
+  component: Heading,
+} satisfies Meta<typeof Heading>;
 
 export default meta;
 

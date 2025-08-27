@@ -27,8 +27,8 @@ cmsTest(
     await pageEditScreen.open(createdPage!.id as string);
 
     // multiple buttons with no way to identify which is correct, so just click em all
-    expect(createdPage.data.content[0].type).toBe('HeadingBlock');
-    await pageEditScreen.clickAllButtonsWithText('HeadingBlock');
+    expect(createdPage.data.content[0].type).toBe('Heading');
+    await pageEditScreen.clickAllButtonsWithText('Heading');
 
     const updatedCmsPage = cmsPageBuilder();
 

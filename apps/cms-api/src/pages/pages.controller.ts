@@ -38,7 +38,7 @@ export class PagesController {
             content: [
               {
                 props: { children: 'Hello, world', id: 'id' },
-                type: 'HeadingBlock',
+                type: 'Heading',
               },
             ],
             root: {},
@@ -66,7 +66,7 @@ export class PagesController {
   @ApiOkResponse({ description: 'Found page', type: ViewPageDto })
   @ApiNotFoundResponse({ description: 'Page not found' })
   async getPageById(
-    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
   ) {
     const page = await this.pagesService.findOneById(id);
     if (!page) {
@@ -94,7 +94,7 @@ export class PagesController {
             content: [
               {
                 props: { children: 'Welcome to Velo Bikes', id: 'hero' },
-                type: 'HeadingBlock',
+                type: 'Heading',
               },
             ],
             root: {},
@@ -107,11 +107,11 @@ export class PagesController {
   @ApiNotFoundResponse({ description: 'Page not found' })
   async updatePage(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
-    @Body() body: UpdatePageDto
+    @Body() body: UpdatePageDto,
   ): Promise<ViewPageDto> {
     if (body.name === undefined && body.data === undefined) {
       throw new BadRequestException(
-        'At least one of "name" or "data" must be provided.'
+        'At least one of "name" or "data" must be provided.',
       );
     }
 
@@ -131,7 +131,7 @@ export class PagesController {
     schema: { type: 'string', format: 'uuid' },
   })
   async publishPage(
-    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
   ) {
     // throws NotFoundException if page missing
     const event = await this.pagesService.publishPage(id);

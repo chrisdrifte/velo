@@ -14,7 +14,7 @@ VALUES
     'en',
     '/',
     'Homepage',
-    '{"content":[{"type":"HeadingBlock","props":{"children":"Home","id":"h1"}}],"root":{}}'::jsonb,
+    '{"content":[{"type":"Heading","props":{"children":"Home","id":"h1"}}],"root":{}}'::jsonb,
     repeat('0', 64),
     CURRENT_TIMESTAMP
   )
