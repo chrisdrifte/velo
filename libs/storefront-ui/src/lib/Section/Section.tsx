@@ -1,5 +1,5 @@
 type SectionProps = React.PropsWithChildren;
 
 export const Section = ({ children }: SectionProps) => {
-  return <section>{children}</section>;
+  return <section className="my-12">{children}</section>;
 };

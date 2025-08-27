@@ -14,7 +14,7 @@ export function Product({
 }: React.PropsWithChildren<ProductProps>) {
   return (
     <ProductContext.Provider value={productProps}>
-      <div className="p-4 border-1 border-transparent rounded overflow-hidden hover:border-slate-300 transition-colors duration-500 flex flex-col justify-between">
+      <div className="p-4 border-1 border-transparent rounded-md overflow-hidden hover:border-slate-300 transition-colors duration-500 flex flex-col justify-between">
         {children}
       </div>
     </ProductContext.Provider>

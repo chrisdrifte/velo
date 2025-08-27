@@ -24,14 +24,17 @@ export const ImageHero = ({
     <section role="banner">
       <Container>
         <div className="grid gap-4" style={{ gridTemplateColumns: '2fr 1fr' }}>
-          <Carousel variant="inner" className="h-120 overflow-hidden rounded">
+          <Carousel
+            variant="inner"
+            className="h-120 overflow-hidden rounded-md"
+          >
             <CarouselContent className="h-full">
               {sliderItems.map((item) => (
                 <CarouselItem key={item.id} className="h-full">
                   <img
                     src={item.url}
                     alt={item.description}
-                    className="size-full object-fit bg-gray-100"
+                    className="size-full object-fit bg-slate-100"
                   />
                 </CarouselItem>
               ))}
@@ -44,12 +47,12 @@ export const ImageHero = ({
             {asideItems.slice(0, 3).map((item) => (
               <div
                 key={item.id}
-                className="size-full flex overflow-hidden rounded"
+                className="size-full flex overflow-hidden rounded-md"
               >
                 <img
                   src={item.url}
                   alt={item.description}
-                  className="size-full object-fit bg-gray-100"
+                  className="size-full object-fit bg-slate-100"
                 />
               </div>
             ))}

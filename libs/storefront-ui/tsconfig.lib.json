@@ -50,7 +50,8 @@
     "src/**/*.jsx",
     "src/**/*.ts",
     "src/**/*.tsx",
-    "src/**/*.json"
+    "src/**/*.json",
+    "src/lib/HorizontalLine"
   ],
   "references": [
     {

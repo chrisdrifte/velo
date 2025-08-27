@@ -10,7 +10,7 @@ export function CarouselContent({
   return (
     <div
       ref={carouselRef}
-      className="overflow-hidden h-full rounded"
+      className="overflow-hidden h-full rounded-md"
       data-slot="carousel-content"
     >
       <div className={clsx('flex', className)} {...props} />
