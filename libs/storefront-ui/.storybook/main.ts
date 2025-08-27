@@ -1,14 +1,15 @@
-import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
+import { dirname, join } from 'node:path';
+
 import type { StorybookConfig } from '@storybook/react-vite';
+import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 
 const config: StorybookConfig = {
   stories: ['../src/lib/**/*.@(mdx|stories.@(js|jsx|ts|tsx))'],
-  addons: [],
+  addons: ['@storybook/addon-interactions', '@storybook/addon-a11y'],
   framework: {
-    name: getAbsolutePath("@storybook/react-vite"),
+    name: getAbsolutePath('@storybook/react-vite'),
     options: {
       builder: {
         viteConfigPath: 'vite.config.ts',
@@ -24,5 +25,5 @@ export default config;
 // and https://nx.dev/recipes/storybook/custom-builder-configs
 
 function getAbsolutePath(value: string): any {
-  return dirname(require.resolve(join(value, "package.json")));
+  return dirname(require.resolve(join(value, 'package.json')));
 }
