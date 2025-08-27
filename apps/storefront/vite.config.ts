@@ -3,6 +3,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
+import webpackStatsPlugin from 'rollup-plugin-webpack-stats';
 
 export default defineConfig(({ mode }) => {
   const host = process.env.HOST ?? '0.0.0.0';
@@ -22,6 +23,7 @@ export default defineConfig(({ mode }) => {
       }),
       react(),
       tailwindcss(),
+      webpackStatsPlugin(),
     ],
     build: {
       outDir: './dist',
