@@ -1,5 +1,18 @@
-type ParagraphProps = React.PropsWithChildren;
+import clsx from 'clsx';
 
-export const Paragraph = ({ children }: ParagraphProps) => {
-  return <p>{children}</p>;
+type ParagraphProps = React.PropsWithChildren<{
+  align?: 'left' | 'center';
+}>;
+
+export const Paragraph = ({ children, align = 'left' }: ParagraphProps) => {
+  return (
+    <p
+      className={clsx({
+        'text-left': align === 'left',
+        'text-center': align === 'center',
+      })}
+    >
+      {children}
+    </p>
+  );
 };
