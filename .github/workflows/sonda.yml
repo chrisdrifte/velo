@@ -111,6 +111,7 @@ jobs:
               const doc = JSON.parse(fs.readFileSync(sondaPath,'utf8'));
               const resources = Array.isArray(doc.resources) ? doc.resources : [];
               for (const r of resources) {
+                if(!r.parent) { continue; }
                 const un = Number(r?.uncompressed || 0);
                 const gz = Number(r?.gzip || 0);
                 if (r?.type === 'script') { scriptUn += un; scriptGz += gz; }
