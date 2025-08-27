@@ -9,13 +9,25 @@ export default defineConfig(({ mode }) => {
   const host = process.env.HOST ?? '0.0.0.0';
   const port = Number(process.env.PORT ?? 3000);
 
+  let build = 'production';
+
+  if (mode === 'development') {
+    build = 'development';
+  }
+
+  let analyze = false;
+
+  if (mode === 'analyze') {
+    analyze = true;
+  }
+
   return {
     base: '/',
     root: __dirname,
     cacheDir: '../../node_modules/.vite/apps/storefront',
     server: { host, port, strictPort: true },
     preview: { host, port, strictPort: true },
-    define: define(mode),
+    define: define(build),
     plugins: [
       tanstackStart({
         customViteReactPlugin: true,
@@ -23,11 +35,15 @@ export default defineConfig(({ mode }) => {
       }),
       react(),
       tailwindcss(),
-      Sonda({
-        format: 'json',
-        open: false,
-        gzip: true,
-      }),
+      Sonda(
+        analyze
+          ? { format: 'html', open: true, gzip: true }
+          : {
+              format: 'json',
+              open: false,
+              gzip: true,
+            },
+      ),
     ],
     build: {
       outDir: './dist',

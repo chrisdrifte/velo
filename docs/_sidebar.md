@@ -2,5 +2,6 @@
 - [Installation](installation.md)
 - [Common tasks](common-tasks.md)
 - [Tests](tests.md)
+- [Debugging](debugging.md)
 - [I18n](i18n.md)
 - [Tracking](tracking.md)
