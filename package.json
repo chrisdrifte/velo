@@ -9,7 +9,7 @@
     "start": "docker compose --env-file .env.production.local --profile infra --profile prod up",
     "build": "docker compose --env-file .env.dev.local build",
     "dev": "docker compose --env-file .env.dev.local --profile infra --profile tools --profile dev --profile docs up",
-    "stop": "docker compose --env-file .env.dev.local down",
+    "stop": "nx run env-scripts:sync && docker compose --env-file .env.dev.local down && docker compose --env-file .env.production.local down",
     "lint": "nx run-many -t=lint",
     "typecheck": "nx run-many -t=typecheck",
     "test": "nx run-many -t=test",
