@@ -3,16 +3,13 @@
   "include": [],
   "references": [
     {
-      "path": "../../libs/puck-helpers"
-    },
-    {
       "path": "../../libs/env"
     },
     {
-      "path": "../../libs/i18n"
+      "path": "../../libs/puck-helpers"
     },
     {
-      "path": "../../libs/internal-layouts"
+      "path": "../../libs/i18n"
     },
     {
       "path": "../../libs/storefront-ui"

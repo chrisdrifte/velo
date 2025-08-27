@@ -1,0 +1,266 @@
+name: bundle details
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: sonda-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  setup-env:
+    uses: ./.github/workflows/_setup-env.yml
+    with:
+      environment: test
+    secrets: inherit
+
+  build:
+    needs: setup-env
+    runs-on: ubuntu-latest
+    env:
+      NODE_ENV: production
+      NX_DAEMON: 'false'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: '**/package-lock.json'
+
+      - name: Retrieve environment artifacts
+        uses: actions/download-artifact@v5
+        with:
+          name: ${{ needs.setup-env.outputs.artifact_name }}
+          path: ${{ github.workspace }}
+
+      - name: Place .env files
+        run: |
+          set -euo pipefail
+          mv dotenv.env .env
+          cp .env .env.dev.local
+          cp .env .env.production.local
+
+      - name: Install dependencies
+        run: npm ci --include=dev
+
+      - name: Sync code
+        run: npm run sync
+
+      - name: Compute affected applications
+        id: affected
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            BASE_SHA="${{ github.event.pull_request.base.sha }}"
+            HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+          else
+            BASE_SHA="${{ github.event.before }}"
+            HEAD_SHA="${{ github.sha }}"
+          fi
+          APPS=$(npx nx show projects --affected --withTarget=build --type=app --base="$BASE_SHA" --head="$HEAD_SHA" --sep=, 2>/dev/null || true)
+          APPS="${APPS#,}"; APPS="${APPS%,}"
+          COUNT=$([ -n "$APPS" ] && awk -F, '{print NF}' <<<"$APPS" || echo 0)
+          echo "apps=$APPS"   >> "$GITHUB_OUTPUT"
+          echo "count=$COUNT" >> "$GITHUB_OUTPUT"
+          echo "Affected apps: ${APPS:-<none>}"
+
+      - name: Build affected applications (capture logs)
+        if: steps.affected.outputs.count != '0'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p bundle-logs
+          IFS=',' read -ra apps <<< "${{ steps.affected.outputs.apps }}"
+          for app in "${apps[@]}"; do
+            # Only replace "/" with "_" so the parser finds the same filenames
+            safe="${app//\//_}"
+            echo "── Building $app ──"
+            npx nx build "$app" 2>&1 | tee "bundle-logs/${safe}.log"
+          done
+
+      - name: Generate bundle details report
+        id: report
+        if: steps.affected.outputs.count != '0'
+        env:
+          APPS_CSV: ${{ steps.affected.outputs.apps }}
+          # Whitelist of app names (match by the last path segment)
+          WHITELIST: cms,pim,storefront
+        shell: bash
+        run: |
+          set -euo pipefail
+          node <<'NODE' > bundle-report.md
+          // Build a markdown report by parsing captured build logs for each affected app.
+          // Only include apps on the whitelist (match by last segment, e.g. "@velo/cms" -> "cms").
+          // For each app block, strip the longest common path prefix (up to the last "/").
+          //
+          // Output:
+          // # Bundle details for `<shortSha>`
+          // ## <app>
+          // ``` (verbatim lines with common prefix removed) ```
+
+          const fs = require('fs');
+          const path = require('path');
+
+          function stripAnsi(s) {
+            return s.replace(/\x1B\[[0-9;]*m/g, '');
+          }
+
+          function getEventPayload() {
+            try {
+              const p = process.env.GITHUB_EVENT_PATH;
+              if (p && fs.existsSync(p)) return JSON.parse(fs.readFileSync(p, 'utf8'));
+            } catch {}
+            return null;
+          }
+
+          function getShortSha() {
+            const payload = getEventPayload();
+            if ((process.env.GITHUB_EVENT_NAME || '') === 'pull_request' && payload?.pull_request?.head?.sha) {
+              return String(payload.pull_request.head.sha).slice(0, 7);
+            }
+            return String(process.env.GITHUB_SHA || '').slice(0, 7);
+          }
+
+          function lastSegment(name) {
+            const parts = name.split('/');
+            return parts[parts.length - 1];
+          }
+
+          function longestCommonPrefix(strings) {
+            if (strings.length === 0) return '';
+            let prefix = strings[0];
+            for (let i = 1; i < strings.length; i++) {
+              const s = strings[i];
+              let j = 0;
+              while (j < prefix.length && j < s.length && prefix[j] === s[j]) j++;
+              prefix = prefix.slice(0, j);
+              if (!prefix) break;
+            }
+            return prefix;
+          }
+
+          // Remove the LCP (trimmed to the last "/") from the first token (path) on each line
+          function stripCommonPathPrefixFromLines(lines) {
+            // Extract the path token at the start of each line
+            const tokens = [];
+            const parsed = [];
+            for (const line of lines) {
+              const m = line.match(/^(\S+)(\s+.*)?$/);
+              if (!m) {
+                // If any line doesn't start with a token, just return original lines
+                return lines.slice();
+              }
+              parsed.push({ head: m[1], tail: m[2] ?? '' });
+              tokens.push(m[1]);
+            }
+
+            // Compute character LCP across tokens
+            let lcp = longestCommonPrefix(tokens);
+            if (!lcp) return lines.slice();
+
+            // Trim LCP back to the last "/" boundary (so we don't cut partial segments)
+            const cutAt = lcp.lastIndexOf('/');
+            if (cutAt >= 0) lcp = lcp.slice(0, cutAt + 1);
+            else lcp = ''; // no slash in common — nothing to strip
+
+            if (!lcp) return lines.slice();
+
+            // Rebuild lines with prefix removed from the head token
+            return parsed.map(({ head, tail }) => {
+              const newHead = head.startsWith(lcp) ? head.slice(lcp.length) : head;
+              return `${newHead}${tail}`;
+            });
+          }
+
+          const appNames = (process.env.APPS_CSV || '')
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean);
+
+          const whitelist = (process.env.WHITELIST || '')
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean);
+
+          const selectedApps = appNames.filter((n) => whitelist.includes(lastSegment(n)));
+
+          const shortSha = getShortSha();
+          let markdown = `# Bundle details for \`${shortSha}\`\n\n`;
+
+          let anyFound = false;
+
+          for (const appName of selectedApps) {
+            // Match the build step's filename scheme — ONLY "/" -> "_"
+            const safe = appName.replace(/\//g, '_');
+            const logFile = path.join('bundle-logs', `${safe}.log`);
+            if (!fs.existsSync(logFile)) continue;
+
+            const lines = fs.readFileSync(logFile, 'utf8').split(/\r?\n/).map(stripAnsi);
+
+            // Collect the Vite table block: between "computing gzip size..." and "✓ built in ..."
+            const collected = [];
+            let inBlock = false;
+
+            for (const line of lines) {
+              if (!inBlock && line.toLowerCase().includes('computing gzip size')) {
+                inBlock = true;
+                continue;
+              }
+              if (inBlock && /^\s*✓\s+built in\b/i.test(line)) {
+                inBlock = false;
+                continue;
+              }
+              if (inBlock && /gzip:/.test(line)) {
+                collected.push(line);
+              }
+            }
+
+            if (collected.length === 0) continue;
+
+            const trimmed = stripCommonPathPrefixFromLines(collected);
+
+            anyFound = true;
+            markdown += `## ${appName}\n\n`;
+            markdown += '```\n' + trimmed.join('\n') + '\n```\n\n';
+          }
+
+          if (!anyFound) {
+            markdown += '_No bundle details were detected in build output._\n';
+          }
+
+          console.log(markdown);
+          fs.writeFileSync('anyfound.flag', String(anyFound), 'utf8');
+          NODE
+
+          DELIM="EOF_$(date +%s%N)"
+          { echo "markdown<<$DELIM"; cat bundle-report.md; echo "$DELIM"; } >> "$GITHUB_OUTPUT"
+          echo "anyfound=$(cat anyfound.flag)" >> "$GITHUB_OUTPUT"
+
+      - name: Comment bundle details
+        if: github.event_name == 'pull_request' && steps.report.outputs.anyfound == 'true'
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: bundle-details
+          message: ${{ steps.report.outputs.markdown }}
+
+      - name: Add job summary
+        if: steps.report.outputs.anyfound == 'true'
+        run: cat bundle-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Nothing to report
+        if: steps.affected.outputs.count == '0' || steps.report.outputs.anyfound != 'true'
+        run: echo "No affected apps and/or no bundle details detected."

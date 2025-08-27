@@ -44,16 +44,13 @@
   ],
   "references": [
     {
-      "path": "../../libs/puck-helpers/tsconfig.lib.json"
-    },
-    {
       "path": "../../libs/env/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/i18n/tsconfig.lib.json"
+      "path": "../../libs/puck-helpers/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/internal-layouts/tsconfig.lib.json"
+      "path": "../../libs/i18n/tsconfig.lib.json"
     },
     {
       "path": "../../libs/storefront-ui/tsconfig.lib.json"

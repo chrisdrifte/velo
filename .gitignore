@@ -43,6 +43,7 @@ build
 .cache-loader
 test-results
 playwright-report
+.sonda
 
 # System Files
 .DS_Store

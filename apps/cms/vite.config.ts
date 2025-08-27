@@ -1,15 +1,27 @@
 /// <reference types="vitest" />
 
+import Sonda from 'sonda/vite';
 import { define } from './vite.env.gen.js';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
-import webpackStatsPlugin from 'rollup-plugin-webpack-stats';
 
 export default defineConfig(({ mode }) => {
   const host = process.env.HOST ?? '0.0.0.0';
   const port = Number(process.env.PORT ?? 3000);
+
+  let build = 'production';
+
+  if (mode === 'development') {
+    build = 'development';
+  }
+
+  let analyze = false;
+
+  if (mode === 'analyze') {
+    analyze = true;
+  }
 
   return {
     base: '/',
@@ -25,12 +37,12 @@ export default defineConfig(({ mode }) => {
       port,
       strictPort: true,
     },
-    define: define(mode),
+    define: define(build),
     plugins: [
       tanstackRouter({ target: 'react', autoCodeSplitting: true }), // before react
       react(),
       tailwindcss(),
-      webpackStatsPlugin(),
+      Sonda({ enabled: analyze, format: 'html', open: true, gzip: true }),
     ],
     build: {
       outDir: './dist',
