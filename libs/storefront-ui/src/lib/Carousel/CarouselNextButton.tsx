@@ -1,8 +1,11 @@
 import { CarouselControl } from './CarouselControl';
 import clsx from 'clsx';
 import { useCarousel } from './useCarousel';
+import { useCarouselDict } from './useCarouselDict.gen';
 
 export function CarouselNextButton() {
+  const d = useCarouselDict();
+
   const { variant, scrollNext, canScrollNext } = useCarousel();
 
   if (!canScrollNext) {
@@ -20,7 +23,7 @@ export function CarouselNextButton() {
       onClick={scrollNext}
     >
       <CarouselControl>
-        <div className="sr-only">Next</div> ⇒
+        <div className="sr-only">{d('next')}</div> ⇒
       </CarouselControl>
     </button>
   );

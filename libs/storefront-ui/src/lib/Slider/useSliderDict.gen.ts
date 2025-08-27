@@ -2,11 +2,11 @@
 
 import { Dict, useDict } from '@velo/i18n-react';
 
-export type SliderDict = Dict<["prev","next",]>;
+export type SliderDict = Dict<["prev","next"]>;
 
 export function useSliderDict() {
   return useDict<SliderDict>({
     key: "Slider",
-    loader: (language) => import(`./Slider.en.json`),
+    loader: () => import(`./Slider.en.json`),
   });
 }

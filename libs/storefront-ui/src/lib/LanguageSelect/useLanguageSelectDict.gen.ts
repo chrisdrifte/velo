@@ -2,11 +2,11 @@
 
 import { Dict, useDict } from '@velo/i18n-react';
 
-export type LanguageSelectDict = Dict<["label","en","es",]>;
+export type LanguageSelectDict = Dict<["label","en","es"]>;
 
 export function useLanguageSelectDict() {
   return useDict<LanguageSelectDict>({
     key: "LanguageSelect",
-    loader: (language) => import(`./LanguageSelect.en.json`),
+    loader: () => import(`./LanguageSelect.en.json`),
   });
 }

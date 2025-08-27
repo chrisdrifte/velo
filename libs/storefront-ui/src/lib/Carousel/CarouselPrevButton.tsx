@@ -1,8 +1,11 @@
 import { CarouselControl } from './CarouselControl';
 import clsx from 'clsx';
 import { useCarousel } from './useCarousel';
+import { useCarouselDict } from './useCarouselDict.gen';
 
 export function CarouselPrevButton() {
+  const d = useCarouselDict();
+
   const { variant, scrollPrev, canScrollPrev } = useCarousel();
 
   if (!canScrollPrev) {
@@ -20,7 +23,7 @@ export function CarouselPrevButton() {
       onClick={scrollPrev}
     >
       <CarouselControl>
-        ⇐ <div className="sr-only">Prev</div>
+        ⇐ <div className="sr-only">{d('prev')}</div>
       </CarouselControl>
     </button>
   );

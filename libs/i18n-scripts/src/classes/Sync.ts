@@ -28,7 +28,10 @@ export class Sync {
     return `${lib}:${component}:${language}`;
   }
 
-  constructor(public rootDir: string, public outDir: string) {}
+  constructor(
+    public rootDir: string,
+    public outDir: string,
+  ) {}
 
   public getTargetPath(language: string) {
     return `${this.outDir}/${language}.json`;
@@ -52,7 +55,7 @@ export class Sync {
 
       if (sources.has(sourceId)) {
         throw new Error(
-          `Component names must be unique within their lib, but ${i18nData.component} appears more than once`
+          `Component names must be unique within their lib, but ${i18nData.component} appears more than once`,
         );
       }
 
@@ -125,7 +128,7 @@ export class Sync {
 
     for (const source of sources) {
       filePathTemplates.add(
-        source.filePath.replace(/\.([a-z]{2})\.json$/, '.{language}.json')
+        source.filePath.replace(/\.([a-z]{2})\.json$/, '.{language}.json'),
       );
     }
 
@@ -138,7 +141,7 @@ export class Sync {
 
         if (!data) {
           console.warn(
-            `Data from ${filePath} is missing -- you may need to sync translations up`
+            `Data from ${filePath} is missing -- you may need to sync translations up`,
           );
         }
 
@@ -171,7 +174,7 @@ export const i18n = {
 ${languages
   .map(
     (language) =>
-      `  ${language}: async () => (await import("./data/${language}.json", { assert: { type: 'json' } } )).default,`
+      `  ${language}: async () => (await import("./data/${language}.json", { assert: { type: 'json' } } )).default,`,
   )
   .join('\n')}
 }
@@ -205,7 +208,7 @@ ${languages
 
     const hookFile = basename.replace(
       /(.*?)\.([a-z]{2})\.json$/,
-      'use$1Dict.gen.ts'
+      'use$1Dict.gen.ts',
     );
 
     const useDictPath = path.join(dirname, hookFile);
@@ -217,13 +220,13 @@ ${languages
 import { Dict, useDict } from '@velo/i18n-react';
 
 export type ${component}Dict = Dict<[${Object.keys(messages)
-      .map((key) => `"${key}",`)
-      .join('')}]>;
+      .map((key) => `"${key}"`)
+      .join(',')}]>;
 
 export function use${component}Dict() {
   return useDict<${component}Dict>({
     key: "${component}",
-    loader: (language) => import(\`./{component}.{language}.json\`),
+    loader: () => import(\`./{component}.{language}.json\`),
   });
 }
     `
