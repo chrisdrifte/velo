@@ -112,7 +112,7 @@ jobs:
           const fmt = (b) => b >= 1024*1024 ? (b/1024/1024).toFixed(2)+' MB' : (b/1024).toFixed(1)+' KB';
 
           const projectRoot = (name) => {
-            const out = execSync(`npx --yes nx show project ${name} --json`, { stdio: ['ignore','pipe','ignore'] }).toString();
+            const out = execSync(`npx --yes nx show project "${name}" --json`, { stdio: ['ignore','pipe','ignore'] }).toString();
             return JSON.parse(out).root; // e.g. apps/cms
           };
 
@@ -167,7 +167,9 @@ jobs:
           NODE
 
           {
-            echo "markdown<<'EOF'"; cat bundle-report.md; echo "EOF";
+            echo "markdown<<EOF"
+            cat bundle-report.md
+            echo "EOF"
           } >> "$GITHUB_OUTPUT"
 
       - name: Post / update PR comment
