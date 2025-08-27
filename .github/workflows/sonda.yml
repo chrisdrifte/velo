@@ -28,55 +28,57 @@ jobs:
       NX_DAEMON: 'false'
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
-      - name: Setup Node
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: '**/package-lock.json'
 
-      - name: Place .env files
+      - name: Retrieve environment artifacts
         uses: actions/download-artifact@v5
         with:
           name: ${{ needs.setup-env.outputs.artifact_name }}
           path: ${{ github.workspace }}
-      - run: |
+
+      - name: Place .env files
+        run: |
           set -euo pipefail
           mv dotenv.env .env
           cp .env .env.dev.local
           cp .env .env.production.local
 
-      - name: Install deps
+      - name: Install dependencies
         run: npm ci --include=dev
 
       - name: Sync code
         run: npm run sync
 
-      - name: Compute affected apps
+      - name: Compute affected applications
         id: affected
         shell: bash
         run: |
           set -euo pipefail
           if [[ "${{ github.event_name }}" == "pull_request" ]]; then
-            BASE="${{ github.event.pull_request.base.sha }}"
-            HEAD="${{ github.event.pull_request.head.sha }}"
+            BASE_SHA="${{ github.event.pull_request.base.sha }}"
+            HEAD_SHA="${{ github.event.pull_request.head.sha }}"
           else
-            BASE="${{ github.event.before }}"
-            HEAD="${{ github.sha }}"
+            BASE_SHA="${{ github.event.before }}"
+            HEAD_SHA="${{ github.sha }}"
           fi
-          APPS=$(npx nx show projects --affected --withTarget=build --type=app --base="$BASE" --head="$HEAD" --sep=, 2>/dev/null || true)
+          APPS=$(npx nx show projects --affected --withTarget=build --type=app --base="$BASE_SHA" --head="$HEAD_SHA" --sep=, 2>/dev/null || true)
           APPS="${APPS#,}"; APPS="${APPS%,}"
           COUNT=$([ -n "$APPS" ] && awk -F, '{print NF}' <<<"$APPS" || echo 0)
           echo "apps=$APPS"   >> "$GITHUB_OUTPUT"
           echo "count=$COUNT" >> "$GITHUB_OUTPUT"
           echo "Affected apps: ${APPS:-<none>}"
 
-      - name: Build affected apps
+      - name: Build affected applications
         if: steps.affected.outputs.count != '0'
         run: npx nx run-many -t build --projects="${{ steps.affected.outputs.apps }}" --parallel
 
@@ -89,49 +91,151 @@ jobs:
         run: |
           set -euo pipefail
           node <<'NODE' > bundle-report.md
+          // Generate bundle-report.md for affected apps (reads all .sonda/sonda_*.json)
+          // - Counts both script and style assets (ignores kind === "filesystem")
+          // - Uses PR head SHA for pull_request events, otherwise GITHUB_SHA
+          // - Prints markdown to stdout and writes anyfound.flag for the workflow
+
           const { execSync } = require('child_process');
           const fs = require('fs');
           const path = require('path');
 
-          const names = (process.env.NAMES || '')
-            .split(',').map(s => s.trim()).filter(Boolean);
+          function formatBytes(bytes) {
+            const value = Number(bytes) || 0;
+            if (value >= 1048576) return (value / 1048576).toFixed(2) + ' MB';
+            return (value / 1024).toFixed(1) + ' KB';
+          }
 
-          const fmt = b => b >= 1048576 ? (b/1048576).toFixed(2)+' MB' : (b/1024).toFixed(1)+' KB';
-          const rootOf = n => JSON.parse(execSync(`npx --yes nx show project "${n}" --json`).toString()).root;
-          const appFolder = r => path.basename(r.replace(/\/$/,''));
+          function getEventPayload() {
+            try {
+              const eventPath = process.env.GITHUB_EVENT_PATH;
+              if (eventPath && fs.existsSync(eventPath)) {
+                return JSON.parse(fs.readFileSync(eventPath, 'utf8'));
+              }
+            } catch {}
+            return null;
+          }
 
-          const rows = [];
-          for (const name of names) {
-            const folder = appFolder(rootOf(name));               // <app>
-            const sondaPath = path.join('apps',folder,'.sonda','sonda_0.json');
-            let scriptUn=0, scriptGz=0, styleUn=0, styleGz=0, found=false;
+          function getCommitShortSha() {
+            const eventName = process.env.GITHUB_EVENT_NAME || '';
+            const payload = getEventPayload();
+            if (eventName === 'pull_request' && payload?.pull_request?.head?.sha) {
+              return String(payload.pull_request.head.sha).slice(0, 7);
+            }
+            return String(process.env.GITHUB_SHA || '').slice(0, 7);
+          }
 
-            if (fs.existsSync(sondaPath)) {
-              found = true;
-              const doc = JSON.parse(fs.readFileSync(sondaPath,'utf8'));
-              const resources = Array.isArray(doc.resources) ? doc.resources : [];
-              for (const r of resources) {
-                if(!r.parent) { continue; }
-                const un = Number(r?.uncompressed || 0);
-                const gz = Number(r?.gzip || 0);
-                if (r?.type === 'script') { scriptUn += un; scriptGz += gz; }
-                else if (r?.type === 'style') { styleUn += un; styleGz += gz; }
+          function getProjectRoot(projectName) {
+            const json = execSync(`npx --yes nx show project "${projectName}" --json`, {
+              stdio: ['ignore', 'pipe', 'inherit'],
+            }).toString();
+            return JSON.parse(json).root; // e.g. "apps/@scope/app-name"
+          }
+
+          function listSondaJsonFiles(sondaDirectory) {
+            if (!fs.existsSync(sondaDirectory)) return [];
+            return fs
+              .readdirSync(sondaDirectory)
+              .filter((fileName) => /^sonda_\d+\.json$/.test(fileName))
+              .sort((a, b) => {
+                const ai = Number(a.match(/^sonda_(\d+)\.json$/)[1]);
+                const bi = Number(b.match(/^sonda_(\d+)\.json$/)[1]);
+                return ai - bi;
+              })
+              .map((fileName) => path.join(sondaDirectory, fileName));
+          }
+
+          function aggregateAssetsForProject(projectName) {
+            const projectRoot = getProjectRoot(projectName);
+            const sondaDirectory = path.join(projectRoot, '.sonda');
+            const sondaFiles = listSondaJsonFiles(sondaDirectory);
+
+            if (sondaFiles.length === 0) {
+              return {
+                foundAnySondaFiles: false,
+                scriptUncompressed: 0,
+                scriptGzip: 0,
+                styleUncompressed: 0,
+                styleGzip: 0,
+              };
+            }
+
+            let scriptUncompressed = 0;
+            let scriptGzip = 0;
+            let styleUncompressed = 0;
+            let styleGzip = 0;
+
+            for (const filePath of sondaFiles) {
+              let document;
+              try {
+                document = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+              } catch {
+                continue; // skip unreadable/corrupt files
+              }
+
+              const resources = Array.isArray(document?.resources)
+                ? document.resources
+                : [];
+
+              for (const resource of resources) {
+                if (resource?.kind === 'filesystem') continue;
+
+                const type = resource?.type;
+                const uncompressed = Number(resource?.uncompressed || 0);
+                const gzip = Number(resource?.gzip || 0);
+
+                if (type === 'script') {
+                  scriptUncompressed += uncompressed;
+                  scriptGzip += gzip;
+                } else if (type === 'style' || type === 'stylesheet' || type === 'css') {
+                  styleUncompressed += uncompressed;
+                  styleGzip += gzip;
+                }
               }
             }
-            rows.push({ name, found, scriptUn, scriptGz, styleUn, styleGz });
+
+            return {
+              foundAnySondaFiles: true,
+              scriptUncompressed,
+              scriptGzip,
+              styleUncompressed,
+              styleGzip,
+            };
           }
 
-          const anyFound = rows.some(r => r.found);
-          let md = `### Bundle sizes for \`${(process.env.GITHUB_SHA||'').slice(0,7)}\`\n\n`;
-          md += `| App | Script (raw) | Script (gzip) | Style (raw) | Style (gzip) |\n|---|---:|---:|---:|---:|\n`;
-          let tot = { sUn:0, sGz:0, cUn:0, cGz:0 };
+          // Inputs
+          const projectNames = (process.env.NAMES || '')
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean);
 
+          const shortSha = getCommitShortSha();
+
+          // Build markdown
+          let markdown = `### Bundle sizes for \`${shortSha}\`
+
+          | App | Script (raw) | Script (gzip) | Style (raw) | Style (gzip) |
+          |---|---:|---:|---:|---:|
+          `;
+
+          // Build rows
+          const rows = projectNames.map((name) => {
+            const sums = aggregateAssetsForProject(name);
+            return { projectName: name, ...sums };
+          });
+
+          // Append rows that have data
+          let anyFound = false;
           for (const r of rows) {
-            if(!r.found || (!r.scriptUn && !r.styleUn)) { continue }
-            md += `| ${r.name} | ${r.found?fmt(r.scriptUn):'—'} | ${r.found?fmt(r.scriptGz):'—'} | ${r.found?fmt(r.styleUn):'—'} | ${r.found?fmt(r.styleGz):'—'} |\n`;
+            if (!r.foundAnySondaFiles) continue;
+            if (r.scriptUncompressed === 0 && r.styleUncompressed === 0) continue;
+            anyFound = true;
+            markdown += `| ${r.projectName} | ${formatBytes(r.scriptUncompressed)} | ${formatBytes(r.scriptGzip)} | ${formatBytes(r.styleUncompressed)} | ${formatBytes(r.styleGzip)} |
+          `;
           }
 
-          console.log(md);
+          // Output
+          console.log(markdown);
           fs.writeFileSync('anyfound.flag', String(anyFound), 'utf8');
           NODE
 
@@ -146,7 +250,7 @@ jobs:
           header: bundle-size
           message: ${{ steps.report.outputs.markdown }}
 
-      - name: Job summary
+      - name: Add job summary
         if: steps.report.outputs.anyfound == 'true'
         run: cat bundle-report.md >> "$GITHUB_STEP_SUMMARY"
 
