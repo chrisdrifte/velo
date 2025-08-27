@@ -1,4 +1,4 @@
-import { Render } from '@measured/puck';
+import { Render } from '@measured/puck/rsc';
 import { createFileRoute } from '@tanstack/react-router';
 import { puckConfig } from '@velo/puck-config';
 import { resolvedPage } from '../storefront-api';
@@ -28,5 +28,5 @@ function Page() {
 
   const loaderData = Route.useLoaderData();
 
-  return <Render config={puckConfig} data={loaderData.data} />;
+  return <Render config={puckConfig} data={loaderData.data as any} />;
 }

@@ -53,7 +53,7 @@ export default defineConfig(({ mode }) => {
       sourcemap: true,
     },
     ssr: {
-      noExternal: ['@velo/puck-helpers'],
+      noExternal: [/^@velo\//],
     },
   };
 });
