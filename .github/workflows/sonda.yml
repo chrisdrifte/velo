@@ -1,4 +1,4 @@
-name: webpack stats
+name: sonda
 
 on:
   push:
@@ -99,7 +99,7 @@ jobs:
           const rows = [];
           for (const name of names) {
             const folder = appFolder(rootOf(name));               // <app>
-            const sondaPath = path.join('apps','dist',folder,'.sonda','sonda_0.json');
+            const sondaPath = path.join('apps',folder,'.sonda','sonda_0.json');
             let scriptUn=0, scriptGz=0, styleUn=0, styleGz=0, found=false;
 
             if (fs.existsSync(sondaPath)) {
