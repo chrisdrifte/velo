@@ -1,10 +1,26 @@
 # Tests
 
-Velo has a test-driven philosophy, in which e2e tests are delivered alongside features.
+Velo has a test-driven philosophy, in which tests are delivered alongside features.
+
+Testing happens at three main levels:
+
+| Strategy                | Description                                                  | On push | On merge to main | On release | On schedule |
+| ----------------------- | ------------------------------------------------------------ | ------- | ---------------- | ---------- | ----------- |
+| Lint tests              | Ensures best practices are followed in code                  | ✅      | ✅               | ✅         | -           |
+| Typecheck tests         | Ensures no typescript errors exist                           | ✅      | ✅               | ✅         | -           |
+| Unit tests              | Ensures business logic is correct                            | ✅      | ✅               | ✅         | -           |
+| Interaction tests       | Ensures component behaviour is correct                       | ✅      | ✅               | ✅         | -           |
+| Smoke tests             | Ensures critical user journeys can be completed successfully | -       | ✅               | ✅         | -           |
+| Full e2e tests          | Ensures all user journeys can be completed successfully      | -       | -                | ✅         | -           |
+| Visual regression tests | Not yet implemented                                          | -       | -                | -          | 24h         |
+
+## Running lint, typecheck, unit, and interaction tests
+
+```sh
+npm test
+```
 
 ## Running e2e tests
-
-Tests are run automatically for each PR. You can also run them locally.
 
 ```sh
 # Run all tests
