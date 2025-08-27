@@ -1,15 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { LanguageSelect } from './LanguageSelect';
+import { Section } from './Section';
 
 const meta = {
-  component: LanguageSelect,
-} satisfies Meta<typeof LanguageSelect>;
+  component: Section,
+} satisfies Meta<typeof Section>;
 
 export default meta;
 
 type Story = StoryObj<typeof meta>;
 
 export const Primary: Story = {
-  args: {},
+  args: {
+    children: 'Section',
+  },
 };

@@ -72,7 +72,7 @@ export class PagesService {
         data: {
           content: [
             {
-              type: 'HeadingBlock',
+              type: 'Heading',
               props: { children: 'Not found', id: 'h1' },
             },
           ],

@@ -16,9 +16,7 @@ describe('mapEventToInsertPages', () => {
   it('maps a valid event to InsertPagesDto with normalized paths and deduped rows', async () => {
     const name = 'About Us';
     const data = {
-      content: [
-        { type: 'HeadingBlock', props: { children: 'Hello', id: 'h1' } },
-      ],
+      content: [{ type: 'Heading', props: { children: 'Hello', id: 'h1' } }],
       root: {},
     };
     const routes = [

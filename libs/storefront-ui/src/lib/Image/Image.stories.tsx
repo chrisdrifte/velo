@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { Slider } from './Slider';
+import { Image } from './Image';
 
 const meta = {
-  component: Slider,
-} satisfies Meta<typeof Slider>;
+  component: Image,
+} satisfies Meta<typeof Image>;
 
 export default meta;
 
@@ -12,6 +12,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Primary: Story = {
   args: {
-    slides: ['1', '2', '3'],
+    url: 'https://picsum.photos/200',
+    description: 'A placeholder image',
   },
 };

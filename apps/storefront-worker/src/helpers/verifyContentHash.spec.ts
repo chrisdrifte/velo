@@ -17,9 +17,7 @@ describe('verifyContentHash', () => {
     const inputs = {
       name: 'About Us',
       data: {
-        content: [
-          { type: 'HeadingBlock', props: { children: 'Hello', id: 'h1' } },
-        ],
+        content: [{ type: 'Heading', props: { children: 'Hello', id: 'h1' } }],
         root: {},
       },
       routes: [{ language: 'en-GB', path: '/About' }],
@@ -33,9 +31,7 @@ describe('verifyContentHash', () => {
     const inputs = {
       name: 'About Us',
       data: {
-        content: [
-          { type: 'HeadingBlock', props: { children: 'Hello', id: 'h1' } },
-        ],
+        content: [{ type: 'Heading', props: { children: 'Hello', id: 'h1' } }],
         root: {},
       },
       routes: [{ language: 'en-GB', path: '/About' }],
@@ -95,7 +91,7 @@ describe('verifyContentHash', () => {
 
     // verifyContentHash should reject (propagate the stringify error)
     await expect(
-      verifyContentHash(inputs as any, 'irrelevant')
+      verifyContentHash(inputs as any, 'irrelevant'),
     ).rejects.toBeInstanceOf(TypeError);
   });
 });

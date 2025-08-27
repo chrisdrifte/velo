@@ -1,5 +1,9 @@
 {
   "storefront-ui": {
+    "Carousel": {
+      "prev": "Anterior",
+      "next": "Siguiente"
+    },
     "LanguageSelect": {
       "label": "Idioma",
       "en": "Ingles",

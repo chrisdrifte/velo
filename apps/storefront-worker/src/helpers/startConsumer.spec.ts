@@ -48,9 +48,7 @@ async function makeEvent(
     eventId: '11111111-1111-4111-8111-111111111111',
     name: 'About',
     data: {
-      content: [
-        { type: 'HeadingBlock', props: { children: 'Hello', id: 'h1' } },
-      ],
+      content: [{ type: 'Heading', props: { children: 'Hello', id: 'h1' } }],
       root: {},
     },
     routes: [
