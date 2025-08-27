@@ -1,7 +1,5 @@
 import { useProduct } from './useProduct';
 
-export type ProductPriceProps = {};
-
 export function ProductPrice() {
   const { price, rrp } = useProduct();
 

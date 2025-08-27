@@ -1,7 +1,5 @@
 import { useProduct } from './useProduct';
 
-export type ProductNameProps = {};
-
 export function ProductName() {
   const { heading, subheading } = useProduct();
 

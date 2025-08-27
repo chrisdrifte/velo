@@ -1,8 +1,6 @@
 import { getProductDescription } from './getProductDescription';
 import { useProduct } from './useProduct';
 
-export type ProductImageProps = {};
-
 export function ProductImage() {
   const { imageUrl, heading, subheading } = useProduct();
 
