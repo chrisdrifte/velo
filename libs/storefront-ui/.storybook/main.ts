@@ -7,7 +7,7 @@ const require = createRequire(import.meta.url);
 
 const config: StorybookConfig = {
   stories: ['../src/lib/**/*.@(mdx|stories.@(js|jsx|ts|tsx))'],
-  addons: ['@storybook/addon-interactions', '@storybook/addon-a11y'],
+  addons: [getAbsolutePath("@storybook/addon-a11y")],
   framework: {
     name: getAbsolutePath('@storybook/react-vite'),
     options: {

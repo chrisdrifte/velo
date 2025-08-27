@@ -7,7 +7,7 @@ import { CarouselItem } from './CarouselItem';
 import { CarouselPrevButton } from './CarouselPrevButton';
 import { CarouselNextButton } from './CarouselNextButton';
 import { expect } from 'storybook/test';
-import { Language } from 'libs/i18n/src/index.gen';
+import { Language } from '@velo/i18n';
 
 const meta = {
   component: Carousel,
