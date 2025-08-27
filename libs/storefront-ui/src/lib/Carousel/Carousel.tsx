@@ -97,7 +97,6 @@ export function Carousel({
         className={clsx('relative select-none', className)}
         role="region"
         aria-roledescription="carousel"
-        data-slot="carousel"
         {...props}
       >
         {children}

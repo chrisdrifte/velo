@@ -19,7 +19,6 @@ export function CarouselNextButton() {
         variant === 'inner' && 'right-0 ',
         variant === 'outer' && '-right-16',
       )}
-      data-slot="carousel-next"
       onClick={scrollNext}
     >
       <CarouselControl>

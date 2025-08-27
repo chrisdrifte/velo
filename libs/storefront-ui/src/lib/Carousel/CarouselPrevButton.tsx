@@ -19,7 +19,6 @@ export function CarouselPrevButton() {
         variant === 'inner' && 'left-0',
         variant === 'outer' && '-left-16',
       )}
-      data-slot="carousel-next"
       onClick={scrollPrev}
     >
       <CarouselControl>
