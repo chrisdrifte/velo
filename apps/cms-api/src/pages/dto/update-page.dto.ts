@@ -16,7 +16,7 @@ export class UpdatePageDto {
     example: {
       content: [
         {
-          type: 'Headline',
+          type: 'Heading',
           props: { children: 'Welcome to Velo Bikes', id: 'hero' },
         },
       ],

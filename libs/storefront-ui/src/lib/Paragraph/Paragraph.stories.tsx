@@ -8,7 +8,7 @@ const meta = {
     align: {
       control: { type: 'inline-radio' },
       options: ['left', 'center'],
-      description: 'Horizontal alignment of the headline.',
+      description: 'Horizontal alignment of the Heading.',
       table: { type: { summary: "'left' | 'center'" } },
     },
   },

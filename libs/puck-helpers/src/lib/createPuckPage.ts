@@ -12,14 +12,14 @@ export function createPuckPage({
     data: {
       content: [
         {
-          type: 'Headline',
+          type: 'Heading',
           props: {
             children: name,
             id: 'name',
           },
         },
         {
-          type: 'Headline',
+          type: 'Heading',
           props: {
             children: content,
             id: 'content',

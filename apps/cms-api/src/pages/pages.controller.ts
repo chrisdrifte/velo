@@ -38,7 +38,7 @@ export class PagesController {
             content: [
               {
                 props: { children: 'Hello, world', id: 'id' },
-                type: 'Headline',
+                type: 'Heading',
               },
             ],
             root: {},
@@ -94,7 +94,7 @@ export class PagesController {
             content: [
               {
                 props: { children: 'Welcome to Velo Bikes', id: 'hero' },
-                type: 'Headline',
+                type: 'Heading',
               },
             ],
             root: {},

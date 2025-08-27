@@ -1,20 +1,20 @@
 import { ComponentProps } from 'react';
 import type { Config } from '@measured/puck';
-import { Headline } from '@velo/storefront-ui';
+import { Heading } from '@velo/storefront-ui';
 
 export type PuckConfig = Config<{
-  Headline: ComponentProps<typeof Headline>;
+  Heading: ComponentProps<typeof Heading>;
 }>;
 
 export const puckConfig: PuckConfig = {
   components: {
-    Headline: {
+    Heading: {
       fields: {
         children: {
           type: 'text',
         },
       },
-      render: Headline,
+      render: Heading,
     },
   },
 };
