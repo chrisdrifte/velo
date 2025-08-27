@@ -91,6 +91,8 @@ jobs:
       - name: Generate bundle size report (raw + gzip)
         id: report
         if: steps.affected.outputs.count != '0'
+        env:
+          NAMES: ${{ steps.affected.outputs.apps }}
         shell: bash
         run: |
           set -euo pipefail
@@ -102,23 +104,24 @@ jobs:
 
           const namesCsv = process.env.NAMES || '';
           const names = namesCsv ? namesCsv.split(',').map(s => s.trim()).filter(Boolean) : [];
-          if (!names.length) { process.exit(1); }
+          if (!names.length) {
+            console.log('No affected apps passed to report step; skipping.');
+            process.exit(0);  // be graceful even if the IF check was wrong
+          }
 
-          const fmt = (bytes) => bytes >= 1024*1024
-            ? (bytes/1024/1024).toFixed(2)+' MB'
-            : (bytes/1024).toFixed(1)+' KB';
+          const fmt = (b) => b >= 1024*1024 ? (b/1024/1024).toFixed(2)+' MB' : (b/1024).toFixed(1)+' KB';
 
           const projectRoot = (name) => {
-            const out = execSync(`npx nx show project ${name} --json`, { stdio: ['ignore', 'pipe', 'ignore'] }).toString();
+            const out = execSync(`npx --yes nx show project ${name} --json`, { stdio: ['ignore','pipe','ignore'] }).toString();
             return JSON.parse(out).root; // e.g. apps/cms
           };
 
           const walk = (dir) => {
             if (!fs.existsSync(dir)) return [];
-            const stack = [dir], files = [];
+            const stack=[dir], files=[];
             while (stack.length) {
               const d = stack.pop();
-              for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+              for (const e of fs.readdirSync(d, { withFileTypes:true })) {
                 const p = path.join(d, e.name);
                 if (e.isDirectory()) stack.push(p); else files.push(p);
               }
@@ -128,14 +131,14 @@ jobs:
 
           const sumFor = (distDir) => {
             let jsRaw=0, jsGz=0, cssRaw=0, cssGz=0;
-            for (const file of walk(distDir)) {
-              if (file.endsWith('.map')) continue;
-              if (file.endsWith('.js') || file.endsWith('.css')) {
-                const buf = fs.readFileSync(file);
+            for (const f of walk(distDir)) {
+              if (f.endsWith('.map')) continue;
+              if (f.endsWith('.js') || f.endsWith('.css')) {
+                const buf = fs.readFileSync(f);
                 const gz = zlib.gzipSync(buf);
                 const size = buf.length, gzSize = gz.length;
-                if (file.endsWith('.js'))  { jsRaw += size;  jsGz += gzSize; }
-                if (file.endsWith('.css')) { cssRaw += size; cssGz += gzSize; }
+                if (f.endsWith('.js'))  { jsRaw += size;  jsGz += gzSize; }
+                if (f.endsWith('.css')) { cssRaw += size; cssGz += gzSize; }
               }
             }
             return { jsRaw, jsGz, cssRaw, cssGz };
@@ -149,7 +152,6 @@ jobs:
             rows.push({ app: name, ...t });
           }
 
-          // markdown
           let md = `### Bundle sizes (raw / gzip) for \`${process.env.GITHUB_SHA?.slice(0,7) || ''}\`\n\n`;
           md += `| App | JS (raw) | JS (gzip) | CSS (raw) | CSS (gzip) |\n|---|---:|---:|---:|---:|\n`;
           let total = { jsRaw:0, jsGz:0, cssRaw:0, cssGz:0 };
