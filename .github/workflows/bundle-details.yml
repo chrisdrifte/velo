@@ -86,7 +86,7 @@ jobs:
           mkdir -p bundle-logs
           IFS=',' read -ra apps <<< "${{ steps.affected.outputs.apps }}"
           for app in "${apps[@]}"; do
-            # Use the SAME filename scheme used by the parser: only replace "/" with "_"
+            # Only replace "/" with "_" so the parser finds the same filenames
             safe="${app//\//_}"
             echo "── Building $app ──"
             npx nx build "$app" 2>&1 | tee "bundle-logs/${safe}.log"
@@ -97,20 +97,20 @@ jobs:
         if: steps.affected.outputs.count != '0'
         env:
           APPS_CSV: ${{ steps.affected.outputs.apps }}
+          # Whitelist of app names (match by the last path segment)
+          WHITELIST: cms,pim,storefront
         shell: bash
         run: |
           set -euo pipefail
           node <<'NODE' > bundle-report.md
           // Build a markdown report by parsing captured build logs for each affected app.
-          // We capture lines printed by Vite between:
-          //   "computing gzip size..."  -->  "✓ built in ..."
-          // and only keep lines containing "gzip:" to avoid SSR/Nitro summaries.
-          // If that block isn't found, we fall back to scanning the whole log for lines with "gzip:"
+          // Only include apps on the whitelist (match by last segment, e.g. "@velo/cms" -> "cms").
+          // For each app block, strip the longest common path prefix (up to the last "/").
           //
           // Output:
           // # Bundle details for `<shortSha>`
           // ## <app>
-          // ``` (verbatim lines) ```
+          // ``` (verbatim lines with common prefix removed) ```
 
           const fs = require('fs');
           const path = require('path');
@@ -135,25 +135,83 @@ jobs:
             return String(process.env.GITHUB_SHA || '').slice(0, 7);
           }
 
+          function lastSegment(name) {
+            const parts = name.split('/');
+            return parts[parts.length - 1];
+          }
+
+          function longestCommonPrefix(strings) {
+            if (strings.length === 0) return '';
+            let prefix = strings[0];
+            for (let i = 1; i < strings.length; i++) {
+              const s = strings[i];
+              let j = 0;
+              while (j < prefix.length && j < s.length && prefix[j] === s[j]) j++;
+              prefix = prefix.slice(0, j);
+              if (!prefix) break;
+            }
+            return prefix;
+          }
+
+          // Remove the LCP (trimmed to the last "/") from the first token (path) on each line
+          function stripCommonPathPrefixFromLines(lines) {
+            // Extract the path token at the start of each line
+            const tokens = [];
+            const parsed = [];
+            for (const line of lines) {
+              const m = line.match(/^(\S+)(\s+.*)?$/);
+              if (!m) {
+                // If any line doesn't start with a token, just return original lines
+                return lines.slice();
+              }
+              parsed.push({ head: m[1], tail: m[2] ?? '' });
+              tokens.push(m[1]);
+            }
+
+            // Compute character LCP across tokens
+            let lcp = longestCommonPrefix(tokens);
+            if (!lcp) return lines.slice();
+
+            // Trim LCP back to the last "/" boundary (so we don't cut partial segments)
+            const cutAt = lcp.lastIndexOf('/');
+            if (cutAt >= 0) lcp = lcp.slice(0, cutAt + 1);
+            else lcp = ''; // no slash in common — nothing to strip
+
+            if (!lcp) return lines.slice();
+
+            // Rebuild lines with prefix removed from the head token
+            return parsed.map(({ head, tail }) => {
+              const newHead = head.startsWith(lcp) ? head.slice(lcp.length) : head;
+              return `${newHead}${tail}`;
+            });
+          }
+
           const appNames = (process.env.APPS_CSV || '')
             .split(',')
             .map((s) => s.trim())
             .filter(Boolean);
+
+          const whitelist = (process.env.WHITELIST || '')
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean);
+
+          const selectedApps = appNames.filter((n) => whitelist.includes(lastSegment(n)));
 
           const shortSha = getShortSha();
           let markdown = `# Bundle details for \`${shortSha}\`\n\n`;
 
           let anyFound = false;
 
-          for (const appName of appNames) {
-            // IMPORTANT: match the build step's filename scheme — ONLY "/" -> "_"
+          for (const appName of selectedApps) {
+            // Match the build step's filename scheme — ONLY "/" -> "_"
             const safe = appName.replace(/\//g, '_');
             const logFile = path.join('bundle-logs', `${safe}.log`);
             if (!fs.existsSync(logFile)) continue;
 
             const lines = fs.readFileSync(logFile, 'utf8').split(/\r?\n/).map(stripAnsi);
 
-            // Collect the Vite table block
+            // Collect the Vite table block: between "computing gzip size..." and "✓ built in ..."
             const collected = [];
             let inBlock = false;
 
@@ -171,20 +229,13 @@ jobs:
               }
             }
 
-            // Fallback: scan entire log for likely asset lines containing "gzip:"
-            if (collected.length === 0) {
-              for (const line of lines) {
-                if (/gzip:/.test(line) && /(?:^|\/)(?:index\.html|assets\/)/.test(line)) {
-                  collected.push(line);
-                }
-              }
-            }
-
             if (collected.length === 0) continue;
+
+            const trimmed = stripCommonPathPrefixFromLines(collected);
 
             anyFound = true;
             markdown += `## ${appName}\n\n`;
-            markdown += '```\n' + collected.join('\n') + '\n```\n\n';
+            markdown += '```\n' + trimmed.join('\n') + '\n```\n\n';
           }
 
           if (!anyFound) {
