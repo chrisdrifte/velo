@@ -94,7 +94,7 @@ export function Carousel({
     >
       <div
         onKeyDownCapture={handleKeyDown}
-        className={clsx('relative', className)}
+        className={clsx('relative select-none', className)}
         role="region"
         aria-roledescription="carousel"
         data-slot="carousel"

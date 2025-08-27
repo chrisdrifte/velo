@@ -39,7 +39,7 @@ export const Primary: Story = {
   decorators: [
     (Story) => (
       <Container>
-        <Story></Story>
+        <Story />
       </Container>
     ),
   ],
