@@ -27,27 +27,22 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
         with:
-          fetch-depth: 0 # ensure base commit for Nx affected
+          fetch-depth: 0
 
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: |
-            **/package-lock.json
+          cache-dependency-path: '**/package-lock.json'
 
-      - name: Download .env from setup-env
+      - name: Place .env files
         uses: actions/download-artifact@v5
         with:
           name: ${{ needs.setup-env.outputs.artifact_name }}
           path: ${{ github.workspace }}
-
-      - name: Place .env files
-        shell: bash
-        run: |
+      - run: |
           set -euo pipefail
-          test -f dotenv.env || { echo "::error ::dotenv.env not found"; ls -la; exit 1; }
           mv dotenv.env .env
           cp .env .env.dev.local
           cp .env .env.production.local
@@ -58,8 +53,7 @@ jobs:
       - name: Sync code
         run: npm run sync
 
-      # --------- AFFECTED PROJECTS ---------
-      - name: Compute affected apps (with build target)
+      - name: Compute affected apps
         id: affected
         shell: bash
         run: |
@@ -71,28 +65,18 @@ jobs:
             BASE="${{ github.event.before }}"
             HEAD="${{ github.sha }}"
           fi
-
           APPS=$(npx nx show projects --affected --withTarget=build --type=app --base="$BASE" --head="$HEAD" --sep=, 2>/dev/null || true)
           APPS="${APPS#,}"; APPS="${APPS%,}"
-
-          COUNT=0
-          if [[ -n "$APPS" ]]; then
-            IFS=',' read -ra ARR <<<"$APPS"
-            COUNT="${#ARR[@]}"
-          fi
-
+          COUNT=$([ -n "$APPS" ] && awk -F, '{print NF}' <<<"$APPS" || echo 0)
           echo "apps=$APPS"   >> "$GITHUB_OUTPUT"
           echo "count=$COUNT" >> "$GITHUB_OUTPUT"
           echo "Affected apps: ${APPS:-<none>}"
 
-      # --------- BUILD ---------
       - name: Build affected apps
         if: steps.affected.outputs.count != '0'
-        run: |
-          npx nx run-many -t build --projects="${{ steps.affected.outputs.apps }}" --parallel --verbose
+        run: npx nx run-many -t build --projects="${{ steps.affected.outputs.apps }}" --parallel
 
-      # --------- REPORT (reads apps/dist/<app>/.sonda/sonda_*.json) ---------
-      - name: Generate bundle size report (Sonda)
+      - name: Generate Sonda report
         id: report
         if: steps.affected.outputs.count != '0'
         env:
@@ -105,110 +89,65 @@ jobs:
           const fs = require('fs');
           const path = require('path');
 
-          const namesCsv = process.env.NAMES || '';
-          const names = namesCsv ? namesCsv.split(',').map(s => s.trim()).filter(Boolean) : [];
-          if (!names.length) {
-            fs.writeFileSync('meta.env', 'ANY_FOUND=false\n', 'utf8');
-            console.log('No affected apps; skipping report.');
-            process.exit(0);
-          }
+          const names = (process.env.NAMES || '')
+            .split(',').map(s => s.trim()).filter(Boolean);
 
-          const fmt = (b) => b >= 1024*1024 ? (b/1024/1024).toFixed(2)+' MB' : (b/1024).toFixed(1)+' KB';
-          const getRoot = (name) => JSON.parse(execSync(`npx --yes nx show project "${name}" --json`).toString()).root; // e.g. apps/storefront
-          const appFolder = (root) => path.basename(root.replace(/\/$/,''));
-
-          function readSondaFiles(sondaDir) {
-            if (!fs.existsSync(sondaDir)) return [];
-            const files = fs.readdirSync(sondaDir).filter(f => /^sonda_\d+\.json$/.test(f));
-            // fallback to sonda_0.json if no matches
-            const list = files.length ? files : (fs.existsSync(path.join(sondaDir,'sonda_0.json')) ? ['sonda_0.json'] : []);
-            const docs = [];
-            for (const f of list) {
-              try {
-                const obj = JSON.parse(fs.readFileSync(path.join(sondaDir, f), 'utf8'));
-                docs.push(obj);
-              } catch (e) {
-                console.log(`[warn] Failed to parse ${path.join(sondaDir,f)}: ${e.message}`);
-              }
-            }
-            return docs;
-          }
-
-          function sumFromSonda(sondaDir) {
-            const docs = readSondaFiles(sondaDir);
-            if (!docs.length) return { script:{uncompressed:0,gzip:0}, style:{uncompressed:0,gzip:0}, found:false };
-            let scriptUn=0, scriptGz=0, styleUn=0, styleGz=0;
-            for (const doc of docs) {
-              const resources = Array.isArray(doc?.resources) ? doc.resources : [];
-              for (const r of resources) {
-                const t = r?.type; // 'script' | 'style' | other
-                const un = Number(r?.uncompressed || 0) || 0;
-                const gz = Number(r?.gzip || 0) || 0; // optional; treat missing as 0
-                if (t === 'script') { scriptUn += un; scriptGz += gz; }
-                else if (t === 'style') { styleUn += un; styleGz += gz; }
-              }
-            }
-            return { script:{uncompressed:scriptUn,gzip:scriptGz}, style:{uncompressed:styleUn,gzip:styleGz}, found:true };
-          }
+          const fmt = b => b >= 1048576 ? (b/1048576).toFixed(2)+' MB' : (b/1024).toFixed(1)+' KB';
+          const rootOf = n => JSON.parse(execSync(`npx --yes nx show project "${n}" --json`).toString()).root;
+          const appFolder = r => path.basename(r.replace(/\/$/,''));
 
           const rows = [];
           for (const name of names) {
-            const root = getRoot(name);                   // apps/<app>
-            const folder = appFolder(root);               // <app>
-            const sondaDir = path.join('apps','dist',folder,'.sonda');
-            const totals = sumFromSonda(sondaDir);
-            rows.push({ app: name, folder, sondaDir, ...totals });
-            console.log(`[info] ${name}: Sonda ${totals.found ? 'found' : 'NOT found'} at ${sondaDir}`);
+            const folder = appFolder(rootOf(name));               // <app>
+            const sondaPath = path.join('apps','dist',folder,'.sonda','sonda_0.json');
+            let scriptUn=0, scriptGz=0, styleUn=0, styleGz=0, found=false;
+
+            if (fs.existsSync(sondaPath)) {
+              found = true;
+              const doc = JSON.parse(fs.readFileSync(sondaPath,'utf8'));
+              const resources = Array.isArray(doc.resources) ? doc.resources : [];
+              for (const r of resources) {
+                const un = Number(r?.uncompressed || 0);
+                const gz = Number(r?.gzip || 0);
+                if (r?.type === 'script') { scriptUn += un; scriptGz += gz; }
+                else if (r?.type === 'style') { styleUn += un; styleGz += gz; }
+              }
+            }
+            rows.push({ name, found, scriptUn, scriptGz, styleUn, styleGz });
           }
 
-          let anyFound = rows.some(r => r.found);
-          fs.writeFileSync('meta.env', `ANY_FOUND=${anyFound}\n`, 'utf8');
-
+          const anyFound = rows.some(r => r.found);
           let md = `### Sonda bundle sizes (raw / gzip) for \`${(process.env.GITHUB_SHA||'').slice(0,7)}\`\n\n`;
           md += `| App | Script (raw) | Script (gzip) | Style (raw) | Style (gzip) |\n|---|---:|---:|---:|---:|\n`;
+          let tot = { sUn:0, sGz:0, cUn:0, cGz:0 };
 
-          let total = { script:{uncompressed:0,gzip:0}, style:{uncompressed:0,gzip:0} };
           for (const r of rows) {
-            const sUn = r.found ? r.script.uncompressed : 0;
-            const sGz = r.found ? r.script.gzip        : 0;
-            const cUn = r.found ? r.style.uncompressed  : 0;
-            const cGz = r.found ? r.style.gzip          : 0;
-            md += `| ${r.app} | ${r.found ? fmt(sUn) : '—'} | ${r.found ? fmt(sGz) : '—'} | ${r.found ? fmt(cUn) : '—'} | ${r.found ? fmt(cGz) : '—'} |\n`;
-            if (r.found) {
-              total.script.uncompressed += sUn; total.script.gzip += sGz;
-              total.style.uncompressed  += cUn; total.style.gzip  += cGz;
-            }
+            md += `| ${r.name} | ${r.found?fmt(r.scriptUn):'—'} | ${r.found?fmt(r.scriptGz):'—'} | ${r.found?fmt(r.styleUn):'—'} | ${r.found?fmt(r.styleGz):'—'} |\n`;
+            if (r.found) { tot.sUn+=r.scriptUn; tot.sGz+=r.scriptGz; tot.cUn+=r.styleUn; tot.cGz+=r.styleGz; }
           }
           if (anyFound && rows.length > 1) {
-            md += `| **Total** | **${fmt(total.script.uncompressed)}** | **${fmt(total.script.gzip)}** | **${fmt(total.style.uncompressed)}** | **${fmt(total.style.gzip)}** |\n`;
+            md += `| **Total** | **${fmt(tot.sUn)}** | **${fmt(tot.sGz)}** | **${fmt(tot.cUn)}** | **${fmt(tot.cGz)}** |\n`;
           }
 
           console.log(md);
+          fs.writeFileSync('anyfound.flag', String(anyFound), 'utf8');
           NODE
 
-          # Expose markdown + anyFound as step outputs
           DELIM="EOF_$(date +%s%N)"
-          {
-            echo "markdown<<$DELIM"
-            cat bundle-report.md
-            echo "$DELIM"
-          } >> "$GITHUB_OUTPUT"
+          { echo "markdown<<$DELIM"; cat bundle-report.md; echo "$DELIM"; } >> "$GITHUB_OUTPUT"
+          echo "anyfound=$(cat anyfound.flag)" >> "$GITHUB_OUTPUT"
 
-          # Read meta flag
-          source meta.env
-          echo "anyfound=${ANY_FOUND}" >> "$GITHUB_OUTPUT"
-
-      - name: Post / update PR comment
-        if: github.event_name == 'pull_request' && steps.affected.outputs.count != '0' && steps.report.outputs.anyfound == 'true'
+      - name: Comment bundle sizes
+        if: github.event_name == 'pull_request' && steps.report.outputs.anyfound == 'true'
         uses: marocchino/sticky-pull-request-comment@v2
         with:
           header: bundle-size
           message: ${{ steps.report.outputs.markdown }}
 
-      - name: Add job summary
-        if: steps.affected.outputs.count != '0' && steps.report.outputs.anyfound == 'true'
+      - name: Job summary
+        if: steps.report.outputs.anyfound == 'true'
         run: cat bundle-report.md >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Nothing to report — no affected apps or no Sonda files
+      - name: Nothing to report
         if: steps.affected.outputs.count == '0' || steps.report.outputs.anyfound != 'true'
-        run: echo "No affected apps and/or no Sonda files found; skipping comment."
+        run: echo "No affected apps and/or no Sonda data."
