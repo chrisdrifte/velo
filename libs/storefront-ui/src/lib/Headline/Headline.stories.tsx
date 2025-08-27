@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import { Heading } from './Heading';
+import { Headline } from './Headline';
 
 const meta = {
-  component: Heading,
-} satisfies Meta<typeof Heading>;
+  component: Headline,
+} satisfies Meta<typeof Headline>;
 
 export default meta;
 
@@ -12,6 +12,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Primary: Story = {
   args: {
-    children: 'Heading',
+    children: 'Headline',
   },
 };

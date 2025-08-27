@@ -4,7 +4,7 @@ import {
   Button,
   DropdownMenu,
   Flex,
-  Heading,
+  Headline,
   Section,
 } from '@radix-ui/themes';
 
@@ -51,9 +51,9 @@ export const AdminHeader = ({
     >
       <Flex justify="between" align="center" gap="8">
         <Flex justify="start" align="center" gap="4">
-          <Heading onClick={() => onLogoClick()} className="cursor-pointer">
+          <Headline onClick={() => onLogoClick()} className="cursor-pointer">
             Velo
-          </Heading>
+          </Headline>
 
           {!!scopeLinks.length && (
             <DropdownMenu.Root>

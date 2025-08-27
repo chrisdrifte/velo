@@ -17,7 +17,7 @@ describe('verifyContentHash', () => {
     const inputs = {
       name: 'About Us',
       data: {
-        content: [{ type: 'Heading', props: { children: 'Hello', id: 'h1' } }],
+        content: [{ type: 'Headline', props: { children: 'Hello', id: 'h1' } }],
         root: {},
       },
       routes: [{ language: 'en-GB', path: '/About' }],
@@ -31,7 +31,7 @@ describe('verifyContentHash', () => {
     const inputs = {
       name: 'About Us',
       data: {
-        content: [{ type: 'Heading', props: { children: 'Hello', id: 'h1' } }],
+        content: [{ type: 'Headline', props: { children: 'Hello', id: 'h1' } }],
         root: {},
       },
       routes: [{ language: 'en-GB', path: '/About' }],

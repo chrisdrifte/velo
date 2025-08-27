@@ -12,7 +12,7 @@ export class CmsApi {
       data: {
         content: [
           {
-            type: 'Heading',
+            type: 'Headline',
             props: { children: contentText, id: 'hero' },
           },
         ],

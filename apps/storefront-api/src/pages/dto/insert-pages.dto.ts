@@ -84,7 +84,7 @@ export class InsertRowDto {
 
   @ApiProperty({
     example: {
-      content: [{ type: 'Heading', props: { children: 'Hello', id: 'h1' } }],
+      content: [{ type: 'Headline', props: { children: 'Hello', id: 'h1' } }],
       root: {},
     },
   })
