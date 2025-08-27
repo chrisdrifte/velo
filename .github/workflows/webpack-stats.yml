@@ -53,7 +53,7 @@ jobs:
           cp .env .env.production.local
 
       - name: Install deps
-        run: npm ci
+        run: npm ci --include=dev
 
       - name: Sync code
         run: npm run sync
