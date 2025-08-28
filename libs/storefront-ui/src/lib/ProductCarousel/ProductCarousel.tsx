@@ -9,6 +9,7 @@ import { ProductContent } from '../Product/ProductContent';
 import { ProductImage } from '../Product/ProductImage';
 import { ProductName } from '../Product/ProductName';
 import { ProductPrice } from '../Product/ProductPrice';
+import { Spacer } from '../Spacer/Spacer';
 
 export type ProductCarouselItem = {
   id: string;
@@ -28,9 +29,12 @@ export const ProductCarousel = ({ items = [] }: ProductCarouselProps) => {
     <section role="banner">
       <Container>
         <Carousel variant="outer" opts={{ align: 'start' }}>
-          <CarouselContent className="h-full">
+          <CarouselContent className="h-140 -ml-4">
             {items.map((item) => (
-              <CarouselItem key={item.id} className="w-1/4 h-full basis-1/4">
+              <CarouselItem
+                key={item.id}
+                className="w-1/4 h-full basis-1/4 pl-4"
+              >
                 <Product
                   imageUrl={item.imageUrl}
                   heading={item.heading}
@@ -42,6 +46,8 @@ export const ProductCarousel = ({ items = [] }: ProductCarouselProps) => {
                     <ProductImage />
                     <ProductName />
                   </ProductContent>
+
+                  <Spacer size={4} />
 
                   <ProductPrice />
                 </Product>

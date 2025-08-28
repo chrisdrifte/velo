@@ -9,7 +9,7 @@ export function ProductImage() {
       <img
         src={imageUrl}
         alt={getProductDescription({ heading, subheading })}
-        className="size-full object-fit"
+        className="size-full object-fit mix-blend-multiply"
       />
     </div>
   );

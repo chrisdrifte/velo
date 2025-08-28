@@ -210,7 +210,7 @@ export const puckConfig: PuckConfig = {
             },
           },
           getItemSummary: (item, i) =>
-            `${item.subheading.slice(0, 18)}${item.subheading.length > 18 ? '...' : ''}`,
+            `${(item.subheading ?? '').slice(0, 18)}${item.subheading?.length > 18 ? '...' : ''}`,
           defaultItemProps: {
             id: '',
             imageUrl: 'https://prd.place/400',
