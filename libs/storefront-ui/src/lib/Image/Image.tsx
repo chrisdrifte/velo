@@ -1,4 +1,4 @@
-type ImageProps = {
+export type ImageProps = {
   url: string;
   description: string;
 };

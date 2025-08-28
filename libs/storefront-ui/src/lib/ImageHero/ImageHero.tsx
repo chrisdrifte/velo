@@ -5,13 +5,13 @@ import { CarouselNextButton } from '../Carousel/CarouselNextButton';
 import { CarouselPrevButton } from '../Carousel/CarouselPrevButton';
 import { Container } from '../Container/Container';
 
-type ImageHeroItem = {
+export type ImageHeroItem = {
   id: string;
   url: string;
   description: string;
 };
 
-type ImageHeroProps = {
+export type ImageHeroProps = {
   sliderItems?: ImageHeroItem[];
   asideItems?: ImageHeroItem[];
 };

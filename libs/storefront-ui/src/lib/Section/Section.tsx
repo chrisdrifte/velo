@@ -1,5 +1,3 @@
-type SectionProps = React.PropsWithChildren;
-
-export const Section = ({ children }: SectionProps) => {
+export const Section = ({ children }: React.PropsWithChildren) => {
   return <section className="my-12">{children}</section>;
 };

@@ -10,7 +10,7 @@ import { ProductImage } from '../Product/ProductImage';
 import { ProductName } from '../Product/ProductName';
 import { ProductPrice } from '../Product/ProductPrice';
 
-type ProductCarouselItem = {
+export type ProductCarouselItem = {
   id: string;
   imageUrl: string;
   heading: string;
@@ -19,7 +19,7 @@ type ProductCarouselItem = {
   rrp?: string;
 };
 
-type ProductCarouselProps = {
+export type ProductCarouselProps = {
   items?: ProductCarouselItem[];
 };
 

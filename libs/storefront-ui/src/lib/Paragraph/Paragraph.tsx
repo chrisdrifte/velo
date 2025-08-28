@@ -1,10 +1,13 @@
 import clsx from 'clsx';
 
-type ParagraphProps = React.PropsWithChildren<{
+export type ParagraphProps = {
   align?: 'left' | 'center';
-}>;
+};
 
-export const Paragraph = ({ children, align = 'left' }: ParagraphProps) => {
+export const Paragraph = ({
+  children,
+  align = 'left',
+}: React.PropsWithChildren<ParagraphProps>) => {
   return (
     <p
       className={clsx({

@@ -1,11 +1,14 @@
 import { Container } from '../Container/Container.js';
 import clsx from 'clsx';
 
-type TaglineProps = React.PropsWithChildren<{
+export type TaglineProps = {
   align?: 'left' | 'center';
-}>;
+};
 
-export const Tagline = ({ children, align = 'left' }: TaglineProps) => {
+export const Tagline = ({
+  children,
+  align = 'left',
+}: React.PropsWithChildren<TaglineProps>) => {
   return (
     <Container>
       <h2
