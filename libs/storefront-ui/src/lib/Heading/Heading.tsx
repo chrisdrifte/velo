@@ -1,16 +1,16 @@
 import { Container } from '../Container/Container.js';
 import clsx from 'clsx';
 
-type HeadingProps = React.PropsWithChildren<{
+export type HeadingProps = {
   align?: 'left' | 'center';
   uppercase?: boolean;
-}>;
+};
 
 export const Heading = ({
   children,
   align = 'left',
   uppercase = false,
-}: HeadingProps) => {
+}: React.PropsWithChildren<HeadingProps>) => {
   return (
     <Container>
       <h1
