@@ -5,12 +5,13 @@ import type { Config } from '@measured/puck';
 export type PuckConfig = Config<{
   Container: React.PropsWithChildren;
   Heading: UI.HeadingProps & React.PropsWithChildren;
-  HorizontalLine: never;
+  HorizontalLine: UI.HorizontalLineProps;
   Image: UI.ImageProps;
   ImageHero: UI.ImageHeroProps;
   Paragraph: UI.ParagraphProps & React.PropsWithChildren;
   ProductCarousel: UI.ProductCarouselProps;
   Section: React.PropsWithChildren;
+  Spacer: UI.SpacerProps;
   Tagline: UI.TaglineProps & React.PropsWithChildren;
 }>;
 
@@ -49,6 +50,22 @@ export const puckConfig: PuckConfig = {
       render: UI.Heading,
     },
     HorizontalLine: {
+      fields: {
+        size: {
+          label: 'Size',
+          type: 'radio',
+          options: [
+            { label: 'None', value: 0 },
+            { label: 'SM', value: 2 },
+            { label: 'MD', value: 4 },
+            { label: 'LG', value: 8 },
+            { label: 'XL', value: 16 },
+          ],
+        },
+      },
+      defaultProps: {
+        size: 0,
+      },
       render: UI.HorizontalLine,
     },
     Image: {
@@ -262,6 +279,24 @@ export const puckConfig: PuckConfig = {
         },
       },
       render: UI.Section,
+    },
+    Spacer: {
+      fields: {
+        size: {
+          label: 'Size',
+          type: 'radio',
+          options: [
+            { label: 'SM', value: 2 },
+            { label: 'MD', value: 4 },
+            { label: 'LG', value: 8 },
+            { label: 'XL', value: 16 },
+          ],
+        },
+      },
+      defaultProps: {
+        size: 4,
+      },
+      render: UI.Spacer,
     },
     Tagline: {
       fields: {

@@ -12,4 +12,5 @@ export * from './lib/Paragraph/Paragraph';
 export * from './lib/Product/Product';
 export * from './lib/ProductCarousel/ProductCarousel';
 export * from './lib/Section/Section';
+export * from './lib/Spacer/Spacer';
 export * from './lib/Tagline/Tagline';
