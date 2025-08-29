@@ -67,6 +67,14 @@ export const Image: ComponentConfig<ImageProps> = {
                 { label: 'XL', value: 512 },
               ],
             },
+      isRounded: {
+        label: 'Corner style',
+        type: 'radio',
+        options: [
+          { label: 'Normal', value: false },
+          { label: 'Rounded', value: true },
+        ],
+      },
     } satisfies Fields<ImageProps>;
 
     return fields;
@@ -117,6 +125,7 @@ export const Image: ComponentConfig<ImageProps> = {
     heightType: 'px',
     width: '100%',
     height: 256,
+    isRounded: true,
   },
   render: UI.Image,
 };
