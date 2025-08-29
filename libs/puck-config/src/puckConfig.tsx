@@ -1,3 +1,4 @@
+import { Columns, ColumnsProps } from './components/Columns.js';
 import { Container, ContainerProps } from './components/Container.js';
 import { Heading, HeadingProps } from './components/Heading.js';
 import {
@@ -18,6 +19,7 @@ import { Tagline, TaglineProps } from './components/Tagline.js';
 import { Config } from '@measured/puck';
 
 export type PuckConfig = Config<{
+  Columns: ColumnsProps;
   Container: ContainerProps;
   Heading: HeadingProps;
   HorizontalLine: HorizontalLineProps;
@@ -32,6 +34,7 @@ export type PuckConfig = Config<{
 
 export const puckConfig: PuckConfig = {
   components: {
+    Columns,
     Container,
     Heading,
     HorizontalLine,
