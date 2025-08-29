@@ -1,16 +1,21 @@
 import * as UI from '@velo/storefront-ui';
 
-import type { Config } from '@measured/puck';
+import type { Config, Slot } from '@measured/puck';
+
+import React from 'react';
 
 export type PuckConfig = Config<{
-  Container: React.PropsWithChildren;
+  Container: React.PropsWithChildren & { children: Slot };
   Heading: UI.HeadingProps & React.PropsWithChildren;
   HorizontalLine: UI.HorizontalLineProps;
-  Image: UI.ImageProps;
+  Image: UI.ImageProps & {
+    widthType: 'px' | 'custom' | 'custom';
+    heightType: 'px' | 'custom' | 'custom';
+  };
   ImageHero: UI.ImageHeroProps;
   Paragraph: UI.ParagraphProps & React.PropsWithChildren;
   ProductCarousel: UI.ProductCarouselProps;
-  Section: React.PropsWithChildren;
+  Section: React.PropsWithChildren & { children: Slot };
   Spacer: UI.SpacerProps;
   Tagline: UI.TaglineProps & React.PropsWithChildren;
 }>;
@@ -23,7 +28,11 @@ export const puckConfig: PuckConfig = {
           type: 'slot',
         },
       },
-      render: UI.Container,
+      render: ({ children: Slot }) => (
+        <UI.Container>
+          <Slot minEmptyHeight={256} />
+        </UI.Container>
+      ),
     },
     Heading: {
       fields: {
@@ -69,17 +78,117 @@ export const puckConfig: PuckConfig = {
       render: UI.HorizontalLine,
     },
     Image: {
-      fields: {
-        url: {
-          type: 'text',
-        },
-        description: {
-          type: 'textarea',
-        },
+      resolveFields: (data) => {
+        const fields = {
+          url: {
+            label: 'URL',
+            type: 'text',
+          },
+          description: {
+            label: 'Description',
+            type: 'textarea',
+          },
+          widthType: {
+            label: 'Width Settings',
+            type: 'radio',
+            options: [
+              { label: 'PX', value: 'px' },
+              { label: 'Custom', value: 'custom' },
+            ],
+          },
+          width:
+            data.props.widthType === 'custom'
+              ? {
+                  label: 'Width',
+                  type: 'text',
+                }
+              : {
+                  label: 'Width',
+                  type: 'radio',
+                  options: [
+                    { label: 'SM', value: 128 },
+                    { label: 'MD', value: 256 },
+                    { label: 'LG', value: 512 },
+                    { label: 'XL', value: 1024 },
+                  ],
+                },
+          heightType: {
+            label: 'Height Settings',
+            type: 'radio',
+            options: [
+              { label: 'PX', value: 'px' },
+              { label: 'Custom', value: 'custom' },
+            ],
+          },
+          height:
+            data.props.heightType === 'custom'
+              ? {
+                  label: 'Height',
+                  type: 'text',
+                }
+              : {
+                  label: 'Height',
+                  type: 'radio',
+                  options: [
+                    { label: 'SM', value: 64 },
+                    { label: 'MD', value: 128 },
+                    { label: 'LG', value: 256 },
+                    { label: 'XL', value: 512 },
+                  ],
+                },
+        };
+
+        return fields;
+      },
+      resolveData: (data) => {
+        let safeWidth = data.props.width;
+
+        if (
+          data.props.widthType === 'custom' &&
+          typeof data.props.width !== 'string'
+        ) {
+          safeWidth = '100%';
+        }
+
+        if (
+          data.props.widthType === 'px' &&
+          typeof data.props.width !== 'number'
+        ) {
+          safeWidth = 1024;
+        }
+
+        let safeHeight = data.props.height;
+
+        if (
+          data.props.heightType === 'custom' &&
+          typeof data.props.height !== 'string'
+        ) {
+          safeHeight = '100%';
+        }
+
+        if (
+          data.props.heightType === 'px' &&
+          typeof data.props.height !== 'number'
+        ) {
+          safeHeight = 256;
+        }
+
+        return {
+          ...data,
+          props: {
+            ...data.props,
+            width: safeWidth,
+            height: safeHeight,
+          },
+        };
       },
       defaultProps: {
         url: 'http://picsum.photos/250/250',
         description: 'Default image',
+        widthType: 'custom',
+        heightType: 'px',
+        width: '100%',
+        height: 256,
       },
       render: UI.Image,
     },
@@ -278,7 +387,11 @@ export const puckConfig: PuckConfig = {
           type: 'slot',
         },
       },
-      render: UI.Section,
+      render: ({ children: Slot }) => (
+        <UI.Section>
+          <Slot minEmptyHeight={256} />
+        </UI.Section>
+      ),
     },
     Spacer: {
       fields: {
