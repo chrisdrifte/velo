@@ -3,5 +3,6 @@
 - [Common tasks](common-tasks.md)
 - [Tests](tests.md)
 - [Debugging](debugging.md)
+- [Architecture](architecture.md)
 - [I18n](i18n.md)
 - [Tracking](tracking.md)
