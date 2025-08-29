@@ -5,7 +5,7 @@ import { Columns } from './Columns';
 const meta = {
   component: Columns,
   argTypes: {
-    columns: {
+    numColumns: {
       options: [1, 2, 3, 4],
       control: { type: 'inline-radio' },
       description: 'Number of columns to render.',
@@ -13,6 +13,48 @@ const meta = {
         type: { summary: '1 | 2 | 3 | 4' },
       },
     },
+    column1Size: {
+      options: ['1fr', '2fr', '3fr', '4fr'],
+      control: { type: 'inline-radio' },
+      description: 'Column size',
+      table: {
+        type: { summary: '1fr | 2fr | 3fr | 4fr' },
+      },
+    },
+    column2Size: {
+      options: ['1fr', '2fr', '3fr', '4fr'],
+      control: { type: 'inline-radio' },
+      description: 'Column size',
+      table: {
+        type: { summary: '1fr | 2fr | 3fr | 4fr' },
+      },
+    },
+    column3Size: {
+      options: ['1fr', '2fr', '3fr', '4fr'],
+      control: { type: 'inline-radio' },
+      description: 'Column size',
+      table: {
+        type: { summary: '1fr | 2fr | 3fr | 4fr' },
+      },
+    },
+    column4Size: {
+      options: ['1fr', '2fr', '3fr', '4fr'],
+      control: { type: 'inline-radio' },
+      description: 'Column size',
+      table: {
+        type: { summary: '1fr | 2fr | 3fr | 4fr' },
+      },
+    },
+  },
+  args: {
+    column1: <div>Column One</div>,
+    column2: <div>Column Two</div>,
+    column3: <div>Column Three</div>,
+    column4: <div>Column Four</div>,
+    column1Size: '1fr',
+    column2Size: '1fr',
+    column3Size: '1fr',
+    column4Size: '1fr',
   },
 } satisfies Meta<typeof Columns>;
 
@@ -22,50 +64,34 @@ type Story = StoryObj<typeof meta>;
 
 export const OneColumn: Story = {
   args: {
-    columns: 1,
-    children: (
-      <>
-        <div>Column One</div>
-      </>
-    ),
+    numColumns: 1,
   },
 };
 
 export const TwoColumns: Story = {
   args: {
-    columns: 2,
-    children: (
-      <>
-        <div>Column One</div>
-        <div>Column Two</div>
-      </>
-    ),
+    numColumns: 2,
   },
 };
 
 export const ThreeColumns: Story = {
   args: {
-    columns: 3,
-    children: (
-      <>
-        <div>Column One</div>
-        <div>Column Two</div>
-        <div>Column Three</div>
-      </>
-    ),
+    numColumns: 3,
   },
 };
 
 export const FourColumns: Story = {
   args: {
-    columns: 4,
-    children: (
-      <>
-        <div>Column One</div>
-        <div>Column Two</div>
-        <div>Column Three</div>
-        <div>Column Four</div>
-      </>
-    ),
+    numColumns: 4,
+  },
+};
+
+export const EmptyMiddleColumns: Story = {
+  args: {
+    numColumns: 4,
+    column1: <div>Column One</div>,
+    column2: null,
+    column3: undefined,
+    column4: <div>Column Four</div>,
   },
 };

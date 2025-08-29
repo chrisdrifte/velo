@@ -150,7 +150,7 @@ function PageEdit() {
         headerActions: () => {
           return (
             <>
-              <Text size="2" color="gray">
+              <Text size="2" color="gray" className="w-21">
                 {getSaveMessage()}
               </Text>
 
