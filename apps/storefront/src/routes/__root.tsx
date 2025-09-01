@@ -10,8 +10,7 @@ import {
 
 import { Language } from '@velo/i18n';
 import { QueryClient } from '@tanstack/react-query';
-import puckCss from '@measured/puck/puck.css?url';
-import tailwindCss from '../styles/tailwind.css?url';
+import tailwindCss from '../styles/tailwind.css?inline';
 import { useState } from 'react';
 
 export const Route = createRootRouteWithContext<{
@@ -30,10 +29,6 @@ export const Route = createRootRouteWithContext<{
         title: 'Velo Storefront',
       },
     ],
-    links: [
-      { rel: 'stylesheet', href: tailwindCss },
-      { rel: 'stylesheet', href: puckCss },
-    ],
   }),
   component: RootComponent,
 });
@@ -45,6 +40,7 @@ function RootComponent() {
     <html lang={currentLanguage}>
       <head>
         <HeadContent />
+        <style>{tailwindCss}</style>
       </head>
       <body>
         <main>
