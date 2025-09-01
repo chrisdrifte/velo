@@ -1,48 +1,7 @@
-import {
-  IsString,
-  IsUUID,
-  ValidationArguments,
-  registerDecorator,
-} from 'class-validator';
-import { hasLeadingSlash, isLanguageTag } from '@velo/nest-helpers';
+import { IsLanguage, IsPathWithLeadingSlash } from '@velo/nest-helpers';
+import { IsString, IsUUID } from 'class-validator';
 
 import { ApiProperty } from '@nestjs/swagger';
-
-function IsLanguage() {
-  return function (target: object, propertyName: string) {
-    registerDecorator({
-      name: 'IsLanguage',
-      target: target.constructor,
-      propertyName,
-      validator: {
-        validate(value: unknown) {
-          return isLanguageTag(value);
-        },
-        defaultMessage(_: ValidationArguments) {
-          return 'language must match xx or xx-XX';
-        },
-      },
-    });
-  };
-}
-
-function IsPathWithLeadingSlash() {
-  return function (target: object, propertyName: string) {
-    registerDecorator({
-      name: 'IsPathWithLeadingSlash',
-      target: target.constructor,
-      propertyName,
-      validator: {
-        validate(value: unknown) {
-          return hasLeadingSlash(value);
-        },
-        defaultMessage() {
-          return 'path must start with "/"';
-        },
-      },
-    });
-  };
-}
 
 export class CreatePageRouteDto {
   @ApiProperty({ example: 'es-ES' })

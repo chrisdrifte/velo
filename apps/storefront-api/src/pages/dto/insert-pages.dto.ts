@@ -7,64 +7,15 @@ import {
   IsUUID,
   Matches,
   ValidateNested,
-  registerDecorator,
 } from 'class-validator';
+import {
+  IsLanguage,
+  IsPathWithLeadingSlash,
+  IsPlainObject,
+} from '@velo/nest-helpers';
 
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-
-const languageRe = /^[a-z]{2}(?:-[A-Z]{2})?$/;
-const sha256Re = /^[0-9a-f]{64}$/;
-
-function IsLanguage() {
-  return (target: object, propertyName: string) => {
-    registerDecorator({
-      name: 'IsLanguage',
-      target: target.constructor,
-      propertyName,
-      validator: {
-        validate(value: unknown) {
-          return (
-            typeof value === 'string' &&
-            (value === '**' || languageRe.test(value))
-          );
-        },
-      },
-    });
-  };
-}
-
-function IsPathWithLeadingSlash() {
-  return (target: object, propertyName: string) => {
-    registerDecorator({
-      name: 'IsPathWithLeadingSlash',
-      target: target.constructor,
-      propertyName,
-      validator: {
-        validate(value: unknown) {
-          return typeof value === 'string' && value.startsWith('/');
-        },
-      },
-    });
-  };
-}
-
-function IsPlainObject() {
-  return (target: object, propertyName: string) => {
-    registerDecorator({
-      name: 'IsPlainObject',
-      target: target.constructor,
-      propertyName,
-      validator: {
-        validate(value: unknown) {
-          return (
-            typeof value === 'object' && value !== null && !Array.isArray(value)
-          );
-        },
-      },
-    });
-  };
-}
 
 export class InsertRowDto {
   @ApiProperty({ example: 'en-GB' })
@@ -95,7 +46,7 @@ export class InsertRowDto {
     example: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
   })
   @IsString()
-  @Matches(sha256Re)
+  @Matches(/^[0-9a-f]{64}$/)
   contentHash!: string;
 
   @ApiProperty({ example: '2025-08-12T16:45:00Z' })

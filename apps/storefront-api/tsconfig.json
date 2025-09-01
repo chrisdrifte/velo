@@ -4,6 +4,9 @@
   "include": [],
   "references": [
     {
+      "path": "../../libs/nest-helpers"
+    },
+    {
       "path": "../../libs/env"
     },
     {

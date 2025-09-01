@@ -1,43 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  IsInt,
-  IsOptional,
-  IsString,
-  Max,
-  Min,
-  registerDecorator,
-} from 'class-validator';
-import { hasLeadingSlash, isLanguageTag } from '@velo/nest-helpers';
-
-function IsLanguage() {
-  return function (target: object, propertyName: string) {
-    registerDecorator({
-      name: 'IsLanguage',
-      target: target.constructor,
-      propertyName,
-      validator: {
-        validate(value: unknown) {
-          return isLanguageTag(value);
-        },
-      },
-    });
-  };
-}
-
-function IsPathWithLeadingSlash() {
-  return function (target: object, propertyName: string) {
-    registerDecorator({
-      name: 'IsPathWithLeadingSlash',
-      target: target.constructor,
-      propertyName,
-      validator: {
-        validate(value: unknown) {
-          return hasLeadingSlash(value);
-        },
-      },
-    });
-  };
-}
+import { IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+import { IsLanguage, IsPathWithLeadingSlash } from '@velo/nest-helpers';
 
 export class CreateRedirectDto {
   @ApiProperty({ example: 'en-GB' })

@@ -1,21 +1,8 @@
+import { isValidLanguage, normalizePath } from '@velo/helpers';
+
 import type { CmsPagePublishedV1Data } from '@velo/cms-events';
 import { InsertPagesDto } from '../types/InsertPagesDto.js';
 import { InsertRowDto } from '../types/InsertRowDto.js';
-
-function normalizePath(path: string): string {
-  if (!path) return '/';
-  let p = path.trim();
-  if (!p.startsWith('/')) p = `/${p}`;
-  return p.replace(/\/{2,}/g, '/');
-}
-
-function isValidLanguage(tag: string): boolean {
-  if (tag === '**') {
-    return true;
-  }
-
-  return /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(tag);
-}
 
 function dedupeRows(rows: InsertRowDto[]): InsertRowDto[] {
   const seen = new Set<string>();
