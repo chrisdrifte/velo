@@ -1,5 +1,5 @@
 import { type Binding } from '@velo/rabbitmq';
-import { CmsPagePublishedV1Schema } from '@velo/cms-events';
+import { cmsPagePublishedV1Schema } from '@velo/cms-events';
 import { isRecord } from '@velo/helpers';
 import { mapEventToInsertPages } from './mapEventToInsertPages.js';
 import { verifyContentHash } from './verifyContentHash.js';
@@ -47,7 +47,7 @@ export async function startConsumer(
           return ack();
         }
 
-        const event = CmsPagePublishedV1Schema.parse(body);
+        const event = cmsPagePublishedV1Schema.parse(body);
 
         const ok = await verifyContentHash(
           {

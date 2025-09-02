@@ -1,15 +1,16 @@
-import { EnvSchema, type Env } from '../lib/env.js';
+import { EnvData } from '../lib/EnvData.js';
 import { ensureNodeEnv } from './ensureEnv.js';
+import { envSchema } from '../lib/envSchema.js';
 
 // Some node specific env may be passed in
-type ExtendedEnv = Env & {
+type ExtendedEnv = EnvData & {
   NODE_ENV: 'development' | 'production' | undefined;
   HOST: string | undefined;
   PORT: string | undefined;
 };
 
 // Defaults are fully typed per schema; optionals may be undefined.
-const DEFAULTS = EnvSchema.parse({}) as {
+const DEFAULTS = envSchema.parse({}) as {
   [K in keyof ExtendedEnv]?: ExtendedEnv[K];
 };
 

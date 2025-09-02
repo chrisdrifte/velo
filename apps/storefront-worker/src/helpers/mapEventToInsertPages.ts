@@ -1,4 +1,4 @@
-import type { CmsPagePublishedV1Schema } from '@velo/cms-events';
+import type { CmsPagePublishedV1Data } from '@velo/cms-events';
 import { InsertPagesDto } from '../types/InsertPagesDto.js';
 import { InsertRowDto } from '../types/InsertRowDto.js';
 
@@ -31,7 +31,7 @@ function dedupeRows(rows: InsertRowDto[]): InsertRowDto[] {
 }
 
 export function mapEventToInsertPages(
-  event: CmsPagePublishedV1Schema,
+  event: CmsPagePublishedV1Data,
 ): InsertPagesDto {
   const rows: InsertRowDto[] = (event.routes ?? []).map((r) => ({
     language: (r as { language?: string }).language ?? '',

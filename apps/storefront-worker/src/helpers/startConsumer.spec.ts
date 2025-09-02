@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { sha256Hex, stableStringify } from '@velo/helpers';
 
-import type { CmsPagePublishedV1Schema } from '@velo/cms-events';
+import type { CmsPagePublishedV1Data } from '@velo/cms-events';
 import { startConsumer } from './startConsumer.js';
 
 type RawMessage = { fields: { routingKey: string } };
@@ -41,8 +41,8 @@ function makeRabbitMock() {
 }
 
 async function makeEvent(
-  overrides: Partial<CmsPagePublishedV1Schema> = {},
-): Promise<CmsPagePublishedV1Schema> {
+  overrides: Partial<CmsPagePublishedV1Data> = {},
+): Promise<CmsPagePublishedV1Data> {
   const base = {
     type: 'CmsPagePublished@v1' as const,
     eventId: '11111111-1111-4111-8111-111111111111',

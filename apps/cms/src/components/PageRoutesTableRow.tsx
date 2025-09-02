@@ -1,13 +1,13 @@
 import { Flex, Table } from '@radix-ui/themes';
 
 import { EditButton } from './EditButton';
-import { PageRouteSummarySchema } from '../api/handlers/pageRoutes/PageRouteSummarySchema';
+import { PageRouteSummaryData } from '../api/handlers/pageRoutes/PageRouteSummaryData';
 import { UnlinkButton } from './UnlinkButton';
 import { pageQueryOptions } from '../api/handlers/page/pageQueryOptions';
 import { useSuspenseQuery } from '@tanstack/react-query';
 
 export type PageRoutesTableRowProps = {
-  pageRoute: PageRouteSummarySchema;
+  pageRoute: PageRouteSummaryData;
 };
 
 export function PageRoutesTableRow({ pageRoute }: PageRoutesTableRowProps) {

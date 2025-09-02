@@ -81,6 +81,6 @@ There are two ways to update a translation: either edit `libs/i18n/src/data` and
 
 ## Managing environment variables
 
-If you need to create a new environment variable, add it to `libs/env/src/env.ts` and then run
+If you need to create a new environment variable, add it to `libs/env/src/envSchema.ts` and then run
 `npm run sync`. You can either manually update your .env files, or delete them beforehand and
 let the sync script regenerate them for you.

@@ -1,5 +1,5 @@
-import { PageSummaryArraySchema } from './PageSummaryArraySchema';
 import { get } from '../../client/get';
+import { pageSummaryArraySchema } from './pageSummaryArraySchema';
 
 export const pages = () =>
-  get('/pages').then((result) => PageSummaryArraySchema.parse(result));
+  get('/pages').then((result) => pageSummaryArraySchema.parse(result));

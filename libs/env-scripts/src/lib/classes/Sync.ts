@@ -1,5 +1,5 @@
-import { EnvSchema } from '@velo/env';
 import { config } from '../config/config.js';
+import { envSchema } from '@velo/env';
 import fs from 'node:fs/promises';
 import { toDevInternalUrl } from '../helpers/toDevInternalUrl.js';
 import { writeFile } from '../helpers/writeFile.js';
@@ -60,11 +60,11 @@ async function readEnvFile(filePath: string): Promise<Map<string, string>> {
 function renderEnv(
   keysInOrder: string[],
   computed: Record<string, string>,
-  existing: Map<string, string>
+  existing: Map<string, string>,
 ): string {
   const lines: string[] = [
     '# This file was automatically generated, but you can supply empty values yourself',
-    '# To update default values, edit libs/env/src/env.ts',
+    '# To update default values, edit libs/env/src/envSchema.ts',
   ];
   for (const key of keysInOrder) {
     const newVal = computed[key] ?? '';
@@ -79,7 +79,7 @@ function renderEnv(
 /** Get ALL keys from the object schema (includes optionals). */
 function getSchemaKeys(): string[] {
   // EnvSchema is a ZodObject; read its typed shape to enumerate keys
-  const obj = EnvSchema as unknown as z.ZodObject<z.ZodRawShape>;
+  const obj = envSchema as unknown as z.ZodObject<z.ZodRawShape>;
   const shape: z.ZodRawShape = obj.shape;
   return Object.keys(shape);
 }
@@ -90,7 +90,7 @@ function getSchemaKeys(): string[] {
  */
 function renderProcessDts(
   schemaKeys: string[],
-  defaults: Record<string, unknown>
+  defaults: Record<string, unknown>,
 ): string {
   const lines: string[] = [
     `// ${config.generatedBanner}`,
@@ -185,7 +185,7 @@ export class Sync {
   /** Read schema defaults once; used for all generators. */
   private async getSchemaDefaults(): Promise<Record<string, unknown>> {
     // EnvSchema.parse({}) applies all defaults/coercions but omits optionals without defaults
-    return EnvSchema.parse({}) as Record<string, unknown>;
+    return envSchema.parse({}) as Record<string, unknown>;
   }
 
   /** Write .env.production.local from defaults + empty for optionals (so we can preserve existing). */
@@ -259,7 +259,7 @@ export class Sync {
     const devEnv = await readEnvFile(config.paths.envDevLocal);
 
     const buildDefine = (
-      envMap: Map<string, string>
+      envMap: Map<string, string>,
     ): Record<string, string> => {
       const out: Record<string, string> = {};
       for (const key of publicKeys) {
