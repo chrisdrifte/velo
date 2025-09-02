@@ -29,11 +29,13 @@ export const ImageHero = ({
             className="h-120 overflow-hidden rounded-md"
           >
             <CarouselContent className="h-full">
-              {sliderItems.map((item) => (
+              {sliderItems.map((item, i) => (
                 <CarouselItem key={item.id} className="h-full">
                   <img
                     src={item.url}
                     alt={item.description}
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                    fetchPriority={i === 0 ? 'high' : 'low'}
                     className="size-full object-fit bg-slate-100"
                   />
                 </CarouselItem>
