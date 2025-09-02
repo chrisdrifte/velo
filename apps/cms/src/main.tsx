@@ -1,3 +1,5 @@
+import * as Toast from '@radix-ui/react-toast';
+
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider, createRouter } from '@tanstack/react-router';
 import { StrictMode, Suspense } from 'react';
@@ -33,9 +35,11 @@ if (rootElement && !rootElement.innerHTML) {
     <StrictMode>
       <QueryClientProvider client={queryClient}>
         <Suspense fallback={null}>
-          <RouterProvider router={router} />
+          <Toast.Provider duration={40000} swipeDirection="right">
+            <RouterProvider router={router} />
+          </Toast.Provider>
         </Suspense>
       </QueryClientProvider>
-    </StrictMode>
+    </StrictMode>,
   );
 }

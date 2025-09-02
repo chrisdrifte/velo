@@ -15,10 +15,13 @@
       "path": "../../libs/internal-layouts"
     },
     {
-      "path": "../../libs/env"
+      "path": "../../libs/helpers"
     },
     {
       "path": "../../libs/puck-helpers"
+    },
+    {
+      "path": "../../libs/env"
     },
     {
       "path": "./tsconfig.app.json"
