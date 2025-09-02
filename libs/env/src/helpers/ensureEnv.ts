@@ -1,11 +1,12 @@
 import { z } from 'zod';
-import { EnvSchema, type Env } from '../lib/env.js';
+import { envSchema } from '../lib/envSchema.js';
+import { type EnvData } from '../lib/EnvData.js';
 
 // Parse defaults once — typed per schema; optionals may be undefined.
-const DEFAULTS = EnvSchema.parse({}) as { [K in keyof Env]?: Env[K] };
+const DEFAULTS = envSchema.parse({}) as { [K in keyof EnvData]?: EnvData[K] };
 
 // Access typed object shape (v4-safe via cast)
-const OBJ = EnvSchema as unknown as z.ZodObject<z.ZodRawShape>;
+const OBJ = envSchema as unknown as z.ZodObject<z.ZodRawShape>;
 const SHAPE: z.ZodRawShape = OBJ.shape;
 
 let validatedNode = false;
@@ -19,7 +20,7 @@ function buildNodeInput(): Record<string, unknown> {
 
     // Use the default's typeof as a light hint for numeric coercion.
     // (Booleans in your schema use z.coerce.boolean(), so strings are fine.)
-    const def = DEFAULTS[key as keyof Env];
+    const def = DEFAULTS[key as keyof EnvData];
     if (typeof def === 'number') {
       // Force number; NaN will fail EnvSchema.parse (desired).
       input[key] = Number(raw);
@@ -57,7 +58,7 @@ export function ensureNodeEnv(): void {
   if (validatedNode) return;
   const input = buildNodeInput();
   // Will throw if any present key violates the schema
-  EnvSchema.parse(input);
+  envSchema.parse(input);
   validatedNode = true;
 }
 
@@ -75,6 +76,6 @@ export function ensureClientEnv(): void {
 
   // Let the full schema validate the subset we provide (URL checks, etc.);
   // missing keys will be filled via defaults/optionals.
-  EnvSchema.parse(partial);
+  envSchema.parse(partial);
   validatedClient = true;
 }

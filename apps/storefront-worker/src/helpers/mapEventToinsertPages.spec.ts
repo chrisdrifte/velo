@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { sha256Hex, stableStringify } from '@velo/helpers';
 
-import type { CmsPagePublishedV1Schema } from '@velo/cms-events';
+import type { CmsPagePublishedV1Data } from '@velo/cms-events';
 import { mapEventToInsertPages } from './mapEventToInsertPages.js';
 
 async function makeHash(input: {
@@ -31,7 +31,7 @@ describe('mapEventToInsertPages', () => {
 
     const contentHash = await makeHash({ name, data, routes });
 
-    const event: CmsPagePublishedV1Schema = {
+    const event: CmsPagePublishedV1Data = {
       type: 'CmsPagePublished@v1',
       eventId,
       name,
@@ -65,7 +65,7 @@ describe('mapEventToInsertPages', () => {
   });
 
   it('produces empty rows when all routes are invalid', () => {
-    const event: CmsPagePublishedV1Schema = {
+    const event: CmsPagePublishedV1Data = {
       type: 'CmsPagePublished@v1',
       eventId: 'e',
       name: '',

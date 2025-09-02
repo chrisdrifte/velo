@@ -1,14 +1,18 @@
-import { EnvSchema, type Env } from '../lib/env.js';
 import { ensureClientEnv, ensureNodeEnv } from './ensureEnv.js';
 
-const DEFAULTS = EnvSchema.parse({}) as Record<string, unknown>;
+import { EnvData } from '../lib/EnvData.js';
+import { envSchema } from '../lib/envSchema.js';
+
+const DEFAULTS = envSchema.parse({}) as Record<string, unknown>;
 
 function readDefault(key: string): string {
   const v = DEFAULTS[key];
   return v === undefined || v === null ? '' : String(v);
 }
 
-type ResolveArg<K extends keyof Env = keyof Env> = K | { resolve: string };
+type ResolveArg<K extends keyof EnvData = keyof EnvData> =
+  | K
+  | { resolve: string };
 
 type GlobalWithWindow = { window?: unknown };
 type GlobalWithProcessEnv = {
@@ -17,7 +21,7 @@ type GlobalWithProcessEnv = {
 type TestGlobal = { __VITE_ENV__?: Record<string, string | undefined> };
 type MaybeVite = { env?: Record<string, string | undefined> };
 
-export function viteEnv<K extends keyof Env>(arg: ResolveArg<K>): string {
+export function viteEnv<K extends keyof EnvData>(arg: ResolveArg<K>): string {
   // Avoid DOM typings; works in Node and browser.
   const isSSR = typeof (globalThis as GlobalWithWindow).window === 'undefined';
 

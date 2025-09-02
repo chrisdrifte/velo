@@ -1,14 +1,14 @@
-import { PageSchema } from '../page/PageSchema';
-import { RenamePageSchema } from './RenamePageSchema';
+import { RenamePageData } from './RenamePageData';
 import { mutate } from '../../client/mutate';
+import { pageSchema } from '../page/pageSchema';
 
 export const renamePage = ({
   pageId,
   name,
 }: {
   pageId: string;
-  name: RenamePageSchema['name'];
+  name: RenamePageData['name'];
 }) =>
   mutate('/pages/:pageId', { pageId }, { name }).then((result) =>
-    PageSchema.parse(result),
+    pageSchema.parse(result),
   );

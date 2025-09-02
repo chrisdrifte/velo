@@ -11,9 +11,9 @@ import { toDto } from '@velo/nest-helpers';
 
 import { RabbitClient } from '@velo/rabbitmq';
 
-import type { CmsPagePublishedV1Schema } from '@velo/cms-events';
 import { randomUUID } from 'node:crypto';
 import { sha256Hex, stableStringify } from '@velo/helpers';
+import { CmsPagePublishedV1Data } from '@velo/cms-events';
 import { RABBIT_CLIENT } from './rabbit.tokens';
 
 @Injectable()
@@ -64,7 +64,7 @@ export class PagesService {
   }
 
   /** Build and publish CmsPagePublished@v1; returns the emitted event */
-  async publishPage(id: string): Promise<CmsPagePublishedV1Schema> {
+  async publishPage(id: string): Promise<CmsPagePublishedV1Data> {
     const page = await this.pagesRepository.findOne({ where: { id } });
     if (!page) throw new NotFoundException(`Page with ID ${id} not found`);
 
@@ -92,7 +92,7 @@ export class PagesService {
     const eventId = randomUUID();
     const nowIso = new Date().toISOString();
 
-    const event: CmsPagePublishedV1Schema = {
+    const event: CmsPagePublishedV1Data = {
       type: 'CmsPagePublished@v1',
       eventId,
       name: payloadBase.name,

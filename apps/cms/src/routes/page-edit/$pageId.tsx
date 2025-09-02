@@ -9,7 +9,7 @@ import { healthcheck } from '../../api/handlers/healthcheck/healthcheck';
 import { isProbablyDeepEqual } from '../../helpers/isProbablyDeepEqual';
 import { pageQueryOptions } from '../../api/handlers/page/pageQueryOptions';
 import { puckConfig } from '@velo/puck-config';
-import { useSavePageDataMutation } from '../../api/handlers/savePageData/useSavePageDataMutation';
+import { useSavePageMutation } from '../../api/handlers/savePage/useSavePageMutation';
 import { useSuspenseQuery } from '@tanstack/react-query';
 
 export const Route = createFileRoute('/page-edit/$pageId')({
@@ -59,7 +59,7 @@ function PageEdit() {
 
   // save data
 
-  const savePageData = useSavePageDataMutation(pageId);
+  const savePageData = useSavePageMutation(pageId);
 
   // store the latest unsaved state
   const [unsavedData, setUnsavedData] = useState<Data | undefined>();

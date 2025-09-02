@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const EnvSchema = z.object({
+export const envSchema = z.object({
   // Compose
   COMPOSE_PROFILES: z.string().default('infra,dev,docs'),
   COMPOSE_PROJECT_NAME: z.string().default('velo'),
@@ -107,5 +107,3 @@ export const EnvSchema = z.object({
   STOREFRONT_WORKER_PORT: z.number().default(3007),
   NO_WATCH_STOREFRONT_WORKER: z.coerce.boolean().optional(),
 });
-
-export type Env = z.infer<typeof EnvSchema>;

@@ -22,13 +22,9 @@ const EventSchema = z
   })
   .strict();
 
-export const PublishPageResponseSchema = z
+export const publishPageResponseSchema = z
   .object({
     message: z.literal('Published'),
     event: EventSchema,
   })
   .strict();
-
-export type PublishPageResponseSchema = z.infer<
-  typeof PublishPageResponseSchema
->;

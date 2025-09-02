@@ -1,6 +1,6 @@
 import z from 'zod';
 
-export const RedirectSummarySchema = z
+export const redirectSummarySchema = z
   .object({
     id: z.string(),
     language: z.string(),
@@ -9,5 +9,3 @@ export const RedirectSummarySchema = z
     httpCode: z.number(),
   })
   .strict();
-
-export type RedirectSummarySchema = z.infer<typeof RedirectSummarySchema>;

@@ -1,6 +1,6 @@
-import { PageSchema } from './PageSchema';
 import { createPuckPage } from '@velo/puck-helpers';
 import { get } from '../../client/get';
+import { pageSchema } from './pageSchema';
 
 const getPage = async function (
   pathTemplate: string,
@@ -26,4 +26,4 @@ const getPage = async function (
 };
 
 export const page = (params: { pageId: string }) =>
-  getPage('/pages/:pageId', params).then((result) => PageSchema.parse(result));
+  getPage('/pages/:pageId', params).then((result) => pageSchema.parse(result));

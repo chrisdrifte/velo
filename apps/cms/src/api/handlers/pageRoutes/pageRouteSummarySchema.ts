@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const PageRouteSummarySchema = z
+export const pageRouteSummarySchema = z
   .object({
     id: z.uuid({ version: 'v4' }),
     language: z.string(),
@@ -8,5 +8,3 @@ export const PageRouteSummarySchema = z
     pageId: z.uuid({ version: 'v4' }),
   })
   .strict();
-
-export type PageRouteSummarySchema = z.infer<typeof PageRouteSummarySchema>;

@@ -1,6 +1,6 @@
 import { QueryClient, mutationOptions } from '@tanstack/react-query';
 
-import { PublishPageResponseSchema } from './PublishPageResponseSchema';
+import { PublishPageResponseData } from './PublishPageResponseData';
 import { pageKey } from '../../helpers/pageKey';
 import { publishPage } from './publishPage';
 
@@ -8,7 +8,7 @@ export const publishPageMutationOptions = (
   queryClient: QueryClient,
   params: { pageId: string },
 ) =>
-  mutationOptions<PublishPageResponseSchema, Error>({
+  mutationOptions<PublishPageResponseData, Error>({
     mutationKey: [...pageKey(params), 'publish'],
     mutationFn: () => publishPage({ pageId: params.pageId }),
 

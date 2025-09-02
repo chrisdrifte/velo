@@ -9,7 +9,7 @@ const monorepoRoot = path.resolve(here, '../../../../..');
 
 const paths = {
   monorepoRoot,
-  envSchemaPath: path.join(monorepoRoot, 'libs/env/src/lib/env.ts'),
+  envSchemaPath: path.join(monorepoRoot, 'libs/env/src/lib/envSchema.ts'),
 
   envProdLocal: path.join(monorepoRoot, '.env.production.local'),
   envDevLocal: path.join(monorepoRoot, '.env.dev.local'),
@@ -17,7 +17,7 @@ const paths = {
   envTypesDir: path.join(monorepoRoot, 'libs/env-types/src'),
   envTypesProcessDts: path.join(
     monorepoRoot,
-    'libs/env-types/src/__generated__/process.d.ts'
+    'libs/env-types/src/__generated__/process.d.ts',
   ),
 
   ghWorkflowsDir: path.join(monorepoRoot, '.github', 'workflows'),
@@ -25,7 +25,7 @@ const paths = {
     monorepoRoot,
     '.github',
     'workflows',
-    '_setup-env.yml'
+    '_setup-env.yml',
   ),
 
   cmsEnv: path.join(monorepoRoot, 'apps/cms/vite.env.gen.ts'),

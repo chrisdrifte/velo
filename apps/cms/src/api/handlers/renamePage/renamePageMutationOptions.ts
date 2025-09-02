@@ -1,7 +1,7 @@
 import { QueryClient, mutationOptions } from '@tanstack/react-query';
 
-import { PageSchema } from '../page/PageSchema';
-import { RenamePageSchema } from './RenamePageSchema';
+import { PageData } from '../page/PageData';
+import { RenamePageData } from './RenamePageData';
 import { pageKey } from '../../helpers/pageKey';
 import { renamePage } from './renamePage';
 
@@ -9,12 +9,7 @@ export const renamePageMutationOptions = (
   queryClient: QueryClient,
   params: { pageId: string },
 ) =>
-  mutationOptions<
-    PageSchema,
-    Error,
-    RenamePageSchema,
-    { previous?: PageSchema }
-  >({
+  mutationOptions<PageData, Error, RenamePageData, { previous?: PageData }>({
     mutationKey: [...pageKey(params), 'rename'],
     mutationFn: (vars) =>
       renamePage({ pageId: params.pageId, name: vars.name }),
@@ -23,10 +18,10 @@ export const renamePageMutationOptions = (
     onMutate: async (vars) => {
       await queryClient.cancelQueries({ queryKey: pageKey(params) });
 
-      const previous = queryClient.getQueryData<PageSchema>(pageKey(params));
+      const previous = queryClient.getQueryData<PageData>(pageKey(params));
 
       if (previous) {
-        queryClient.setQueryData<PageSchema>(pageKey(params), {
+        queryClient.setQueryData<PageData>(pageKey(params), {
           ...previous,
           name: vars.name,
         });
