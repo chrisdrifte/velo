@@ -108,7 +108,7 @@ jobs:
           done
 
       - name: Commit migration changes (if any)
-        uses: stefanzweifel/git-auto-commit-action@v5
+        uses: stefanzweifel/git-auto-commit-action@v6
         with:
           commit_message: 'chore(deps): apply Nx/Storybook migrations'
           branch: ${{ github.event.pull_request.head.ref }}
