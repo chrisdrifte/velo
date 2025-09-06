@@ -21,27 +21,20 @@ const pageCreateFormSchema = z.object({
 type PageCreateFormData = z.infer<typeof pageCreateFormSchema>;
 
 export function PageCreateForm() {
-  const createPage = useCreatePageMutation();
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-  const methods = useForm<PageCreateFormData>({
+  const form = useForm<PageCreateFormData>({
     resolver: zodResolver(pageCreateFormSchema),
     defaultValues: { name: '' },
     mode: 'onSubmit',
   });
 
-  const {
-    handleSubmit,
-    control,
-    formState: { errors },
-    reset,
-  } = methods;
-
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const createPage = useCreatePageMutation();
 
   const submit = async (data: PageCreateFormData) => {
     try {
       await createPage.mutateAsync({ name: data.name });
-      methods.reset();
+      form.reset();
       setIsDialogOpen(false);
     } catch (err) {
       console.error(err);
@@ -60,13 +53,13 @@ export function PageCreateForm() {
         <Dialog.Content ref={contentRef} className="max-w-100">
           <Dialog.Title className="pb-4">Create Page</Dialog.Title>
 
-          <FormProvider {...methods}>
-            <form onSubmit={handleSubmit(submit)}>
+          <FormProvider {...form}>
+            <form onSubmit={form.handleSubmit(submit)}>
               <ControlledTextField
                 label="Name"
                 name="name"
-                control={control}
-                error={errors.name?.message}
+                control={form.control}
+                error={form.formState.errors.name?.message}
               />
 
               {!!createPage.error && (
@@ -88,7 +81,8 @@ export function PageCreateForm() {
                 <CancelButton
                   onClick={(e) => {
                     e.preventDefault();
-                    reset();
+                    form.reset();
+                    createPage.reset();
                     setIsDialogOpen(false);
                   }}
                 />
