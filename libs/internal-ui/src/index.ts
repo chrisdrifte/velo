@@ -5,4 +5,6 @@ export * from './lib/Admin/AdminToast';
 export * from './lib/Buttons/CancelButton';
 export * from './lib/Buttons/SaveButton';
 
+export * from './lib/Controllers/ControlledSelect';
+export * from './lib/Controllers/ControlledSelectLanguage';
 export * from './lib/Controllers/ControlledTextField';

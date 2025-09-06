@@ -1,9 +1,10 @@
+import { CreatePageBody } from './CreatePageBody';
 import { create } from '../../client/create';
 import { createPageResponseSchema } from './createPageResponseSchema';
 
-export const createPage = ({ name }: { name: string }) =>
+export const createPage = (body: CreatePageBody) =>
   create(
     '/pages',
     {},
-    { name, data: { root: { props: { title: name } } } },
+    { name: body.name, data: { root: { props: { title: body.name } } } },
   ).then((result) => createPageResponseSchema.parse(result));

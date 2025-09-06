@@ -33,7 +33,7 @@ export function PageCreateForm() {
 
   const submit = async (data: PageCreateFormData) => {
     try {
-      await createPage.mutateAsync({ name: data.name });
+      await createPage.mutateAsync(data);
       form.reset();
       setIsDialogOpen(false);
     } catch (err) {
