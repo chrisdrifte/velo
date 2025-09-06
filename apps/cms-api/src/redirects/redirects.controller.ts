@@ -35,7 +35,7 @@ export class RedirectsController {
         value: {
           language: 'en',
           path: '/Old-About',
-          url: 'https://velobikes.example/about',
+          url: 'http://example.com/about',
           httpCode: 301,
         },
       },
@@ -44,7 +44,7 @@ export class RedirectsController {
         value: {
           language: 'fr',
           path: '/Promo',
-          url: 'https://velobikes.example/fr/promo?utm=1',
+          url: 'http://example.com/fr/promo?utm=1',
           httpCode: 302,
         },
       },
@@ -72,7 +72,7 @@ export class RedirectsController {
           path: { type: 'string', example: '/Old-About' },
           url: {
             oneOf: [
-              { type: 'string', example: 'https://dev.shopvelo.io:3000/promo' },
+              { type: 'string', example: 'https://example.com/promo' },
               { type: 'null' },
             ],
           },
@@ -96,7 +96,7 @@ export class RedirectsController {
   @ApiOkResponse({ type: ViewRedirectDto })
   @ApiNotFoundResponse({ description: 'Redirect not found' })
   async getById(
-    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
   ): Promise<ViewRedirectDto> {
     return this.service.findOneById(id);
   }
@@ -113,11 +113,11 @@ export class RedirectsController {
     examples: {
       changeUrl: {
         summary: 'Change target URL',
-        value: { url: 'https://velobikes.example/new-destination' },
+        value: { url: 'http://example.com/new-destination' },
       },
       movePathAndLang: {
         summary: 'Move the redirect',
-        value: { language: 'en-GB', path: '/Old-About-GB' },
+        value: { language: 'en', path: '/Old-About-GB' },
       },
     },
   })
@@ -125,7 +125,7 @@ export class RedirectsController {
   @ApiNotFoundResponse({ description: 'Redirect not found' })
   async update(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
-    @Body() body: UpdateRedirectDto
+    @Body() body: UpdateRedirectDto,
   ): Promise<ViewRedirectDto> {
     return this.service.update(id, body);
   }

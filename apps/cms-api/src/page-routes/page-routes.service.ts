@@ -15,6 +15,7 @@ import {
   getPgConstraint,
   PG_UNIQUE_VIOLATION,
 } from '@velo/pg-helpers';
+import { ViewRedirectDto } from '../redirects/dto/view-redirect.dto';
 
 @Injectable()
 export class PageRoutesService {
@@ -22,7 +23,7 @@ export class PageRoutesService {
     @InjectRepository(PageRoute)
     private readonly routesRepo: Repository<PageRoute>,
     @InjectRepository(Redirect)
-    private readonly redirectsRepo: Repository<Redirect>
+    private readonly redirectsRepo: Repository<Redirect>,
   ) {}
 
   private toViewDto(r: PageRoute): ViewPageRouteDto {
@@ -34,13 +35,23 @@ export class PageRoutesService {
     };
   }
 
+  private toRedirectViewDto(r: Redirect): ViewRedirectDto {
+    return {
+      id: r.id,
+      language: r.language,
+      path: r.path,
+      url: r.url,
+      httpCode: r.httpCode,
+    };
+  }
+
   async create(dto: CreatePageRouteDto): Promise<ViewPageRouteDto> {
     const clash = await this.redirectsRepo.findOne({
       where: { language: dto.language, path: dto.path },
     });
     if (clash) {
       throw new ConflictException(
-        'A redirect already exists for this language and path.'
+        'A redirect already exists for this language and path.',
       );
     }
 
@@ -59,7 +70,7 @@ export class PageRoutesService {
       if (code === PG_UNIQUE_VIOLATION) {
         if (constraint === 'uq_cms_page_routes_per_lang_page') {
           throw new ConflictException(
-            'A page route already exists for this language and path.'
+            'A page route already exists for this language and path.',
           );
         }
       }
@@ -105,7 +116,7 @@ export class PageRoutesService {
       });
       if (redirectClash) {
         throw new ConflictException(
-          'A redirect already exists for this language and path.'
+          'A redirect already exists for this language and path.',
         );
       }
       const routeClash = await this.routesRepo.findOne({
@@ -113,7 +124,7 @@ export class PageRoutesService {
       });
       if (routeClash && routeClash.id !== id) {
         throw new ConflictException(
-          'A page route already exists for this language and path.'
+          'A page route already exists for this language and path.',
         );
       }
     }
@@ -134,10 +145,59 @@ export class PageRoutesService {
         constraint === 'uq_cms_page_routes_lang_path'
       ) {
         throw new ConflictException(
-          'A page route already exists for this language and path.'
+          'A page route already exists for this language and path.',
         );
       }
       throw err;
     }
+  }
+
+  /** NEW: delete route + create 301 redirect in a single transaction */
+  async deleteWithRedirect(id: string, url: string): Promise<ViewRedirectDto> {
+    return this.routesRepo.manager.transaction(async (em) => {
+      const routesRepo = em.getRepository(PageRoute);
+      const redirectsRepo = em.getRepository(Redirect);
+
+      const route = await routesRepo.findOne({ where: { id } });
+      if (!route) {
+        throw new NotFoundException(`Page route with ID ${id} not found`);
+      }
+
+      // Prevent duplicate redirect at same lang+path
+      const existingRedirect = await redirectsRepo.findOne({
+        where: { language: route.language, path: route.path },
+      });
+      if (existingRedirect) {
+        throw new ConflictException(
+          'A redirect already exists for this language and path.',
+        );
+      }
+
+      // Create permanent redirect first, then delete the route
+      const redirect = redirectsRepo.create({
+        language: route.language,
+        path: route.path,
+        url,
+        httpCode: 301, // permanent
+      });
+
+      try {
+        const savedRedirect = await redirectsRepo.save(redirect);
+        await routesRepo.delete(id);
+        return this.toRedirectViewDto(savedRedirect);
+      } catch (err: unknown) {
+        const code = getPgCode(err);
+        const constraint = getPgConstraint(err);
+        if (
+          code === PG_UNIQUE_VIOLATION &&
+          constraint === 'uq_cms_redirects_lang_path'
+        ) {
+          throw new ConflictException(
+            'A redirect already exists for this language and path.',
+          );
+        }
+        throw err;
+      }
+    });
   }
 }

@@ -42,14 +42,14 @@ export class PagesController {
   }
 
   @Get('resolve')
-  @ApiQuery({ name: 'language', example: 'en-GB' })
+  @ApiQuery({ name: 'language', example: 'en' })
   @ApiQuery({ name: 'path', example: '/About' })
   resolve(@Query('language') language: string, @Query('path') path: string) {
     return this.pagesService.resolveLatest(language, path);
   }
 
   @Get('sitemap/:language')
-  @ApiParam({ name: 'language', example: 'en-GB' })
+  @ApiParam({ name: 'language', example: 'en' })
   sitemap(@Param('language') language: string) {
     return this.pagesService.list(language);
   }

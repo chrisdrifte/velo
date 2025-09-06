@@ -52,7 +52,7 @@ async function makeEvent(
       root: {},
     },
     routes: [
-      { language: 'en-GB', path: '/About' },
+      { language: 'en', path: '/About' },
       { language: 'de-DE', path: '/Über/Uns' },
     ],
     publishedAt: '2025-08-12T16:45:00Z',

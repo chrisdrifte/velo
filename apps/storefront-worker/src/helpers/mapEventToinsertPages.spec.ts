@@ -20,8 +20,8 @@ describe('mapEventToInsertPages', () => {
       root: {},
     };
     const routes = [
-      { language: 'en-GB', path: 'About' }, // no leading slash -> normalize
-      { language: 'en-GB', path: '/About' }, // duplicate -> dedupe
+      { language: 'en', path: 'About' }, // no leading slash -> normalize
+      { language: 'en', path: '/About' }, // duplicate -> dedupe
       { language: 'de-DE', path: '/Über//Uns' }, // collapse double slash
       { language: 'xx_??', path: '/invalid' }, // invalid language -> filtered out
     ];
@@ -47,10 +47,10 @@ describe('mapEventToInsertPages', () => {
     expect(dto.eventId).toBe(eventId);
     expect(dto.occurredAt).toBe(occurredAt);
 
-    // rows: en-GB:/About (deduped), de-DE:/Über/Uns (normalized)
+    // rows: en:/About (deduped), de-DE:/Über/Uns (normalized)
     expect(dto.rows).toHaveLength(2);
 
-    const en = dto.rows.find((r) => r.language === 'en-GB');
+    const en = dto.rows.find((r) => r.language === 'en');
     const de = dto.rows.find((r) => r.language === 'de-DE');
 
     expect(en).toBeTruthy();

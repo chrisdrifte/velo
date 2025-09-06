@@ -67,7 +67,7 @@ function IsPlainObject() {
 }
 
 export class InsertRowDto {
-  @ApiProperty({ example: 'en-GB' })
+  @ApiProperty({ example: 'en' })
   @IsString()
   @IsLanguage()
   language!: string;

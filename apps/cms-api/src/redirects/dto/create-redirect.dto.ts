@@ -40,7 +40,7 @@ function IsPathWithLeadingSlash() {
 }
 
 export class CreateRedirectDto {
-  @ApiProperty({ example: 'en-GB' })
+  @ApiProperty({ example: 'en' })
   @IsString()
   @IsLanguage()
   language!: string;
@@ -50,7 +50,7 @@ export class CreateRedirectDto {
   @IsPathWithLeadingSlash()
   path!: string;
 
-  @ApiProperty({ example: 'https://velobikes.example/promo?utm=1' })
+  @ApiProperty({ example: 'https://example.com/promo?utm=1' })
   @IsString()
   url!: string;
 

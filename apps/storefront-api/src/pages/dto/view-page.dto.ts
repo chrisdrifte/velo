@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 export class ViewPageDto {
-  @ApiProperty({ example: 'en-GB' })
+  @ApiProperty({ example: 'en' })
   language!: string;
 
   @ApiProperty({ example: '/About' })

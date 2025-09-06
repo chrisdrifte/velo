@@ -41,7 +41,7 @@ function IsPathWithLeadingSlashOptional() {
 }
 
 export class UpdateRedirectDto {
-  @ApiPropertyOptional({ example: 'en-GB' })
+  @ApiPropertyOptional({ example: 'en' })
   @IsOptional()
   @IsString()
   @IsLanguageOptional()
@@ -53,7 +53,7 @@ export class UpdateRedirectDto {
   @IsPathWithLeadingSlashOptional()
   path?: string;
 
-  @ApiPropertyOptional({ example: 'https://velobikes.example/promo?utm=1' })
+  @ApiPropertyOptional({ example: 'https://example.com/promo?utm=1' })
   @IsOptional()
   @IsString()
   url?: string;
