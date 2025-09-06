@@ -1,7 +1,7 @@
 import { Box, Container, Flex, Table } from '@radix-ui/themes';
 
 import { FileIcon } from '@radix-ui/react-icons';
-import { PageCreateButton } from '../components/PageCreateButton';
+import { PageCreateForm } from './PageCreateDialog';
 import { PageEditButton } from './PageEditButton';
 import { PagePreviewButton } from '../components/PagePreviewButton';
 import { TableTitle } from './TableTitle';
@@ -27,7 +27,7 @@ export function PagesTable() {
             <Table.Row>
               <Table.ColumnHeaderCell>Name</Table.ColumnHeaderCell>
               <Table.ColumnHeaderCell justify="end">
-                <PageCreateButton />
+                <PageCreateForm />
               </Table.ColumnHeaderCell>
             </Table.Row>
           </Table.Header>

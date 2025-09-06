@@ -3,15 +3,6 @@
     "Carousel": {
       "prev": "Previous",
       "next": "Next"
-    },
-    "LanguageSelect": {
-      "label": "Language",
-      "en": "English",
-      "es": "Spanish"
-    },
-    "Slider": {
-      "prev": "Previous",
-      "next": "Next"
     }
   }
 }

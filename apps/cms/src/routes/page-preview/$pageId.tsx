@@ -20,9 +20,6 @@ function PagePreview() {
   const { pageId } = Route.useParams();
   const { data: page } = useSuspenseQuery(pageQueryOptions({ pageId }));
 
-
-  
-
   return (
     <main>
       <Header />

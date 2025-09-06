@@ -59,7 +59,7 @@ function PageEdit() {
 
   // save data
 
-  const savePageData = useSavePageMutation(pageId);
+  const savePage = useSavePageMutation(pageId);
 
   // store the latest unsaved state
   const [unsavedData, setUnsavedData] = useState<Data | undefined>();
@@ -89,7 +89,7 @@ function PageEdit() {
   const handleSavePageData = async (data: Data) => {
     setSaveState('saving');
     try {
-      await savePageData.mutateAsync({ data });
+      await savePage.mutateAsync({ data });
     } catch (err) {
       setSaveState('error');
       return;

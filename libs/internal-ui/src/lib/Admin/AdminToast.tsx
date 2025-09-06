@@ -20,76 +20,65 @@ export type AdminToastProps = {
 export function AdminToast({
   children,
   variant = 'default',
-  duration = 4000,
   title,
   isOpen = false,
   onIsOpenChange = noop,
 }: React.PropsWithChildren<AdminToastProps>) {
   const getDynamicProps = (): {
-    label: string;
     color: Callout.RootProps['color'];
     icon: React.ReactNode;
   } => {
     switch (variant) {
       case 'default':
         return {
-          label: 'Notification',
           color: 'gray',
           icon: <InfoCircledIcon />,
         };
 
       case 'info':
         return {
-          label: 'Notification',
           color: 'blue',
           icon: <InfoCircledIcon />,
         };
 
       case 'warning':
         return {
-          label: 'Warning',
           color: 'orange',
           icon: <ExclamationTriangleIcon />,
         };
 
       case 'error':
         return {
-          label: 'Error',
           color: 'red',
           icon: <ExclamationTriangleIcon />,
         };
 
       case 'success':
         return {
-          label: 'Notification',
           color: 'green',
           icon: <CheckCircledIcon />,
         };
     }
   };
 
-  const { label, color, icon } = getDynamicProps();
+  const { color, icon } = getDynamicProps();
 
   return (
-    <Toast.Provider label={label} duration={duration}>
-      <Toast.Root
-        open={isOpen}
-        onOpenChange={onIsOpenChange}
-        className="z-[100] translate-x-(--radix-toast-swipe-move-x)"
-      >
-        <Callout.Root color={color}>
-          <Callout.Icon>{icon}</Callout.Icon>
+    <Toast.Root
+      open={isOpen}
+      onOpenChange={onIsOpenChange}
+      className="z-[100] translate-x-(--radix-toast-swipe-move-x) bg-white"
+    >
+      <Callout.Root color={color} variant="surface">
+        <Callout.Icon>{icon}</Callout.Icon>
 
-          <Callout.Text>
-            <Toast.Title className="font-bold">{title}</Toast.Title>
-            <Toast.Description>{children}</Toast.Description>
-          </Callout.Text>
-        </Callout.Root>
+        <Callout.Text>
+          <Toast.Title className="font-bold">{title}</Toast.Title>
+          <Toast.Description>{children}</Toast.Description>
+        </Callout.Text>
+      </Callout.Root>
 
-        <Toast.Close aria-label="Close" />
-      </Toast.Root>
-
-      <Toast.Viewport className="fixed bottom-4 right-4 w-[360px] max-w-[calc(100vw-2rem)] outline-none z-[100]" />
-    </Toast.Provider>
+      <Toast.Close aria-label="Close" />
+    </Toast.Root>
   );
 }

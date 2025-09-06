@@ -99,6 +99,7 @@
   ],
   "packageManager": "npm@10.8.2",
   "dependencies": {
+    "@hookform/resolvers": "^5.2.1",
     "@measured/puck": "^0.20.1",
     "@nestjs/cache-manager": "^3.0.1",
     "@nestjs/common": "^11.1.6",
@@ -129,6 +130,7 @@
     "react": "19.1.1",
     "react-cookie": "^8.0.1",
     "react-dom": "19.1.1",
+    "react-hook-form": "^7.62.0",
     "redis": "^4.7.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",

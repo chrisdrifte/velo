@@ -56,10 +56,13 @@
       "path": "../../libs/internal-layouts/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/env/tsconfig.lib.json"
+      "path": "../../libs/internal-ui/tsconfig.lib.json"
     },
     {
       "path": "../../libs/puck-helpers/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/env/tsconfig.lib.json"
     }
   ]
 }
