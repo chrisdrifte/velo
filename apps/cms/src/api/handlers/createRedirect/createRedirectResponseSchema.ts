@@ -6,6 +6,6 @@ export const createRedirectResponseSchema = z
     language: z.string(),
     path: z.string(),
     url: z.string(),
-    httpCode: z.number(),
+    httpCode: z.union([z.literal(301), z.literal(302)]),
   })
   .strict();
