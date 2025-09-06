@@ -6,19 +6,25 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Delete,
+  Query,
 } from '@nestjs/common';
 import {
   ApiBody,
+  ApiConflictResponse,
   ApiCreatedResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiParam,
+  ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
 import { RedirectsService } from './redirects.service';
 import { CreateRedirectDto } from './dto/create-redirect.dto';
 import { UpdateRedirectDto } from './dto/update-redirect.dto';
 import { ViewRedirectDto } from './dto/view-redirect.dto';
+import { DeleteRedirectQueryDto } from './dto/delete-redirect.query.dto';
+import { ViewPageRouteDto } from '../page-routes/dto/view-page-route.dto';
 
 @ApiTags('Redirects')
 @Controller('redirects')
@@ -128,5 +134,36 @@ export class RedirectsController {
     @Body() body: UpdateRedirectDto,
   ): Promise<ViewRedirectDto> {
     return this.service.update(id, body);
+  }
+
+  /** NEW: delete redirect + create page route (requires ?pageId=) */
+  @Delete(':id')
+  @ApiParam({
+    name: 'id',
+    example: 'e78e0c5a-1869-4d3b-9918-365c5652d3ed',
+    schema: { type: 'string', format: 'uuid' },
+  })
+  @ApiQuery({
+    name: 'pageId',
+    required: true,
+    description: 'Target page ID (UUID v4) that the route will point to',
+    schema: { type: 'string', format: 'uuid' },
+    example: '11111111-1111-4111-8111-111111111111',
+  })
+  @ApiOkResponse({
+    description:
+      'Redirect removed and a page route was created for the same language + path.',
+    type: ViewPageRouteDto,
+  })
+  @ApiNotFoundResponse({ description: 'Redirect not found' })
+  @ApiConflictResponse({
+    description:
+      'A page route already exists for this language and path, or for this page in the same language.',
+  })
+  async deleteWithRoute(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Query() query: DeleteRedirectQueryDto,
+  ): Promise<ViewPageRouteDto> {
+    return this.service.deleteWithRoute(id, query.pageId);
   }
 }

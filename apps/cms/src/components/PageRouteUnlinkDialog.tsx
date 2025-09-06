@@ -16,7 +16,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 const pageRouteUnlinkFormSchema = z.object({
   id: z.uuidv4(),
-  url: z.string(),
+  url: z.string().min(1, 'Required'),
 });
 
 type PageRouteUnlinkFormData = z.infer<typeof pageRouteUnlinkFormSchema>;
@@ -64,7 +64,7 @@ export function PageRouteUnlinkDialog({
         </Dialog.Trigger>
 
         <Dialog.Content ref={contentRef} className="max-w-100">
-          <Dialog.Title className="pb-4">Remove Page Route</Dialog.Title>
+          <Dialog.Title className="pb-4">Unlink Page Route</Dialog.Title>
 
           <FormProvider {...form}>
             <form
@@ -96,7 +96,7 @@ export function PageRouteUnlinkDialog({
               </Box>
 
               <ControlledTextField
-                label="Will be redirected to"
+                label="Redirect to"
                 name="url"
                 control={form.control}
                 error={form.formState.errors.url?.message}
@@ -128,7 +128,7 @@ export function PageRouteUnlinkDialog({
         <Portal container={document.body}>
           <AdminToast
             variant="success"
-            title="Page route removeed successfully"
+            title="Page route unlinked successfully"
             isOpen
             onIsOpenChange={(isOpen) => !isOpen && removePageRoute.reset()}
           />
