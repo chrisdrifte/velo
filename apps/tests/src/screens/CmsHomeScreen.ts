@@ -47,12 +47,22 @@ export class CmsHomeScreen {
     await btn.click();
   }
 
+  async clickEditRedirectButtonFor(path: string) {
+    await this.waitForText(path);
+    const btn = await getAssociatedButton(this.page, 'Edit Redirect', path);
+    await btn.click();
+  }
+
   async waitForCreatePageDialog() {
     await this.waitForText('Create Page');
   }
 
   async waitForCreateRedirectDialog() {
     await this.waitForText('Create Redirect');
+  }
+
+  async waitForEditRedirectDialog() {
+    await this.waitForText('Edit Redirect');
   }
 
   async updatePageNameField(newContent: string) {
@@ -109,6 +119,12 @@ export class CmsHomeScreen {
   async clickCreateRedirectDialogSaveButton() {
     await this.waitForText('Redirects');
     const btn = await getAssociatedButton(this.page, 'Save', 'Create Redirect');
+    await btn.click();
+  }
+
+  async clickEditRedirectDialogSaveButton() {
+    await this.waitForText('Redirects');
+    const btn = await getAssociatedButton(this.page, 'Save', 'Edit Redirect');
     await btn.click();
   }
 }
