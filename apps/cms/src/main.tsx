@@ -36,6 +36,6 @@ if (rootElement && !rootElement.innerHTML) {
           <RouterProvider router={router} />
         </Suspense>
       </QueryClientProvider>
-    </StrictMode>
+    </StrictMode>,
   );
 }

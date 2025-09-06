@@ -3,6 +3,6 @@ import { pages } from './pages';
 import { queryOptions } from '@tanstack/react-query';
 
 export const pagesQueryOptions = queryOptions({
-  queryKey: pageKey(),
+  queryKey: [...pageKey(), 'list'],
   queryFn: () => pages(),
 });
