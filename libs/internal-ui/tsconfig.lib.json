@@ -47,6 +47,9 @@
   "include": ["src/**/*.js", "src/**/*.jsx", "src/**/*.ts", "src/**/*.tsx"],
   "references": [
     {
+      "path": "../i18n/tsconfig.lib.json"
+    },
+    {
       "path": "../helpers/tsconfig.lib.json"
     }
   ]
