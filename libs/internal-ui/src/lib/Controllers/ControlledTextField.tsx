@@ -5,6 +5,7 @@ export type ControlledTextFieldProps = {
   label: string;
   name: string;
   control: NonNullable<ControllerProps<any>['control']>;
+  disabled?: boolean;
   error?: React.ReactNode;
 };
 
@@ -12,6 +13,7 @@ export function ControlledTextField({
   label,
   name,
   control,
+  disabled = false,
   error,
 }: ControlledTextFieldProps) {
   return (
@@ -29,6 +31,7 @@ export function ControlledTextField({
             onChange={field.onChange}
             onBlur={field.onBlur}
             name={field.name}
+            disabled={disabled}
           />
         )}
       />

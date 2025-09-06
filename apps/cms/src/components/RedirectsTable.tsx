@@ -1,8 +1,8 @@
 import { Box, Container, Flex, Table } from '@radix-ui/themes';
 
 import { ArrowTopRightIcon } from '@radix-ui/react-icons';
-import { EditButton } from './EditButton';
 import { RedirectCreateForm } from './RedirectCreateDialog';
+import { RedirectEditForm } from './RedirectEditDialog';
 import { TableTitle } from './TableTitle';
 import { redirectsQueryOptions } from '../api/handlers/redirects/redirectsQueryOptions';
 import { useSuspenseQuery } from '@tanstack/react-query';
@@ -45,7 +45,13 @@ export function RedirectsTable() {
 
                   <Table.Cell justify="end">
                     <Flex gap="2" justify="end">
-                      <EditButton />
+                      <RedirectEditForm
+                        redirectId={redirect.id}
+                        language={redirect.language}
+                        path={redirect.path}
+                        url={redirect.url}
+                        httpCode={redirect.httpCode}
+                      />
                     </Flex>
                   </Table.Cell>
                 </Table.Row>

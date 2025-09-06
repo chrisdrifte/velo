@@ -24,7 +24,7 @@ export function ControlledSelect<T extends string | number>({
   control,
   options,
   placeholder = 'Select…',
-  disabled,
+  disabled = false,
   error,
 }: ControlledSelectProps<T>) {
   return (

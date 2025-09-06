@@ -1,12 +1,12 @@
 import { QueryClient, mutationOptions } from '@tanstack/react-query';
 
-import { CreateRedirectBody } from './CreateRedirectBody';
+import { CreateRedirectData } from './CreateRedirectData';
 import { CreateRedirectResponseData } from './CreateRedirectResponseData';
 import { createRedirect } from './createRedirect';
 import { redirectKey } from '../../helpers/redirectKey';
 
 export const createRedirectMutationOptions = (queryClient: QueryClient) =>
-  mutationOptions<CreateRedirectResponseData, Error, CreateRedirectBody>({
+  mutationOptions<CreateRedirectResponseData, Error, CreateRedirectData>({
     mutationKey: [...redirectKey(), 'create'],
     mutationFn: createRedirect,
 

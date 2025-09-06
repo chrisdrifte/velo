@@ -1,8 +1,8 @@
-import { CreatePageBody } from './CreatePageBody';
+import { CreatePageData } from './CreatePageData';
 import { create } from '../../client/create';
 import { createPageResponseSchema } from './createPageResponseSchema';
 
-export const createPage = (body: CreatePageBody) =>
+export const createPage = (body: CreatePageData) =>
   create(
     '/pages',
     {},
