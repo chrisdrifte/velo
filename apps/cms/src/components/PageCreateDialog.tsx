@@ -2,13 +2,13 @@ import {
   AdminToast,
   CancelButton,
   ControlledTextField,
+  ErrorCallout,
   SaveButton,
 } from '@velo/internal-ui';
-import { Callout, Dialog, Flex, Portal, Text } from '@radix-ui/themes';
+import { Dialog, Flex, Portal } from '@radix-ui/themes';
 import { FormProvider, useForm } from 'react-hook-form';
 import { useRef, useState } from 'react';
 
-import { ExclamationTriangleIcon } from '@radix-ui/react-icons';
 import { PageCreateButton } from './PageCreateButton';
 import { useCreatePageMutation } from '../api/handlers/createPage/useCreatePageMutation';
 import z from 'zod';
@@ -63,18 +63,9 @@ export function PageCreateDialog() {
               />
 
               {!!createPage.error && (
-                <Callout.Root color="red" className="my-4">
-                  <Callout.Icon>
-                    <ExclamationTriangleIcon />
-                  </Callout.Icon>
-
-                  <Callout.Text>
-                    <Text className="font-bold block">
-                      Could not create page
-                    </Text>
-                    <Text>{createPage.error.message}</Text>
-                  </Callout.Text>
-                </Callout.Root>
+                <ErrorCallout title="Could not create page">
+                  {createPage.error.message}
+                </ErrorCallout>
               )}
 
               <Flex gap="3" mt="4" justify="end">

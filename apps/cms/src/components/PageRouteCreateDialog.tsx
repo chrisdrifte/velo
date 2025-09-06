@@ -3,15 +3,15 @@ import {
   CancelButton,
   ControlledSelectLanguage,
   ControlledTextField,
+  ErrorCallout,
   SaveButton,
 } from '@velo/internal-ui';
-import { Callout, Dialog, Flex, Portal, Text } from '@radix-ui/themes';
+import { Dialog, Flex, Portal } from '@radix-ui/themes';
 import { FormProvider, useForm } from 'react-hook-form';
 import { useRef, useState } from 'react';
 
 import { ControlledSelectPage } from './ControlledSelectPage';
 import { CreateButton } from './CreateButton';
-import { ExclamationTriangleIcon } from '@radix-ui/react-icons';
 import { useCreatePageRouteMutation } from '../api/handlers/createPageRoute/useCreatePageRouteMutation';
 import z from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -80,18 +80,9 @@ export function PageRouteCreateDialog() {
               />
 
               {!!createPageRoute.error && (
-                <Callout.Root color="red" className="my-4">
-                  <Callout.Icon>
-                    <ExclamationTriangleIcon />
-                  </Callout.Icon>
-
-                  <Callout.Text>
-                    <Text className="font-bold block">
-                      Could not create page route
-                    </Text>
-                    <Text>{createPageRoute.error.message}</Text>
-                  </Callout.Text>
-                </Callout.Root>
+                <ErrorCallout title="Could not create page route">
+                  {createPageRoute.error.message}
+                </ErrorCallout>
               )}
 
               <Flex gap="3" mt="4" justify="end">

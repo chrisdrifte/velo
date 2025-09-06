@@ -3,14 +3,14 @@ import {
   CancelButton,
   ControlledSelect,
   ControlledTextField,
+  ErrorCallout,
   SaveButton,
 } from '@velo/internal-ui';
-import { Box, Callout, Dialog, Flex, Portal, Text } from '@radix-ui/themes';
+import { Box, Dialog, Flex, Portal, Text } from '@radix-ui/themes';
 import { FormProvider, useForm } from 'react-hook-form';
 import { useRef, useState } from 'react';
 
 import { EditButton } from './EditButton';
-import { ExclamationTriangleIcon } from '@radix-ui/react-icons';
 import { useEditRedirectMutation } from '../api/handlers/editRedirect/useEditRedirectMutation';
 import z from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -121,18 +121,9 @@ export function RedirectEditDialog({
               />
 
               {!!editRedirect.error && (
-                <Callout.Root color="red" className="my-4">
-                  <Callout.Icon>
-                    <ExclamationTriangleIcon />
-                  </Callout.Icon>
-
-                  <Callout.Text>
-                    <Text className="font-bold block">
-                      Could not edit redirect
-                    </Text>
-                    <Text>{editRedirect.error.message}</Text>
-                  </Callout.Text>
-                </Callout.Root>
+                <ErrorCallout title="Could not edit redirect">
+                  {editRedirect.error.message}
+                </ErrorCallout>
               )}
 
               <Flex gap="3" mt="4" justify="end">

@@ -8,3 +8,5 @@ export * from './lib/Buttons/SaveButton';
 export * from './lib/Controllers/ControlledSelect';
 export * from './lib/Controllers/ControlledSelectLanguage';
 export * from './lib/Controllers/ControlledTextField';
+
+export * from './lib/Errors/ErrorCallout';

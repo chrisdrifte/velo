@@ -1,11 +1,15 @@
-import { AdminToast, CancelButton, SaveButton } from '@velo/internal-ui';
-import { Box, Callout, Dialog, Flex, Portal, Text } from '@radix-ui/themes';
+import {
+  AdminToast,
+  CancelButton,
+  ErrorCallout,
+  SaveButton,
+} from '@velo/internal-ui';
+import { Box, Dialog, Flex, Portal, Text } from '@radix-ui/themes';
 import { FormProvider, useForm } from 'react-hook-form';
 import { useRef, useState } from 'react';
 
 import { ControlledSelectPage } from './ControlledSelectPage';
 import { EditButton } from './EditButton';
-import { ExclamationTriangleIcon } from '@radix-ui/react-icons';
 import { useEditPageRouteMutation } from '../api/handlers/editPageRoute/useEditPageRouteMutation';
 import z from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -89,18 +93,9 @@ export function PageRouteEditDialog({
               />
 
               {!!editPageRoute.error && (
-                <Callout.Root color="red" className="my-4">
-                  <Callout.Icon>
-                    <ExclamationTriangleIcon />
-                  </Callout.Icon>
-
-                  <Callout.Text>
-                    <Text className="font-bold block">
-                      Could not edit page route
-                    </Text>
-                    <Text>{editPageRoute.error.message}</Text>
-                  </Callout.Text>
-                </Callout.Root>
+                <ErrorCallout title="Could not edit page route">
+                  {editPageRoute.error.message}
+                </ErrorCallout>
               )}
 
               <Flex gap="3" mt="4" justify="end">
