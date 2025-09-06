@@ -1,6 +1,6 @@
 import z from 'zod';
 
-export const removePageRouteResponseSchema = z
+export const unlinkPageRouteResponseSchema = z
   .object({
     id: z.uuidv4(),
     language: z.string(),

@@ -10,41 +10,41 @@ import { FormProvider, useForm } from 'react-hook-form';
 import { useRef, useState } from 'react';
 
 import { UnlinkButton } from './UnlinkButton';
-import { useRemovePageRouteMutation } from '../api/handlers/removePageRoute/useRemovePageRouteMutation';
+import { useUnlinkPageRouteMutation } from '../api/handlers/unlinkPageRoute/useUnlinkPageRouteMutation';
 import z from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 
-const pageRouteRemoveFormSchema = z.object({
+const pageRouteUnlinkFormSchema = z.object({
   id: z.uuidv4(),
   url: z.string(),
 });
 
-type PageRouteRemoveFormData = z.infer<typeof pageRouteRemoveFormSchema>;
+type PageRouteUnlinkFormData = z.infer<typeof pageRouteUnlinkFormSchema>;
 
-type PageRouteRemoveFormProps = {
+type PageRouteUnlinkFormProps = {
   pageRouteId: string;
   language: string;
   path: string;
   pageName: string;
 };
 
-export function PageRouteRemoveDialog({
+export function PageRouteUnlinkDialog({
   pageRouteId,
   language,
   path,
   pageName,
-}: PageRouteRemoveFormProps) {
+}: PageRouteUnlinkFormProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-  const form = useForm<PageRouteRemoveFormData>({
-    resolver: zodResolver(pageRouteRemoveFormSchema),
+  const form = useForm<PageRouteUnlinkFormData>({
+    resolver: zodResolver(pageRouteUnlinkFormSchema),
     defaultValues: { id: pageRouteId, url: '' },
     mode: 'onSubmit',
   });
 
-  const removePageRoute = useRemovePageRouteMutation();
+  const removePageRoute = useUnlinkPageRouteMutation();
 
-  const submit = async (data: PageRouteRemoveFormData) => {
+  const submit = async (data: PageRouteUnlinkFormData) => {
     try {
       await removePageRoute.mutateAsync(data);
       form.reset();
@@ -60,7 +60,7 @@ export function PageRouteRemoveDialog({
     <>
       <Dialog.Root open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <Dialog.Trigger>
-          <UnlinkButton label="Remove Page Route" />
+          <UnlinkButton label="Unlink Page Route" />
         </Dialog.Trigger>
 
         <Dialog.Content ref={contentRef} className="max-w-100">

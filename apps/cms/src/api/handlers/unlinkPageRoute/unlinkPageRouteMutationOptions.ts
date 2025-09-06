@@ -1,15 +1,15 @@
 import { QueryClient, mutationOptions } from '@tanstack/react-query';
 
-import { RemovePageRouteData } from './RemovePageRouteData';
-import { RemovePageRouteResponseData } from './RemovePageRouteResponseData';
+import { UnlinkPageRouteData } from './UnlinkPageRouteData';
+import { UnlinkPageRouteResponseData } from './UnlinkPageRouteResponseData';
 import { pageRouteKey } from '../../helpers/pageRouteKey';
 import { redirectKey } from '../../helpers/redirectKey';
-import { removePageRoute } from './removePageRoute';
+import { unlinkPageRoute } from './unlinkPageRoute';
 
-export const removePageRouteMutationOptions = (queryClient: QueryClient) =>
-  mutationOptions<RemovePageRouteResponseData, Error, RemovePageRouteData>({
+export const unlinkPageRouteMutationOptions = (queryClient: QueryClient) =>
+  mutationOptions<UnlinkPageRouteResponseData, Error, UnlinkPageRouteData>({
     mutationKey: [...pageRouteKey(), 'remove'],
-    mutationFn: removePageRoute,
+    mutationFn: unlinkPageRoute,
 
     onSuccess: (data) => {
       queryClient.setQueryData(redirectKey({ redirectId: data.id }), data);
