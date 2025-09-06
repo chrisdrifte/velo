@@ -9,7 +9,13 @@ export type PageCreateButtonProps = Omit<
 
 export function PageCreateButton(props: PageCreateButtonProps) {
   return (
-    <Button color="green" size="2" aria-label="New" title="New" {...props}>
+    <Button
+      color="green"
+      size="2"
+      aria-label="Create Page"
+      title="Create Page"
+      {...props}
+    >
       <FilePlusIcon />
     </Button>
   );

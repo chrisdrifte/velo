@@ -1,9 +1,42 @@
 import type { Locator, Page } from '@playwright/test';
 
+/**
+ * Find the button whose accessible name equals `clickableText` that is most
+ * closely *associated* (by DOM proximity) with the given surrounding text
+ * `withinText`.
+ *
+ * This intentionally avoids relying on IDs, `for`/`aria-labelledby`, or a
+ * specific HTML structure. Association is computed purely from the DOM tree:
+ *
+ * How it works
+ * ------------
+ * 1) Candidates: query all elements exposed with role="button" whose accessible
+ *    name equals `clickableText` (`page.getByRole('button', { name: clickableText })`).
+ * 2) Context anchors: traverse all text nodes in `document.body`; for each, take
+ *    its parent element if it is visible *and* the text node’s content (with
+ *    collapsed whitespace) is an exact string match to `withinText`.
+ * 3) Scoring: for each visible candidate, compute the depth (from the root) of
+ *    the Lowest Common Ancestor (LCA) between the candidate and each context
+ *    anchor; the candidate’s score is the maximum such depth. A deeper LCA
+ *    means the button and text live under a tighter shared container, i.e.,
+ *    they are more likely to be associated. Invisible candidates or the absence
+ *    of any matching context anchors yield a score of -1.
+ * 4) Selection: return the candidate with the highest score; throw if no
+ *    candidate can be associated.
+ *
+ * Notes
+ * -----
+ * - Visibility checks ensure we only consider rendered elements (non-zero size,
+ *   not `display:none` / `visibility:hidden`).
+ * - The comparison normalizes the DOM text (collapses whitespace) but does not
+ *   alter `withinText`; supply the exact string you expect to see.
+ * - This is proximity-based only; it does not use semantics beyond the role and
+ *   accessible name for the clickable itself.
+ */
 export async function getAssociatedButton(
   page: Page,
   clickableText: string,
-  withinText: string
+  withinText: string,
 ): Promise<Locator> {
   const candidates: Locator = page.getByRole('button', { name: clickableText });
   const count = await candidates.count();
@@ -101,7 +134,7 @@ export async function getAssociatedButton(
 
   if (bestIndex < 0) {
     throw new Error(
-      `Could not associate "${clickableText}" with "${withinText}" using text-only proximity.`
+      `Could not associate "${clickableText}" with "${withinText}" using text-only proximity.`,
     );
   }
 
