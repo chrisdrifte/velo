@@ -61,7 +61,18 @@ export class CmsHomeScreen {
   }
 
   async updateRedirectLanguageField(newContent: string) {
-    console.log(newContent);
+    const label = 'Language';
+    const optionLabel = newContent.toUpperCase();
+
+    const combobox = this.page.getByRole('combobox', { name: label });
+    if (await combobox.count()) {
+      await combobox.click();
+    } else {
+      await this.page.getByRole('button', { name: label }).click();
+    }
+
+    await this.page.getByRole('listbox').waitFor({ state: 'visible' });
+    await this.page.getByRole('option', { name: optionLabel }).click();
   }
 
   async updateRedirectToField(newContent: string) {
@@ -75,7 +86,18 @@ export class CmsHomeScreen {
   }
 
   async updateRedirectTypeField(newContent: number) {
-    console.log(newContent);
+    const label = 'Type';
+    const optionLabel = String(newContent);
+
+    const combobox = this.page.getByRole('combobox', { name: label });
+    if (await combobox.count()) {
+      await combobox.click();
+    } else {
+      await this.page.getByRole('button', { name: label }).click();
+    }
+
+    await this.page.getByRole('listbox').waitFor({ state: 'visible' });
+    await this.page.getByRole('option', { name: optionLabel }).click();
   }
 
   async clickCreatePageDialogSaveButton() {
