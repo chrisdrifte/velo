@@ -52,7 +52,7 @@ export function RedirectCreateForm() {
     <>
       <Dialog.Root open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <Dialog.Trigger>
-          <CreateButton />
+          <CreateButton label="Create Redirect" />
         </Dialog.Trigger>
 
         <Dialog.Content ref={contentRef} className="max-w-100">

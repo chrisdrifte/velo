@@ -37,8 +37,22 @@ export class CmsHomeScreen {
     await btn.click();
   }
 
+  async clickCreateRedirectButton() {
+    await this.waitForText('Redirects');
+    const btn = await getAssociatedButton(
+      this.page,
+      'Create Redirect',
+      'Redirects',
+    );
+    await btn.click();
+  }
+
   async waitForCreatePageDialog() {
     await this.waitForText('Create Page');
+  }
+
+  async waitForCreateRedirectDialog() {
+    await this.waitForText('Create Redirect');
   }
 
   async updatePageNameField(newContent: string) {
@@ -46,9 +60,33 @@ export class CmsHomeScreen {
     await textbox.pressSequentially(newContent);
   }
 
+  async updateRedirectLanguageField(newContent: string) {
+    console.log(newContent);
+  }
+
+  async updateRedirectToField(newContent: string) {
+    const textbox = await getAssociatedTextbox(this.page, 'To');
+    await textbox.pressSequentially(newContent);
+  }
+
+  async updateRedirectFromField(newContent: string) {
+    const textbox = await getAssociatedTextbox(this.page, 'From');
+    await textbox.pressSequentially(newContent);
+  }
+
+  async updateRedirectTypeField(newContent: number) {
+    console.log(newContent);
+  }
+
   async clickCreatePageDialogSaveButton() {
     await this.waitForText('Pages');
     const btn = await getAssociatedButton(this.page, 'Save', 'Create Page');
+    await btn.click();
+  }
+
+  async clickCreateRedirectDialogSaveButton() {
+    await this.waitForText('Redirects');
+    const btn = await getAssociatedButton(this.page, 'Save', 'Create Redirect');
     await btn.click();
   }
 }
