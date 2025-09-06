@@ -25,7 +25,7 @@ const redirectCreateFormSchema = z.object({
 
 type RedirectCreateFormData = z.infer<typeof redirectCreateFormSchema>;
 
-export function RedirectCreateForm() {
+export function RedirectCreateDialog() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const form = useForm<RedirectCreateFormData>({

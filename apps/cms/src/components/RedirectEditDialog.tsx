@@ -31,7 +31,7 @@ type RedirectEditFormProps = {
   httpCode: number;
 };
 
-export function RedirectEditForm({
+export function RedirectEditDialog({
   redirectId,
   language,
   path,

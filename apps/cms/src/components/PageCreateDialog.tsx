@@ -20,7 +20,7 @@ const pageCreateFormSchema = z.object({
 
 type PageCreateFormData = z.infer<typeof pageCreateFormSchema>;
 
-export function PageCreateForm() {
+export function PageCreateDialog() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const form = useForm<PageCreateFormData>({
