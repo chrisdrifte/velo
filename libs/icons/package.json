@@ -1,0 +1,21 @@
+{
+  "name": "@velo/icons",
+  "version": "0.6.0",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "sideEffects": false,
+  "files": ["dist"],
+  "dependencies": {
+    "react": "19.1.1",
+    "tslib": "^2.3.0"
+  }
+}

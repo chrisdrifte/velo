@@ -1,0 +1,15 @@
+import { createIcon } from '../../createIcon';
+
+const CircleFill = createIcon(
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <circle cx={12} cy={12} r={10} fill="currentColor" />
+  </svg>,
+  {
+    viewBox: '0 0 24 24',
+    filled: true,
+  }
+);
+
+CircleFill.displayName = 'CircleFill';
+
+export default CircleFill;

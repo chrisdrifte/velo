@@ -1,0 +1,44 @@
+{
+  "name": "@velo/icons-scripts",
+  "version": "0.6.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/sync.js",
+  "module": "./dist/sync.js",
+  "types": "./dist/sync.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "development": "./src/sync.ts",
+      "types": "./dist/sync.d.ts",
+      "import": "./dist/sync.js",
+      "default": "./dist/sync.js"
+    }
+  },
+  "dependencies": {
+    "tslib": "^2.3.0",
+    "@svgr/core": "^8.1.0",
+    "prettier": "^3.6.2"
+  },
+  "nx": {
+    "targets": {
+      "sync": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "node dist/sync.js",
+          "cwd": "libs/icons-scripts"
+        },
+        "dependsOn": [
+          "build"
+        ],
+        "inputs": [
+          "{projectRoot}/src/**/*",
+          "{workspaceRoot}/libs/icons/src/svgs/**/*.svg"
+        ],
+        "outputs": [
+          "{workspaceRoot}/libs/icons/src/lib/__generated__"
+        ]
+      }
+    }
+  }
+}
