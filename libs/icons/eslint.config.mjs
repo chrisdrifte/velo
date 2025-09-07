@@ -1,12 +1,5 @@
-import nx from '@nx/eslint-plugin';
 import baseConfig from '../../eslint.config.mjs';
+import { eslintTests } from '../../eslint.tests.mjs';
+import nx from '@nx/eslint-plugin';
 
-export default [
-  ...baseConfig,
-  ...nx.configs['flat/react'],
-  {
-    files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.jsx'],
-    // Override or add rules here
-    rules: {},
-  },
-];
+export default [...baseConfig, ...nx.configs['flat/react'], ...eslintTests];
