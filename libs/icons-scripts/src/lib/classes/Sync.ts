@@ -209,12 +209,26 @@ export class Sync {
     // Remove {...props} from the JSX since createIcon will handle props
     jsx = jsx.replace(/\{\.\.\.props\}/g, '');
     
+    // Extract viewBox from the SVG element
+    const viewBoxMatch = jsx.match(/viewBox=["']([^"']+)["']/);
+    const viewBox = viewBoxMatch ? viewBoxMatch[1] : '0 0 24 24';
+    
+    // Extract the inner content of the SVG (everything between <svg...> and </svg>)
+    const svgContentMatch = jsx.match(/<svg[^>]*>([\s\S]*?)<\/svg>/);
+    
+    if (!svgContentMatch) {
+      console.error('Could not find SVG content pattern in JSX');
+      throw new Error('Could not extract inner SVG content');
+    }
+    
+    const innerContent = svgContentMatch[1].trim();
+    
     return `import { createIcon } from '../../createIcon';
 
 const ${icon.componentName} = createIcon(
-  ${jsx},
+  <>${innerContent}</>,
   {
-    viewBox: "0 0 24 24",
+    viewBox: "${viewBox}",
     filled: ${icon.isFilled}
   }
 );
