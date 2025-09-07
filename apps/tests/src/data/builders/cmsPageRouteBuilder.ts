@@ -1,10 +1,10 @@
 import test from '@playwright/test';
 import { uniqueString } from '../../helpers/uniqueString';
 
-export const routeBuilder = (
+export const cmsPageRouteBuilder = (
   overrides?: Partial<{ language: string; path: string; pageId: string }>,
 ) => ({
-  language: overrides?.language ?? `**`,
+  language: overrides?.language ?? `en`,
 
   path:
     overrides?.path ??

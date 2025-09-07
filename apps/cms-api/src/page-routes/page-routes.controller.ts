@@ -1,24 +1,30 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import {
   ApiBody,
+  ApiConflictResponse,
   ApiCreatedResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiParam,
+  ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
 import { PageRoutesService } from './page-routes.service';
 import { CreatePageRouteDto } from './dto/create-page-route.dto';
 import { UpdatePageRouteDto } from './dto/update-page-route.dto';
 import { ViewPageRouteDto } from './dto/view-page-route.dto';
+import { ViewRedirectDto } from '../redirects/dto/view-redirect.dto';
+import { DeletePageRouteQueryDto } from './dto/delete-page-route.query.dto';
 
 @ApiTags('Page Routes')
 @Controller('page-routes')
@@ -58,7 +64,7 @@ export class PageRoutesController {
             format: 'uuid',
             example: 'e78e0c5a-1869-4d3b-9918-365c5652d3ed',
           },
-          language: { type: 'string', example: 'en-GB' },
+          language: { type: 'string', example: 'en' },
           path: { type: 'string', example: '/Bikes/Road' },
           pageId: {
             type: 'string',
@@ -84,7 +90,7 @@ export class PageRoutesController {
   @ApiOkResponse({ type: ViewPageRouteDto })
   @ApiNotFoundResponse({ description: 'Page route not found' })
   async getById(
-    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
   ): Promise<ViewPageRouteDto> {
     return this.service.findOneById(id);
   }
@@ -109,8 +115,45 @@ export class PageRoutesController {
   @ApiNotFoundResponse({ description: 'Page route not found' })
   async update(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
-    @Body() body: UpdatePageRouteDto
+    @Body() body: UpdatePageRouteDto,
   ): Promise<ViewPageRouteDto> {
     return this.service.update(id, body);
+  }
+
+  @Delete(':id')
+  @ApiParam({
+    name: 'id',
+    example: 'e78e0c5a-1869-4d3b-9918-365c5652d3ed',
+    schema: { type: 'string', format: 'uuid' },
+  })
+  @ApiQuery({
+    name: 'url',
+    required: true,
+    description: 'Absolute http(s) URL or root-relative path',
+    schema: {
+      oneOf: [
+        { type: 'string', format: 'uri' },
+        { type: 'string', pattern: '^/(?!/).*' },
+      ],
+    },
+    examples: {
+      absolute: { value: 'http://example.com/about' },
+      relative: { value: '/about' },
+    },
+  })
+  @ApiOkResponse({
+    description:
+      'Route removed and a permanent redirect was created for the same language + path.',
+    type: ViewRedirectDto,
+  })
+  @ApiNotFoundResponse({ description: 'Page route not found' })
+  @ApiConflictResponse({
+    description: 'A redirect already exists for this language and path.',
+  })
+  async deleteWithRedirect(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Query() query: DeletePageRouteQueryDto,
+  ): Promise<ViewRedirectDto> {
+    return this.service.deleteWithRedirect(id, query.url);
   }
 }

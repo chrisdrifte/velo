@@ -7,14 +7,20 @@ export type EditButtonProps = Omit<
   ButtonProps,
   'color' | 'aria-label' | 'title'
 > & {
+  label?: string;
   to?: LinkProps['to'];
   params?: LinkProps['params'];
 };
 
-export function EditButton({ to, params, ...buttonProps }: EditButtonProps) {
+export function EditButton({
+  label = 'Edit',
+  to,
+  params,
+  ...buttonProps
+}: EditButtonProps) {
   return (
     <Link to={to} params={params}>
-      <Button color="blue" {...buttonProps} aria-label="Edit" title="Edit">
+      <Button color="blue" {...buttonProps} aria-label={label} title={label}>
         <Pencil1Icon />
       </Button>
     </Link>

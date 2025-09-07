@@ -6,19 +6,25 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Delete,
+  Query,
 } from '@nestjs/common';
 import {
   ApiBody,
+  ApiConflictResponse,
   ApiCreatedResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiParam,
+  ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
 import { RedirectsService } from './redirects.service';
 import { CreateRedirectDto } from './dto/create-redirect.dto';
 import { UpdateRedirectDto } from './dto/update-redirect.dto';
 import { ViewRedirectDto } from './dto/view-redirect.dto';
+import { DeleteRedirectQueryDto } from './dto/delete-redirect.query.dto';
+import { ViewPageRouteDto } from '../page-routes/dto/view-page-route.dto';
 
 @ApiTags('Redirects')
 @Controller('redirects')
@@ -35,7 +41,7 @@ export class RedirectsController {
         value: {
           language: 'en',
           path: '/Old-About',
-          url: 'https://velobikes.example/about',
+          url: 'http://example.com/about',
           httpCode: 301,
         },
       },
@@ -44,7 +50,7 @@ export class RedirectsController {
         value: {
           language: 'fr',
           path: '/Promo',
-          url: 'https://velobikes.example/fr/promo?utm=1',
+          url: 'http://example.com/fr/promo?utm=1',
           httpCode: 302,
         },
       },
@@ -72,7 +78,7 @@ export class RedirectsController {
           path: { type: 'string', example: '/Old-About' },
           url: {
             oneOf: [
-              { type: 'string', example: 'https://dev.shopvelo.io:3000/promo' },
+              { type: 'string', example: 'https://example.com/promo' },
               { type: 'null' },
             ],
           },
@@ -96,7 +102,7 @@ export class RedirectsController {
   @ApiOkResponse({ type: ViewRedirectDto })
   @ApiNotFoundResponse({ description: 'Redirect not found' })
   async getById(
-    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
   ): Promise<ViewRedirectDto> {
     return this.service.findOneById(id);
   }
@@ -113,11 +119,11 @@ export class RedirectsController {
     examples: {
       changeUrl: {
         summary: 'Change target URL',
-        value: { url: 'https://velobikes.example/new-destination' },
+        value: { url: 'http://example.com/new-destination' },
       },
       movePathAndLang: {
         summary: 'Move the redirect',
-        value: { language: 'en-GB', path: '/Old-About-GB' },
+        value: { language: 'en', path: '/Old-About-GB' },
       },
     },
   })
@@ -125,8 +131,39 @@ export class RedirectsController {
   @ApiNotFoundResponse({ description: 'Redirect not found' })
   async update(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
-    @Body() body: UpdateRedirectDto
+    @Body() body: UpdateRedirectDto,
   ): Promise<ViewRedirectDto> {
     return this.service.update(id, body);
+  }
+
+  /** NEW: delete redirect + create page route (requires ?pageId=) */
+  @Delete(':id')
+  @ApiParam({
+    name: 'id',
+    example: 'e78e0c5a-1869-4d3b-9918-365c5652d3ed',
+    schema: { type: 'string', format: 'uuid' },
+  })
+  @ApiQuery({
+    name: 'pageId',
+    required: true,
+    description: 'Target page ID (UUID v4) that the route will point to',
+    schema: { type: 'string', format: 'uuid' },
+    example: '11111111-1111-4111-8111-111111111111',
+  })
+  @ApiOkResponse({
+    description:
+      'Redirect removed and a page route was created for the same language + path.',
+    type: ViewPageRouteDto,
+  })
+  @ApiNotFoundResponse({ description: 'Redirect not found' })
+  @ApiConflictResponse({
+    description:
+      'A page route already exists for this language and path, or for this page in the same language.',
+  })
+  async deleteWithRoute(
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Query() query: DeleteRedirectQueryDto,
+  ): Promise<ViewPageRouteDto> {
+    return this.service.deleteWithRoute(id, query.pageId);
   }
 }

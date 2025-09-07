@@ -1,8 +1,9 @@
 import { Box, Container, Flex, Table } from '@radix-ui/themes';
 
 import { ArrowTopRightIcon } from '@radix-ui/react-icons';
-import { CreateButton } from './CreateButton';
-import { EditButton } from './EditButton';
+import { RedirectCreateDialog } from './RedirectCreateDialog';
+import { RedirectEditDialog } from './RedirectEditDialog';
+import { RedirectUnlinkDialog } from './RedirectUnlinkDialog';
 import { TableTitle } from './TableTitle';
 import { redirectsQueryOptions } from '../api/handlers/redirects/redirectsQueryOptions';
 import { useSuspenseQuery } from '@tanstack/react-query';
@@ -29,7 +30,7 @@ export function RedirectsTable() {
               <Table.ColumnHeaderCell>To</Table.ColumnHeaderCell>
               <Table.ColumnHeaderCell>Type</Table.ColumnHeaderCell>
               <Table.ColumnHeaderCell justify="end" align="center">
-                <CreateButton />
+                <RedirectCreateDialog />
               </Table.ColumnHeaderCell>
             </Table.Row>
           </Table.Header>
@@ -45,7 +46,21 @@ export function RedirectsTable() {
 
                   <Table.Cell justify="end">
                     <Flex gap="2" justify="end">
-                      <EditButton />
+                      <RedirectEditDialog
+                        redirectId={redirect.id}
+                        language={redirect.language}
+                        path={redirect.path}
+                        url={redirect.url}
+                        httpCode={redirect.httpCode}
+                      />
+
+                      <RedirectUnlinkDialog
+                        redirectId={redirect.id}
+                        language={redirect.language}
+                        path={redirect.path}
+                        url={redirect.url}
+                        httpCode={redirect.httpCode}
+                      />
                     </Flex>
                   </Table.Cell>
                 </Table.Row>

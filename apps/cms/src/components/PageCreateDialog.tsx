@@ -1,14 +1,14 @@
 import {
-  AdminToast,
   CancelButton,
   ControlledTextField,
+  ErrorCallout,
   SaveButton,
+  useAdminToast,
 } from '@velo/internal-ui';
-import { Callout, Dialog, Flex, Portal, Text } from '@radix-ui/themes';
+import { Dialog, Flex } from '@radix-ui/themes';
 import { FormProvider, useForm } from 'react-hook-form';
 import { useRef, useState } from 'react';
 
-import { ExclamationTriangleIcon } from '@radix-ui/react-icons';
 import { PageCreateButton } from './PageCreateButton';
 import { useCreatePageMutation } from '../api/handlers/createPage/useCreatePageMutation';
 import z from 'zod';
@@ -20,7 +20,9 @@ const pageCreateFormSchema = z.object({
 
 type PageCreateFormData = z.infer<typeof pageCreateFormSchema>;
 
-export function PageCreateForm() {
+export function PageCreateDialog() {
+  const { addToast } = useAdminToast();
+
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const form = useForm<PageCreateFormData>({
@@ -33,7 +35,8 @@ export function PageCreateForm() {
 
   const submit = async (data: PageCreateFormData) => {
     try {
-      await createPage.mutateAsync({ name: data.name });
+      await createPage.mutateAsync(data);
+      addToast({ variant: 'success', title: 'Page created successfully' });
       form.reset();
       setIsDialogOpen(false);
     } catch (err) {
@@ -44,65 +47,43 @@ export function PageCreateForm() {
   const contentRef = useRef<HTMLDivElement | null>(null);
 
   return (
-    <>
-      <Dialog.Root open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <Dialog.Trigger>
-          <PageCreateButton />
-        </Dialog.Trigger>
+    <Dialog.Root open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+      <Dialog.Trigger>
+        <PageCreateButton />
+      </Dialog.Trigger>
 
-        <Dialog.Content ref={contentRef} className="max-w-100">
-          <Dialog.Title className="pb-4">Create Page</Dialog.Title>
+      <Dialog.Content ref={contentRef} className="max-w-100">
+        <Dialog.Title className="pb-4">Create Page</Dialog.Title>
 
-          <FormProvider {...form}>
-            <form onSubmit={form.handleSubmit(submit)}>
-              <ControlledTextField
-                label="Name"
-                name="name"
-                control={form.control}
-                error={form.formState.errors.name?.message}
+        <FormProvider {...form}>
+          <form onSubmit={form.handleSubmit(submit)}>
+            <ControlledTextField
+              label="Name"
+              name="name"
+              control={form.control}
+              error={form.formState.errors.name?.message}
+            />
+
+            {!!createPage.error && (
+              <ErrorCallout title="Could not create page">
+                {createPage.error.message}
+              </ErrorCallout>
+            )}
+
+            <Flex gap="3" mt="4" justify="end">
+              <CancelButton
+                onClick={(e) => {
+                  e.preventDefault();
+                  form.reset();
+                  createPage.reset();
+                  setIsDialogOpen(false);
+                }}
               />
-
-              {!!createPage.error && (
-                <Callout.Root color="red" className="my-4">
-                  <Callout.Icon>
-                    <ExclamationTriangleIcon />
-                  </Callout.Icon>
-
-                  <Callout.Text>
-                    <Text className="font-bold block">
-                      Could not create page
-                    </Text>
-                    <Text>{createPage.error.message}</Text>
-                  </Callout.Text>
-                </Callout.Root>
-              )}
-
-              <Flex gap="3" mt="4" justify="end">
-                <CancelButton
-                  onClick={(e) => {
-                    e.preventDefault();
-                    form.reset();
-                    createPage.reset();
-                    setIsDialogOpen(false);
-                  }}
-                />
-                <SaveButton />
-              </Flex>
-            </form>
-          </FormProvider>
-        </Dialog.Content>
-      </Dialog.Root>
-
-      {createPage.isSuccess && (
-        <Portal container={document.body}>
-          <AdminToast
-            variant="success"
-            title="Page created successfully"
-            isOpen
-            onIsOpenChange={(isOpen) => !isOpen && createPage.reset()}
-          />
-        </Portal>
-      )}
-    </>
+              <SaveButton />
+            </Flex>
+          </form>
+        </FormProvider>
+      </Dialog.Content>
+    </Dialog.Root>
   );
 }

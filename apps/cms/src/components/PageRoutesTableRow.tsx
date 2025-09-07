@@ -1,8 +1,8 @@
 import { Flex, Table } from '@radix-ui/themes';
 
-import { EditButton } from './EditButton';
+import { PageRouteEditDialog } from './PageRouteEditDialog';
 import { PageRouteSummaryData } from '../api/handlers/pageRoutes/PageRouteSummaryData';
-import { UnlinkButton } from './UnlinkButton';
+import { PageRouteUnlinkDialog } from './PageRouteUnlinkDialog';
 import { pageQueryOptions } from '../api/handlers/page/pageQueryOptions';
 import { useSuspenseQuery } from '@tanstack/react-query';
 
@@ -24,8 +24,18 @@ export function PageRoutesTableRow({ pageRoute }: PageRoutesTableRowProps) {
 
       <Table.Cell justify="end">
         <Flex gap="2" justify="end">
-          <EditButton />
-          <UnlinkButton />
+          <PageRouteEditDialog
+            pageRouteId={pageRoute.id}
+            language={pageRoute.language}
+            path={pageRoute.path}
+            pageId={pageRoute.pageId}
+          />
+          <PageRouteUnlinkDialog
+            pageRouteId={pageRoute.id}
+            language={pageRoute.language}
+            path={pageRoute.path}
+            pageName={page.name}
+          />
         </Flex>
       </Table.Cell>
     </Table.Row>

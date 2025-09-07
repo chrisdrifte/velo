@@ -22,7 +22,7 @@ export class CmsApi {
 
     const res = await this.request.post(`${this.base}/pages`, {
       headers: { 'content-type': 'application/json' },
-      data: data,
+      data,
     });
     if (res.status() < 200 || res.status() >= 300) {
       throw new Error(
@@ -36,7 +36,7 @@ export class CmsApi {
     >;
   }
 
-  async createRoute(language: string, path: string, pageId) {
+  async createPageRoute(language: string, path: string, pageId: string) {
     const data = {
       language,
       path,
@@ -45,7 +45,36 @@ export class CmsApi {
 
     const res = await this.request.post(`${this.base}/page-routes`, {
       headers: { 'content-type': 'application/json' },
-      data: data,
+      data,
+    });
+    if (res.status() < 200 || res.status() >= 300) {
+      throw new Error(
+        `Failed to create page: HTTP ${res.status()} ${await res.text()}`,
+      );
+    }
+    return res.json() as Promise<
+      {
+        id?: string;
+      } & typeof data
+    >;
+  }
+
+  async createRedirect(
+    language: string,
+    path: string,
+    url: string,
+    httpCode: number,
+  ) {
+    const data = {
+      language,
+      path,
+      url,
+      httpCode,
+    };
+
+    const res = await this.request.post(`${this.base}/redirects`, {
+      headers: { 'content-type': 'application/json' },
+      data,
     });
     if (res.status() < 200 || res.status() >= 300) {
       throw new Error(

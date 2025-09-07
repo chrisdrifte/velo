@@ -1,7 +1,7 @@
 import { cmsTest, expect } from '../fixtures/cmsTest';
 
 import { cmsPageBuilder } from '../data/builders/cmsPageBuilder';
-import { routeBuilder } from '../data/builders/routeBuilder';
+import { cmsPageRouteBuilder } from '../data/builders/cmsPageRouteBuilder';
 
 cmsTest(
   '@smoke @cms ‣ create page → preview → see content',
@@ -11,7 +11,7 @@ cmsTest(
     await api.createPage(cmsPage.name, cmsPage.content);
 
     await homeScreen.open();
-    await homeScreen.clickPreviewButtonFor(cmsPage.name);
+    await homeScreen.clickPreviewPageButtonFor(cmsPage.name);
 
     await pagePreviewScreen.expectContentVisible(cmsPage.content);
   },
@@ -26,9 +26,9 @@ cmsTest(
 
     expect(createdPage?.id).toBeDefined();
 
-    const route = routeBuilder({ pageId: createdPage.id });
+    const route = cmsPageRouteBuilder({ pageId: createdPage.id });
 
-    const createdRoute = await api.createRoute(
+    const createdRoute = await api.createPageRoute(
       route.language,
       route.path,
       route.pageId,

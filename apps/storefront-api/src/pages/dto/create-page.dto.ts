@@ -62,7 +62,7 @@ function IsPlainObject() {
 }
 
 export class CreatePageDto {
-  @ApiProperty({ example: 'en-GB' })
+  @ApiProperty({ example: 'en' })
   @IsString()
   @IsLanguage()
   language!: string;

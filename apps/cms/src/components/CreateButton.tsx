@@ -7,18 +7,20 @@ export type CreateButtonProps = Omit<
   ButtonProps,
   'color' | 'aria-label' | 'title'
 > & {
+  label?: string;
   to?: LinkProps['to'];
   params?: LinkProps['params'];
 };
 
 export function CreateButton({
+  label = 'Create',
   to,
   params,
   ...buttonProps
 }: CreateButtonProps) {
   return (
     <Link to={to} params={params}>
-      <Button color="green" aria-label="New" title="New" {...buttonProps}>
+      <Button color="green" aria-label={label} title={label} {...buttonProps}>
         <PlusIcon />
       </Button>
     </Link>

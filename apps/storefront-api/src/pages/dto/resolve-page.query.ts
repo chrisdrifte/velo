@@ -38,7 +38,7 @@ function IsPathWithLeadingSlash() {
 }
 
 export class ResolvePageQuery {
-  @ApiProperty({ example: 'en-GB' })
+  @ApiProperty({ example: 'en' })
   @IsString()
   @IsLanguage()
   language!: string;

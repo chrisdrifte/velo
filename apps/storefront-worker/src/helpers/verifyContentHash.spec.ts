@@ -20,7 +20,7 @@ describe('verifyContentHash', () => {
         content: [{ type: 'Heading', props: { children: 'Hello', id: 'h1' } }],
         root: {},
       },
-      routes: [{ language: 'en-GB', path: '/About' }],
+      routes: [{ language: 'en', path: '/About' }],
     };
 
     const hash = await expectedHash(inputs);
@@ -34,7 +34,7 @@ describe('verifyContentHash', () => {
         content: [{ type: 'Heading', props: { children: 'Hello', id: 'h1' } }],
         root: {},
       },
-      routes: [{ language: 'en-GB', path: '/About' }],
+      routes: [{ language: 'en', path: '/About' }],
     };
 
     const wrongHash = '0'.repeat(64);
@@ -45,12 +45,12 @@ describe('verifyContentHash', () => {
     const a = {
       name: 'About Us',
       data: { b: 2, a: 1, nested: { y: 2, x: 1 } },
-      routes: [{ language: 'en-GB', path: '/About' }],
+      routes: [{ language: 'en', path: '/About' }],
     };
     const b = {
       name: 'About Us',
       data: { nested: { x: 1, y: 2 }, a: 1, b: 2 }, // same values, different key order
-      routes: [{ language: 'en-GB', path: '/About' }],
+      routes: [{ language: 'en', path: '/About' }],
     };
 
     const hashA = await expectedHash(a);
@@ -64,12 +64,12 @@ describe('verifyContentHash', () => {
     const one = {
       name: 'About Us',
       data: { arr: [1, 2, 3] },
-      routes: [{ language: 'en-GB', path: '/About' }],
+      routes: [{ language: 'en', path: '/About' }],
     };
     const two = {
       name: 'About Us',
       data: { arr: [3, 2, 1] },
-      routes: [{ language: 'en-GB', path: '/About' }],
+      routes: [{ language: 'en', path: '/About' }],
     };
 
     const hashOne = await expectedHash(one);

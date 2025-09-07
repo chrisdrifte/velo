@@ -1,7 +1,7 @@
 import { Box, Container, Flex, Table } from '@radix-ui/themes';
 
-import { CreateButton } from './CreateButton';
 import { Link2Icon } from '@radix-ui/react-icons';
+import { PageRouteCreateDialog } from './PageRouteCreateDialog';
 import { PageRoutesTableRow } from './PageRoutesTableRow';
 import { TableTitle } from './TableTitle';
 import { pageRoutesQueryOptions } from '../api/handlers/pageRoutes/pageRoutesQueryOptions';
@@ -28,7 +28,7 @@ export function PageRoutesTable() {
               <Table.ColumnHeaderCell>Path</Table.ColumnHeaderCell>
               <Table.ColumnHeaderCell>Page</Table.ColumnHeaderCell>
               <Table.ColumnHeaderCell justify="end" align="center">
-                <CreateButton />
+                <PageRouteCreateDialog />
               </Table.ColumnHeaderCell>
             </Table.Row>
           </Table.Header>

@@ -7,23 +7,20 @@ export type UnlinkButtonProps = Omit<
   ButtonProps,
   'color' | 'aria-label' | 'title'
 > & {
+  label?: string;
   to?: LinkProps['to'];
   params?: LinkProps['params'];
 };
 
 export function UnlinkButton({
+  label = 'Unlink',
   to,
   params,
   ...buttonProps
 }: UnlinkButtonProps) {
   return (
     <Link to={to} params={params}>
-      <Button
-        color="tomato"
-        {...buttonProps}
-        aria-label="Unlink"
-        title="Unlink"
-      >
+      <Button color="tomato" {...buttonProps} aria-label={label} title={label}>
         <LinkBreak2Icon />
       </Button>
     </Link>

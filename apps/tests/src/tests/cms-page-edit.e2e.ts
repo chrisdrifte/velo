@@ -10,7 +10,7 @@ cmsTest(
     await api.createPage(cmsPage.name, cmsPage.content);
 
     await homeScreen.open();
-    await homeScreen.clickEditButtonFor(cmsPage.name);
+    await homeScreen.clickEditPageButtonFor(cmsPage.name);
 
     await pageEditScreen.expectContentVisible(cmsPage.content);
   },
