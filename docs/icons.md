@@ -1,29 +1,27 @@
 # Icons
 
-The Velo icons system provides a modern, accessible, tree-shakeable React icon library with automatic generation from SVG files.
+Velo includes a tree-shakeable React icon library with automatic generation from SVG files.
 
 ## Overview
 
 The icons system consists of two libraries:
 
-- **`@velo/icons`** - The actual React icon components
+- **`@velo/icons`** - React icon components
 - **`@velo/icons-scripts`** - Generation scripts that convert SVG files into React components
 
-## Quick Start
-
-### Using Icons
+## Usage
 
 ```tsx
-import { Alert, Check, type IconName, iconNames } from '@velo/icons';
+import { AlertIcon, CheckIcon, type IconName, iconNames } from '@velo/icons';
 
 function MyComponent() {
   return (
     <div>
       {/* Basic usage */}
-      <Alert className="size-6 text-red-500" />
+      <AlertIcon className="size-6 text-red-500" />
       
       {/* With accessibility */}
-      <Check title="Success" className="size-8 text-green-600" />
+      <CheckIcon title="Success" className="size-8 text-green-600" />
       
       {/* Dynamic icon selection */}
       {iconNames.map(name => (
@@ -34,21 +32,21 @@ function MyComponent() {
 }
 ```
 
-### Adding New Icons
+## Adding Icons
 
-1. Add SVG files to `libs/icons/src/svgs/`
-2. Run the generation script: `nx run icons-scripts:sync`
-3. Import and use the generated components
+1. Add PascalCase SVG files to `libs/icons/src/svgs/` (e.g., `Alert.svg`, `CheckCircle.svg`)
+2. Run `nx run icons-scripts:sync`
+3. Import the generated components with "Icon" suffix (e.g., `AlertIcon`, `CheckCircleIcon`)
 
 ## Features
 
 ### Tree-Shakeable
 
-Only the icons you import are included in your bundle:
+Only imported icons are included in your bundle:
 
 ```tsx
-// ✅ Only Alert component is bundled
-import { Alert } from '@velo/icons';
+// ✅ Only AlertIcon component is bundled
+import { AlertIcon } from '@velo/icons';
 
 // ❌ Entire icons library is bundled
 import * as Icons from '@velo/icons';
@@ -56,20 +54,20 @@ import * as Icons from '@velo/icons';
 
 ### Accessibility-First
 
-Icons automatically handle accessibility based on usage:
+Icons automatically handle accessibility:
 
 ```tsx
 // Decorative (aria-hidden="true")
-<Alert className="size-6" />
+<AlertIcon className="size-6" />
 
 // Labeled (role="img" with title)
-<Alert title="Warning message" />
+<AlertIcon title="Warning message" />
 
 // With aria-label
-<Alert aria-label="Warning" />
+<AlertIcon aria-label="Warning" />
 
 // With external label
-<Alert aria-labelledby="warning-text" />
+<AlertIcon aria-labelledby="warning-text" />
 ```
 
 ### Tailwind Compatible
@@ -77,33 +75,56 @@ Icons automatically handle accessibility based on usage:
 Icons work seamlessly with Tailwind CSS:
 
 ```tsx
-<Alert className="size-6 text-red-500 hover:text-red-700" />
-<Check className="w-8 h-8 text-green-600 transition-colors" />
+<AlertIcon className="size-6 text-red-500 hover:text-red-700" />
+<CheckIcon className="w-8 h-8 text-green-600 transition-colors" />
 ```
 
 ### TypeScript Support
 
-Full TypeScript integration with string literal types:
+Full TypeScript integration:
 
 ```tsx
 import type { IconName } from '@velo/icons';
 
-const iconName: IconName = 'Alert'; // ✅ Type-safe
+const iconName: IconName = 'AlertIcon'; // ✅ Type-safe
 const invalidIcon: IconName = 'InvalidIcon'; // ❌ TypeScript error
 
 // Available icons array
 import { iconNames } from '@velo/icons';
-console.log(iconNames); // ['Alert', 'Check', 'CircleFill', ...]
+console.log(iconNames); // ['AlertIcon', 'CheckIcon', 'CircleFillIcon', ...]
 ```
 
-## Special SVG Naming
+## Naming Conventions
+
+### SVG Files
+
+SVG files must be in PascalCase format:
+
+- ✅ `Alert.svg` → `AlertIcon`
+- ✅ `CheckCircle.svg` → `CheckCircleIcon`  
+- ✅ `ArrowLeft.svg` → `ArrowLeftIcon`
+- ❌ `alert.svg` → Error (not PascalCase)
+- ❌ `arrow-left.svg` → Error (not PascalCase)
+- ❌ `1Alert.svg` → Error (invalid component name)
+
+The generation script throws an error for invalid file names rather than attempting to convert them.
+
+### Component Names
+
+All generated components have an "Icon" suffix for clarity and consistency:
+
+- `Alert.svg` → `AlertIcon` component
+- `Check.svg` → `CheckIcon` component  
+- `CircleFill.svg` → `CircleFillIcon` component
+
+## Special Processing
 
 ### Keep Colors (.keepcolor.svg)
 
 Preserve original colors in the SVG:
 
 ```
-Heart.keepcolor.svg → Heart component (colors preserved)
+Heart.keepcolor.svg → HeartIcon component (colors preserved)
 ```
 
 ### Raw Processing (.raw.svg)
@@ -111,7 +132,7 @@ Heart.keepcolor.svg → Heart component (colors preserved)
 Minimal processing for complex SVGs:
 
 ```
-ComplexDiagram.raw.svg → ComplexDiagram component (minimal SVGO processing)
+ComplexDiagram.raw.svg → ComplexDiagramIcon component (minimal SVGO processing)
 ```
 
 ## Component API
@@ -148,9 +169,9 @@ interface IconProps {
 The generation system automatically:
 
 1. **Finds SVG files** in `libs/icons/src/svgs/`
-2. **Sanitizes names** (converts kebab-case to PascalCase, handles reserved words)
-3. **Optimizes SVGs** using SVGO (configurable per file type)
-4. **Generates React components** using SVGR
+2. **Validates naming** (must be PascalCase, throws error if not)
+3. **Optimizes SVGs** using SVGO (configurable per file type)  
+4. **Generates React components** using SVGR with "Icon" suffix
 5. **Creates type definitions** with string literal unions
 6. **Builds barrel exports** for tree-shaking
 
@@ -159,8 +180,8 @@ The generation system automatically:
 ```
 libs/icons/src/lib/__generated__/
 ├── icons/
-│   ├── Alert.tsx
-│   ├── Check.tsx
+│   ├── AlertIcon.tsx
+│   ├── CheckIcon.tsx
 │   └── ...
 ├── index.ts     # Barrel exports
 └── names.ts     # Type definitions
@@ -183,7 +204,7 @@ nx run icons-scripts:sync
 # Build the icons library
 nx run icons:build
 
-# Test the icons library
+# Test the icons library  
 nx run icons:test
 
 # Lint the icons library
@@ -192,29 +213,29 @@ nx run icons:lint
 
 ## Best Practices
 
-### Naming Conventions
+### Naming
 
-- Use PascalCase or kebab-case for SVG files
+- Use PascalCase for SVG files (`Alert.svg`, `CheckCircle.svg`)
 - Avoid special characters and spaces
-- Use descriptive names: `arrow-right.svg` → `ArrowRight`
+- Use descriptive names that clearly identify the icon
 
 ### Accessibility
 
-- Always provide `title` prop for informational icons
-- Use `aria-hidden="true"` (default) for decorative icons
+- Provide `title` prop for informational icons
+- Decorative icons use `aria-hidden="true"` by default
 - Consider color contrast when customizing colors
 
 ### Performance
 
-- Import only the icons you need
-- Use `currentColor` for theme-compatible icons
-- Consider using CSS for hover states instead of JavaScript
+- Import only the icons you need for tree-shaking
+- Use `currentColor` for theme-compatible icons  
+- Prefer CSS for hover states over JavaScript
 
 ### SVG Optimization
 
 - Start with clean, optimized SVGs
-- Use `.keepcolor.svg` sparingly (larger file size)
-- Test `.raw.svg` for complex illustrations that break with optimization
+- Use `.keepcolor.svg` sparingly (increases file size)
+- Use `.raw.svg` for complex illustrations that break with standard optimization
 
 ## Troubleshooting
 
@@ -238,55 +259,63 @@ If you get a component name conflict:
 2. Check that the icon name exists in the generated types
 3. Re-run generation after adding new SVGs
 
-## Integration Examples
+### Invalid File Names
 
-### With Design Systems
+The system will throw an error for invalid SVG file names:
+
+```
+❌ Skipping alert.svg: SVG file 'alert.svg' must be in PascalCase format
+❌ Skipping arrow-left.svg: SVG file 'arrow-left.svg' must be in PascalCase format
+```
+
+Rename files to PascalCase format (e.g., `Alert.svg`, `ArrowLeft.svg`) and re-run sync.
+
+## Examples
+
+### Basic Usage
 
 ```tsx
-// Size variants
-const sizes = {
-  sm: 'size-4',
-  md: 'size-6', 
-  lg: 'size-8'
-};
+import { AlertIcon, CheckIcon, XIcon } from '@velo/icons';
 
-function IconButton({ icon: Icon, size = 'md', ...props }) {
+function StatusMessage({ type, message }: { type: 'success' | 'error' | 'warning', message: string }) {
+  const icons = {
+    success: CheckIcon,
+    error: XIcon,
+    warning: AlertIcon
+  };
+  
+  const Icon = icons[type];
   return (
-    <button className={`p-2 ${sizes[size]}`} {...props}>
-      <Icon className={sizes[size]} />
-    </button>
+    <div className="flex items-center gap-2">
+      <Icon className="size-5" />
+      <span>{message}</span>
+    </div>
   );
 }
 ```
 
-### With State Management
+### Dynamic Icons
 
 ```tsx
-function StatusIcon({ status }: { status: 'success' | 'error' | 'warning' }) {
-  const icons = {
-    success: Check,
-    error: X,
-    warning: Alert
-  };
-  
-  const Icon = icons[status];
-  return <Icon className="size-5" />;
-}
-```
+import { iconNames, type IconName } from '@velo/icons';
+import * as Icons from '@velo/icons';
 
-### Dynamic Loading
-
-```tsx
-// All icons are tree-shaken, so this is safe
-const iconComponents = {
-  Alert,
-  Check,
-  X,
-  // ... other imports
-};
-
-function DynamicIcon({ name }: { name: IconName }) {
-  const Icon = iconComponents[name];
-  return Icon ? <Icon /> : null;
+function IconPicker({ selected, onSelect }: { selected: IconName, onSelect: (name: IconName) => void }) {
+  return (
+    <div className="grid grid-cols-4 gap-2">
+      {iconNames.map(name => {
+        const Icon = Icons[name];
+        return (
+          <button
+            key={name}
+            onClick={() => onSelect(name)}
+            className={`p-2 rounded ${selected === name ? 'bg-blue-100' : 'hover:bg-gray-100'}`}
+          >
+            <Icon className="size-6" />
+          </button>
+        );
+      })}
+    </div>
+  );
 }
 ```
