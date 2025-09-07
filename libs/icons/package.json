@@ -12,5 +12,8 @@
       "default": "./src/index.ts"
     }
   },
-  "sideEffects": false
+  "sideEffects": false,
+  "dependencies": {
+    "react": "19.1.1"
+  }
 }

@@ -223,15 +223,16 @@ export class Sync {
     
     const innerContent = svgContentMatch[1].trim();
     
-    return `import React from 'react';
-import { createIcon } from '../../createIcon';
+    // Split content by lines to count elements
+    const contentLines = innerContent.split('\n').filter(line => line.trim());
+    const needsFragment = contentLines.length > 1;
+    
+    return `import { createIcon } from '../../createIcon';
 
 const ${icon.componentName} = createIcon(
-  (
-    <>
-      ${innerContent}
-    </>
-  ),
+  ${needsFragment ? '(' : ''}${needsFragment ? '\n    <>' : ''}
+    ${innerContent}${needsFragment ? '\n    </>' : ''}
+  ${needsFragment ? ')' : ''},
   {
     viewBox: "${viewBox}",
     filled: ${icon.isFilled}

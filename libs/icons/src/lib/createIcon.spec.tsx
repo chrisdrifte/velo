@@ -15,7 +15,7 @@ describe('createIcon', () => {
 
   it('should render SVG with correct basic attributes', () => {
     render(<TestIcon data-testid="test-icon" />);
-    const icon = screen.getByTestId('test-icon') as SVGSVGElement;
+    const icon = screen.getByTestId('test-icon') as unknown as unknown as SVGSVGElement;
     
     expect(icon.tagName).toBe('svg');
     expect(icon.getAttribute('viewBox')).toBe('0 0 24 24');
@@ -25,7 +25,7 @@ describe('createIcon', () => {
 
   it('should apply size prop to width and height', () => {
     render(<TestIcon size={24} data-testid="sized-icon" />);
-    const icon = screen.getByTestId('sized-icon') as SVGSVGElement;
+    const icon = screen.getByTestId('sized-icon') as unknown as SVGSVGElement;
     
     expect(icon.getAttribute('width')).toBe('24');
     expect(icon.getAttribute('height')).toBe('24');
@@ -33,7 +33,7 @@ describe('createIcon', () => {
 
   it('should allow custom width and height to override size', () => {
     render(<TestIcon size={24} width={32} height={16} data-testid="custom-size" />);
-    const icon = screen.getByTestId('custom-size') as SVGSVGElement;
+    const icon = screen.getByTestId('custom-size') as unknown as SVGSVGElement;
     
     expect(icon.getAttribute('width')).toBe('32');
     expect(icon.getAttribute('height')).toBe('16');
@@ -41,7 +41,7 @@ describe('createIcon', () => {
 
   it('should be accessible when title is provided', () => {
     render(<TestIcon title="Home" data-testid="titled-icon" />);
-    const icon = screen.getByTestId('titled-icon') as SVGSVGElement;
+    const icon = screen.getByTestId('titled-icon') as unknown as SVGSVGElement;
     
     expect(icon.getAttribute('role')).toBe('img');
     expect(icon.getAttribute('aria-labelledby')).toBeTruthy();
@@ -54,7 +54,7 @@ describe('createIcon', () => {
 
   it('should be accessible with aria-label', () => {
     render(<TestIcon aria-label="Home icon" data-testid="aria-labeled" />);
-    const icon = screen.getByTestId('aria-labeled') as SVGSVGElement;
+    const icon = screen.getByTestId('aria-labeled') as unknown as SVGSVGElement;
     
     expect(icon.getAttribute('role')).toBe('img');
     expect(icon.getAttribute('aria-label')).toBe('Home icon');
@@ -62,7 +62,7 @@ describe('createIcon', () => {
 
   it('should be accessible with aria-labelledby', () => {
     render(<TestIcon aria-labelledby="external-label" data-testid="external-labeled" />);
-    const icon = screen.getByTestId('external-labeled') as SVGSVGElement;
+    const icon = screen.getByTestId('external-labeled') as unknown as SVGSVGElement;
     
     expect(icon.getAttribute('role')).toBe('img');
     expect(icon.getAttribute('aria-labelledby')).toBe('external-label');
@@ -70,7 +70,7 @@ describe('createIcon', () => {
 
   it('should be aria-hidden when no accessibility props', () => {
     render(<TestIcon data-testid="hidden-icon" />);
-    const icon = screen.getByTestId('hidden-icon') as SVGSVGElement;
+    const icon = screen.getByTestId('hidden-icon') as unknown as SVGSVGElement;
     
     expect(icon.getAttribute('aria-hidden')).toBe('true');
     expect(icon.getAttribute('role')).toBeNull();
@@ -78,7 +78,7 @@ describe('createIcon', () => {
 
   it('should handle filled icons correctly', () => {
     render(<FilledTestIcon color="red" data-testid="filled-icon" />);
-    const icon = screen.getByTestId('filled-icon') as SVGSVGElement;
+    const icon = screen.getByTestId('filled-icon') as unknown as SVGSVGElement;
     
     expect(icon.getAttribute('fill')).toBe('red');
     expect(icon.getAttribute('stroke')).toBe('none');
@@ -87,7 +87,7 @@ describe('createIcon', () => {
 
   it('should handle outlined icons correctly', () => {
     render(<TestIcon color="blue" data-testid="outlined-icon" />);
-    const icon = screen.getByTestId('outlined-icon') as SVGSVGElement;
+    const icon = screen.getByTestId('outlined-icon') as unknown as SVGSVGElement;
     
     expect(icon.getAttribute('fill')).toBe('none');
     expect(icon.getAttribute('stroke')).toBe('blue');
@@ -96,14 +96,14 @@ describe('createIcon', () => {
 
   it('should use currentColor as default color', () => {
     render(<TestIcon data-testid="default-color" />);
-    const icon = screen.getByTestId('default-color') as SVGSVGElement;
+    const icon = screen.getByTestId('default-color') as unknown as SVGSVGElement;
     
     expect(icon.getAttribute('stroke')).toBe('currentColor');
   });
 
   it('should handle custom titleId', () => {
     render(<TestIcon title="Custom" titleId="custom-title" data-testid="custom-title-id" />);
-    const icon = screen.getByTestId('custom-title-id') as SVGSVGElement;
+    const icon = screen.getByTestId('custom-title-id') as unknown as SVGSVGElement;
     
     expect(icon.getAttribute('aria-labelledby')).toBe('custom-title');
     
@@ -113,7 +113,7 @@ describe('createIcon', () => {
 
   it('should apply custom className and other props', () => {
     render(<TestIcon className="custom-class" data-custom="value" data-testid="custom-props" />);
-    const icon = screen.getByTestId('custom-props') as SVGSVGElement;
+    const icon = screen.getByTestId('custom-props') as unknown as SVGSVGElement;
     
     expect(icon.getAttribute('class')).toContain('custom-class');
     expect(icon.getAttribute('data-custom')).toBe('value');
@@ -129,7 +129,7 @@ describe('createIcon', () => {
     render(<RefComponent />);
     
     expect(iconRef).toBeInstanceOf(Element);
-    expect(iconRef?.tagName).toBe('svg');
+    expect((iconRef as SVGSVGElement | null)?.tagName).toBe('svg');
   });
 
   it('should render custom viewBox', () => {
@@ -139,14 +139,14 @@ describe('createIcon', () => {
     );
     
     render(<CustomViewBoxIcon data-testid="custom-viewbox" />);
-    const icon = screen.getByTestId('custom-viewbox') as SVGSVGElement;
+    const icon = screen.getByTestId('custom-viewbox') as unknown as SVGSVGElement;
     
     expect(icon.getAttribute('viewBox')).toBe('0 0 16 16');
   });
 
   it('should render children paths correctly', () => {
     render(<TestIcon data-testid="paths-test" />);
-    const icon = screen.getByTestId('paths-test') as SVGSVGElement;
+    const icon = screen.getByTestId('paths-test') as unknown as SVGSVGElement;
     
     const path = icon.querySelector('path');
     expect(path).toBeTruthy();
