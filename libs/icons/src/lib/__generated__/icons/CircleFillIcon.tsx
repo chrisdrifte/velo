@@ -1,6 +1,6 @@
 import { createIcon } from '../../createIcon';
 
-const CircleFill = createIcon(
+const CircleFillIcon = createIcon(
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
     <circle cx={12} cy={12} r={10} fill="currentColor" />
   </svg>,
@@ -10,6 +10,6 @@ const CircleFill = createIcon(
   }
 );
 
-CircleFill.displayName = 'CircleFill';
+CircleFillIcon.displayName = 'CircleFillIcon';
 
-export default CircleFill;
+export default CircleFillIcon;

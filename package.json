@@ -19,7 +19,7 @@
     "playwright": "playwright test -c apps/tests/playwright.config.ts",
     "db-reset": "docker compose --env-file .env.dev.local down -v postgres && docker compose --env-file .env.dev.local up --build --force-recreate --abort-on-container-exit db-migrate",
     "db-migrate": "docker compose --env-file .env.dev.local up --build --force-recreate --abort-on-container-exit db-migrate",
-    "sync": "nx sync && nx run i18n-scripts:sync-up && nx run env-scripts:sync"
+    "sync": "nx sync && nx run i18n-scripts:sync-up && nx run env-scripts:sync && nx run icons-scripts:sync"
   },
   "private": true,
   "devDependencies": {

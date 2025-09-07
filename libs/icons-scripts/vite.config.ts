@@ -4,24 +4,6 @@ export default defineConfig(() => ({
   root: __dirname,
   cacheDir: '../../node_modules/.vite/libs/icons-scripts',
   plugins: [],
-  build: {
-    rollupOptions: {
-      external: ['node:path', 'node:fs', 'node:url'],
-      input: {
-        sync: 'src/sync.ts',
-      },
-      output: {
-        entryFileNames: '[name].js',
-        chunkFileNames: '[name].[hash].js',
-        assetFileNames: '[name].[ext]',
-      },
-    },
-    outDir: 'dist',
-    emptyOutDir: true,
-    sourcemap: true,
-    target: 'esnext',
-    minify: false,
-  },
   test: {
     watch: false,
     globals: true,

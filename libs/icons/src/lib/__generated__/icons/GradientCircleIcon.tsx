@@ -1,6 +1,6 @@
 import { createIcon } from '../../createIcon';
 
-const GradientCircle = createIcon(
+const GradientCircleIcon = createIcon(
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
     <defs>
       <linearGradient id="a" x1="0%" x2="100%" y1="0%" y2="100%">
@@ -28,6 +28,6 @@ const GradientCircle = createIcon(
   }
 );
 
-GradientCircle.displayName = 'GradientCircle';
+GradientCircleIcon.displayName = 'GradientCircleIcon';
 
-export default GradientCircle;
+export default GradientCircleIcon;
