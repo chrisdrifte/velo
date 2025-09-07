@@ -1,3 +1,4 @@
+import React from 'react';
 import { createIcon } from '../../createIcon';
 
 const ChevronIcon = createIcon(

@@ -223,10 +223,15 @@ export class Sync {
     
     const innerContent = svgContentMatch[1].trim();
     
-    return `import { createIcon } from '../../createIcon';
+    return `import React from 'react';
+import { createIcon } from '../../createIcon';
 
 const ${icon.componentName} = createIcon(
-  <>${innerContent}</>,
+  (
+    <>
+      ${innerContent}
+    </>
+  ),
   {
     viewBox: "${viewBox}",
     filled: ${icon.isFilled}
@@ -263,7 +268,9 @@ export { iconNames, type IconName } from './names';
    * Generate names file with icon name types and array
    */
   private async generateNamesFile(icons: IconInfo[]): Promise<void> {
-    const iconNames = icons.map(icon => `'${icon.componentName}'`).join(' | ');
+    const iconNames = icons.length > 0 
+      ? icons.map(icon => `'${icon.componentName}'`).join(' | ')
+      : 'never';
     const iconNamesArray = icons.map(icon => `  '${icon.componentName}',`).join('\n');
 
     const namesContent = `// ${config.generatedBanner}
