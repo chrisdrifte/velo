@@ -232,6 +232,57 @@ docker compose logs --tail=100     # Show last 100 log lines
 - Check `.nx/cache` for build artifacts and caching information
 - Use conventional commits (feat:, fix:, refactor:, test:, doc:, etc.)
 
+## Critical QA Requirements
+
+⚠️ **ALWAYS ensure `npm run qa` passes before pushing changes** - failed QA will cause Husky pre-push hooks to fail.
+
+### Testing Conventions
+
+- **NEVER use Jest** for new libraries - use Vitest instead
+- Follow patterns from `libs/env-scripts` and `libs/i18n-scripts` for library testing setup
+- Use implicit tasks with Vitest configuration in `vite.config.ts`
+- Always include proper TypeScript configuration for tests in `tsconfig.spec.json`
+
+### Unit Testing Rules
+
+- **Unit tests should never rely on generated files** - Mock dependencies and test logic directly
+- **Unit tests should always test code from one file** - Test file name should match source file (e.g., `someFunc.ts` → `someFunc.spec.ts`)
+- **Use black box testing with mocking** - Test the public interface, mock file system and external dependencies
+- **Write tests that tolerate implementation changes** - Focus on the most important positive/negative paths, not internal implementation details
+
+### Code Quality Standards
+
+- **Maximize readability and simplicity** - Prefer throwing errors to increasing code complexity
+- **Use full variable names consistently** - Always use the same name for the same thing
+- **Prefer more lines over "clever" shortcuts** - Code clarity is more important than brevity
+- **Check for similar features before implementing** - Maintain consistency with existing codebase patterns
+- **Prefer re-using existing approaches** - Don't reinvent patterns that already exist in the codebase
+
+### NX Library Generation Rules
+
+When generating new NX libraries:
+- **DO NOT select Jest** as test runner - always choose Vitest
+- Remove any Jest-related files (jest.config.ts, .spec.swcrc) immediately after generation
+- Set up Vitest configuration following existing patterns
+- Update tsconfig.spec.json to use Vitest types instead of Jest types
+
+### Documentation Standards
+
+- **DO NOT create README.md files** in individual library directories
+- Document libraries properly in `/docs` directory
+- Follow existing documentation patterns and update `_sidebar.md`
+- Remove any auto-generated README or EXAMPLES files from NX generators
+
+## Icons Library
+
+The project includes a modern, tree-shakeable React icon library:
+
+- **`@velo/icons`** - React icon components with accessibility features
+- **`@velo/icons-scripts`** - SVG-to-React generation pipeline using SVGR
+- Features: TypeScript support, Tailwind compatibility, automatic optimization
+- Commands: `nx run icons-scripts:sync` to generate new icons
+- See `/docs/icons.md` for complete documentation
+
 ## Architecture Notes
 
 This is an NX monorepo containing a full-stack e-commerce platform with:

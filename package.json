@@ -19,7 +19,7 @@
     "playwright": "playwright test -c apps/tests/playwright.config.ts",
     "db-reset": "docker compose --env-file .env.dev.local down -v postgres && docker compose --env-file .env.dev.local up --build --force-recreate --abort-on-container-exit db-migrate",
     "db-migrate": "docker compose --env-file .env.dev.local up --build --force-recreate --abort-on-container-exit db-migrate",
-    "sync": "nx sync && nx run i18n-scripts:sync-up && nx run env-scripts:sync"
+    "sync": "nx sync && nx run i18n-scripts:sync-up && nx run env-scripts:sync && nx run icons-scripts:sync"
   },
   "private": true,
   "devDependencies": {
@@ -47,6 +47,7 @@
     "@storybook/addon-a11y": "^9.1.3",
     "@storybook/addon-vitest": "^9.1.3",
     "@storybook/react-vite": "9.1.3",
+    "@svgr/core": "^8.1.0",
     "@svgr/webpack": "^8.0.1",
     "@swc-node/register": "~1.11.1",
     "@swc/cli": "~0.7.8",
@@ -83,6 +84,7 @@
     "react-refresh": "^0.17.0",
     "sonda": "^0.9.0",
     "storybook": "9.1.3",
+    "svgo": "^3.0.2",
     "ts-node": "10.9.2",
     "tsconfig-paths-webpack-plugin": "^4.2.0",
     "tslib": "^2.3.0",

@@ -1,4 +1,5 @@
 import { CarouselControl } from './CarouselControl';
+import { ChevronIcon } from '@velo/icons';
 import clsx from 'clsx';
 import { useCarousel } from './useCarousel';
 import { useCarouselDict } from './useCarouselDict.gen';
@@ -22,7 +23,8 @@ export function CarouselPrevButton() {
       onClick={scrollPrev}
     >
       <CarouselControl>
-        ⇐ <div className="sr-only">{d('prev')}</div>
+        <div className="sr-only">{d('prev')}</div>
+        <ChevronIcon className="size-8 rotate-180" />
       </CarouselControl>
     </button>
   );
