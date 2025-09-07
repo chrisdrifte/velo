@@ -8,6 +8,11 @@ export function sanitizeComponentName(fileName: string): string {
     .replace(/\.keepcolor$/, '')
     .replace(/\.raw$/, '');
 
+  // Handle leading digits first
+  if (/^\d/.test(name)) {
+    name = `Icon${name}`;
+  }
+
   // If the name is already PascalCase (like CircleFill), keep it
   if (/^[A-Z][a-zA-Z0-9]*$/.test(name)) {
     // It's already a valid component name
@@ -18,11 +23,6 @@ export function sanitizeComponentName(fileName: string): string {
     name = parts
       .map(part => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
       .join('');
-  }
-
-  // Handle leading digits
-  if (/^\d/.test(name)) {
-    name = `Icon${name}`;
   }
 
   // Handle reserved words and keywords

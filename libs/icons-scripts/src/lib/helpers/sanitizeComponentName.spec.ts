@@ -1,5 +1,5 @@
 import { describe, it, expect, test } from 'vitest';
-import { sanitizeComponentName } from '../src/lib/helpers/sanitizeComponentName';
+import { sanitizeComponentName } from './sanitizeComponentName.js';
 
 describe('sanitizeComponentName', () => {
   it('should preserve PascalCase names', () => {

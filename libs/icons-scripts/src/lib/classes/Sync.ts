@@ -1,4 +1,5 @@
 import { transform } from '@svgr/core';
+import type { Config as SvgoConfig } from 'svgo';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { config } from '../config/config.js';
@@ -161,7 +162,7 @@ export class Sync {
           plugins: ['@svgr/plugin-svgo', '@svgr/plugin-jsx'],
           typescript: true,
           jsxRuntime: 'automatic',
-          svgoConfig,
+          svgoConfig: svgoConfig as SvgoConfig,
           replaceAttrValues: {
             '#000': 'currentColor',
             'black': 'currentColor',

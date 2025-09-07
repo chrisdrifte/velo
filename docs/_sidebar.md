@@ -5,4 +5,5 @@
 - [Debugging](debugging.md)
 - [Architecture](architecture.md)
 - [I18n](i18n.md)
+- [Icons](icons.md)
 - [Tracking](tracking.md)

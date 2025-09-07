@@ -1,4 +1,4 @@
-import { iconsScripts } from './icons-scripts';
+import { iconsScripts } from './icons-scripts.js';
 
 describe('iconsScripts', () => {
   it('should work', () => {
