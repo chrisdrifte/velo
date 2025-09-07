@@ -1,5 +1,19 @@
 # Copilot Instructions for Velo
 
+## Commit messages
+
+- Use the Conventional Commits spec.
+- Format: <type>(<optional scope>): <short, imperative summary>
+- Allowed types: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert
+- Summary ≤ 72 chars; body wrapped at ~72.
+- Use `!` after type/scope or a `BREAKING CHANGE:` footer for breaking changes.
+- No emojis.
+- Examples:
+  - feat(auth): add refresh token endpoint
+  - fix(ui): correct button focus ring
+  - refactor(core)!: remove legacy parser
+  - docs: add contributing guide
+
 ## System Requirements
 
 - **Node.js**: v22.18.0 (exact version specified in `.nvmrc`)
@@ -261,6 +275,7 @@ docker compose logs --tail=100     # Show last 100 log lines
 ### NX Library Generation Rules
 
 When generating new NX libraries:
+
 - **DO NOT select Jest** as test runner - always choose Vitest
 - Remove any Jest-related files (jest.config.ts, .spec.swcrc) immediately after generation
 - Set up Vitest configuration following existing patterns
