@@ -243,6 +243,21 @@ docker compose logs --tail=100     # Show last 100 log lines
 - Use implicit tasks with Vitest configuration in `vite.config.ts`
 - Always include proper TypeScript configuration for tests in `tsconfig.spec.json`
 
+### Unit Testing Rules
+
+- **Unit tests should never rely on generated files** - Mock dependencies and test logic directly
+- **Unit tests should always test code from one file** - Test file name should match source file (e.g., `someFunc.ts` → `someFunc.spec.ts`)
+- **Use black box testing with mocking** - Test the public interface, mock file system and external dependencies
+- **Write tests that tolerate implementation changes** - Focus on the most important positive/negative paths, not internal implementation details
+
+### Code Quality Standards
+
+- **Maximize readability and simplicity** - Prefer throwing errors to increasing code complexity
+- **Use full variable names consistently** - Always use the same name for the same thing
+- **Prefer more lines over "clever" shortcuts** - Code clarity is more important than brevity
+- **Check for similar features before implementing** - Maintain consistency with existing codebase patterns
+- **Prefer re-using existing approaches** - Don't reinvent patterns that already exist in the codebase
+
 ### NX Library Generation Rules
 
 When generating new NX libraries:
