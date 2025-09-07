@@ -2,6 +2,7 @@
 
 export { default as AlertIcon } from './icons/AlertIcon';
 export { default as CheckIcon } from './icons/CheckIcon';
+export { default as ChevronIcon } from './icons/ChevronIcon';
 export { default as CircleFillIcon } from './icons/CircleFillIcon';
 export { default as GradientCircleIcon } from './icons/GradientCircleIcon';
 export { default as XIcon } from './icons/XIcon';

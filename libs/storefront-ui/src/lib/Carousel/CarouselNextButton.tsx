@@ -1,4 +1,5 @@
 import { CarouselControl } from './CarouselControl';
+import { ChevronIcon } from '@velo/icons';
 import clsx from 'clsx';
 import { useCarousel } from './useCarousel';
 import { useCarouselDict } from './useCarouselDict.gen';
@@ -22,7 +23,8 @@ export function CarouselNextButton() {
       onClick={scrollNext}
     >
       <CarouselControl>
-        <div className="sr-only">{d('next')}</div> ⇒
+        <div className="sr-only">{d('next')}</div>
+        <ChevronIcon className="size-8" />
       </CarouselControl>
     </button>
   );

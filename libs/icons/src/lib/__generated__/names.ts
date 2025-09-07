@@ -3,6 +3,7 @@
 export type IconName =
   | 'AlertIcon'
   | 'CheckIcon'
+  | 'ChevronIcon'
   | 'CircleFillIcon'
   | 'GradientCircleIcon'
   | 'XIcon';
@@ -10,6 +11,7 @@ export type IconName =
 export const iconNames: readonly IconName[] = [
   'AlertIcon',
   'CheckIcon',
+  'ChevronIcon',
   'CircleFillIcon',
   'GradientCircleIcon',
   'XIcon',
