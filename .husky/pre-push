@@ -24,9 +24,26 @@ determine_base() {
   echo "HEAD"
 }
 
+# Install dependencies only if node_modules is missing
+if [ ! -d "node_modules" ]; then
+  echo "node_modules not found. Installing dependencies..."
+  if [ -f "package-lock.json" ]; then
+    echo "Found package-lock.json. Running 'npm ci'..."
+    if ! npm ci; then
+      echo "'npm ci' failed; falling back to 'npm i'..."
+      npm i || { echo "'npm i' failed as well."; exit 1; }
+    fi
+  else
+    echo "No package-lock.json found. Running 'npm i'..."
+    npm i || { echo "'npm i' failed."; exit 1; }
+  fi
+else
+  echo "node_modules already present. Skipping install."
+fi
+
 BASE=$(determine_base)
 echo "Using base: $BASE"
 
-npx nx affected --base=$BASE --target=lint --parallel=3 || exit 1
-npx nx affected --base=$BASE --target=typecheck --parallel=3 || exit 1
-npx nx affected --base=$BASE --target=test --parallel=3 || exit 1
+npx nx affected --base="$BASE" --target=lint --parallel=3 || exit 1
+npx nx affected --base="$BASE" --target=typecheck --parallel=3 || exit 1
+npx nx affected --base="$BASE" --target=test --parallel=3 || exit 1

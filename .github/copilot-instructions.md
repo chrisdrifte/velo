@@ -1,0 +1,245 @@
+# Copilot Instructions for Velo
+
+## System Requirements
+
+- **Node.js**: v22.18.0 (exact version specified in `.nvmrc`)
+- **Docker**: v28+ required for container development
+- **Package Manager**: npm (lockfile: `package-lock.json`)
+
+### Bootstrap Commands
+
+```bash
+nvm use                    # Switch to Node.js v22.18.0
+npm run init              # Initialize project (runs bash scripts/init.sh)
+```
+
+## Working Effectively
+
+### Quality Assurance Commands
+
+```bash
+npm run lint              # ESLint across all projects (43s)
+npm run typecheck         # TypeScript checking (1m 11s)
+npm run test              # Unit tests with Vitest (18s)
+npm run qa                # Combined lint+typecheck+test (3.6s with caching)
+npm run sync              # Sync environment and i18n files (18s)
+```
+
+**⚠️ NEVER CANCEL** builds/tests early - they use caching and subsequent runs are much faster.
+
+### Docker Development Environment
+
+```bash
+npm run build             # Build all Docker images
+npm run dev               # Start dev environment with hot reload
+npm run start             # Start production environment
+npm run stop              # Stop all services and cleanup
+```
+
+### Database Management
+
+```bash
+npm run db-reset          # Reset database (drops volume, rebuilds)
+npm run db-migrate        # Run migrations only
+```
+
+## Validation & Testing
+
+### Pre-Push Validation
+
+The repository has Husky pre-push hooks that run:
+
+1. `nx affected --base=<base> --target=lint --parallel=3`
+2. `nx affected --base=<base> --target=typecheck --parallel=3`
+3. `nx affected --base=<base> --target=test --parallel=3`
+
+Where `<base>` is determined by branch availability: `main` → `origin/main` → `HEAD~1` → `HEAD`
+
+### Manual Test Scenarios
+
+```bash
+npm run e2e               # Full E2E test suite
+npm run e2e:smoke         # Smoke tests only (@smoke tagged)
+npm run playwright        # Run Playwright directly
+```
+
+### Development URLs (Docker Dev Environment)
+
+- **CMS**: http://cms.velo.localhost
+- **CMS API**: http://cms-api.velo.localhost
+- **CMS API Spec**: http://cms-api.velo.localhost/swagger-json
+- **PIM**: http://pim.velo.localhost
+- **PIM API**: http://pim-api.velo.localhost
+- **PIM API Spec**: http://pim-api.velo.localhost/swagger-json
+- **Storefront**: http://velo.localhost
+- **Storefront API**: http://storefront-api.velo.localhost
+- **Storefront API Spec**: http://storefront-api.velo.localhost/swagger-json
+- **Storefront Worker**: (background service)
+- **Database Management**: http://postgres.velo.localhost
+- **RabbitMQ Management**: http://rabbitmq.velo.localhost
+- **Redis Management**: http://redis.velo.localhost
+- **Traefik Dashboard**: http://traefik.velo.localhost
+- **Docs**: http://docs.velo.localhost
+
+## Project Structure
+
+### Applications (`apps/`)
+
+- **cms**: Content Management System (React + TanStack Router)
+- **cms-api**: CMS Backend API (NestJS)
+- **db**: Database migrations and schemas
+- **pim**: Product Information Management (React + TanStack Router)
+- **pim-api**: PIM Backend API (NestJS)
+- **storefront**: Customer-facing e-commerce site (Remix)
+- **storefront-api**: Storefront Backend API (NestJS)
+- **storefront-worker**: Background job processor (Node.js + RabbitMQ)
+- **tests**: E2E tests (Playwright)
+
+### Libraries (`libs/`)
+
+- **cms-events**: Event definitions for CMS
+- **env**: Environment configuration utilities
+- **env-scripts**: Environment file generation
+- **env-types**: TypeScript types for environment
+- **helpers**: Shared utility functions
+- **i18n**: Internationalization core
+- **i18n-config**: i18n configuration
+- **i18n-react**: React i18n components
+- **i18n-scripts**: i18n file management
+- **internal-layouts**: Admin panel layouts
+- **internal-ui**: Shared admin UI components
+- **nest-helpers**: NestJS utilities
+- **pg-helpers**: PostgreSQL utilities
+- **puck-config**: Puck CMS configuration
+- **puck-helpers**: Puck CMS utilities
+- **rabbitmq**: Message queue client
+- **storefront-ui**: Customer-facing UI components
+- **tracker**: Analytics tracking core
+- **tracker-react**: React analytics components
+
+## NX Commands
+
+### Targeted Operations
+
+```bash
+nx run <project>:<target>                    # Run specific target
+nx run-many -t=<target>                      # Run target for all projects
+nx affected --base=<base> --target=<target>  # Run for affected projects only
+nx graph                                     # View dependency graph
+nx show project <project>                    # Show project details
+```
+
+### Common Targets
+
+- `build`: Build the project
+- `lint`: Run ESLint
+- `typecheck`: Run TypeScript compiler checks
+- `test`: Run unit tests (Vitest)
+- `e2e`: Run E2E tests (Playwright)
+- `dev`: Start development server
+- `storybook`: Start Storybook (for UI libraries)
+
+## Common Issues & Solutions
+
+### Node.js Version Issues
+
+- **Problem**: "Class extends value undefined is not a constructor or null"
+- **Solution**: Ensure Node.js v22.18.0 is active (`nvm use`)
+
+### Docker Build Issues
+
+- **Problem**: Build failures or permission issues
+- **Solution**: Check Docker version (v28+), verify `.env.dev.local` exists
+
+### Playwright Issues
+
+- **Problem**: Browser download failures in restricted environments
+- **Solution**: Use `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1` or run tests in Docker
+
+### Permission Issues
+
+- **Problem**: File permission errors in Docker
+- **Solution**: Check `CUSTOM_UID` and `CUSTOM_GID` environment variables
+
+### Dependency Issues
+
+- **Problem**: Module not found errors
+- **Solution**: Run `npm ci` to ensure clean install of exact versions
+
+## CI/CD Integration
+
+### GitHub Actions Workflow
+
+- **File**: `.github/workflows/ci.yml`
+- **Triggers**: Push to main, PR events
+- **Steps**: Install → Lint → Typecheck → Test → E2E → Build
+
+### Environment Variables Required
+
+```bash
+CUSTOM_UID=1000           # Docker user ID
+CUSTOM_GID=1000           # Docker group ID
+NODE_ENV=development      # Environment mode
+```
+
+## Performance Notes
+
+### Build Times (with proper caching)
+
+- **npm install**: ~4 minutes (first time)
+- **npm run lint**: ~43 seconds
+- **npm run typecheck**: ~1 minute 11 seconds
+- **npm run test**: ~18 seconds
+- **npm run qa**: ~3.6 seconds (cached)
+- **npm run sync**: ~18 seconds
+
+### Timeout Specifications
+
+- **Linting**: 120 seconds minimum
+- **Type checking**: 180 seconds minimum
+- **Testing**: 180 seconds minimum
+- **E2E tests**: 600 seconds minimum
+- **Docker builds**: 300 seconds minimum
+
+## Debugging
+
+### Bundle Analysis
+
+```bash
+nx run <app>:build --analyze        # Generate bundle analysis
+```
+
+### E2E Debugging
+
+```bash
+npm run playwright -- --headed     # Run with browser visible
+npm run playwright -- --debug      # Run with debugger
+```
+
+### Log Access
+
+```bash
+docker compose logs -f <service>    # Follow logs for specific service
+docker compose logs --tail=100     # Show last 100 log lines
+```
+
+### Development Tips
+
+- Use `nx graph` to understand project dependencies
+- Run `npm run sync` after environment changes
+- Use `--parallel=3` for faster multi-project operations
+- Always run QA commands before pushing to verify changes
+- Check `.nx/cache` for build artifacts and caching information
+- Use conventional commits (feat:, fix:, refactor:, test:, doc:, etc.)
+
+## Architecture Notes
+
+This is an NX monorepo containing a full-stack e-commerce platform with:
+
+- **Frontend**: React (CMS/PIM admin panels) + Remix (customer storefront)
+- **Backend**: NestJS APIs with PostgreSQL + Redis + RabbitMQ
+- **Infrastructure**: Docker Compose with Traefik reverse proxy
+- **Testing**: Vitest (unit) + Playwright (E2E)
+- **Tooling**: ESLint, TypeScript, Husky, Storybook
+
+The system follows microservices architecture with event-driven communication between services via RabbitMQ.
