@@ -113,7 +113,7 @@ export function RedirectUnlinkDialog({
             />
 
             {!!removeRedirect.error && (
-              <ErrorCallout title="Could not remove page route">
+              <ErrorCallout title="Could not unlink redirect">
                 {removeRedirect.error.message}
               </ErrorCallout>
             )}
