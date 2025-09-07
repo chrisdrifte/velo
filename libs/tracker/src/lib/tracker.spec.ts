@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ContextualData } from './types/ContextualData.js';
 import { tracker } from './tracker.js';
@@ -9,12 +9,6 @@ describe('tracker', () => {
     user: { id: 'user123', role: 'customer' },
     session: { id: 'sess456', timestamp: 1234567890 },
   };
-
-  // Clear all listeners before each test to ensure test isolation
-  beforeEach(() => {
-    // Access the private listeners set through emit and track behavior
-    // We'll rely on testing the observable behavior rather than accessing internals
-  });
 
   afterEach(() => {
     vi.restoreAllMocks();
@@ -180,9 +174,9 @@ describe('tracker', () => {
       const mockSetTimeout = vi.fn((callback: () => void, delay: number) => {
         expect(delay).toBe(0);
         callback();
-        return 0 as any;
+        return 0;
       });
-      globalThis.setTimeout = mockSetTimeout as any;
+      globalThis.setTimeout = mockSetTimeout as unknown as typeof setTimeout;
 
       await tracker.emit('pageView', { url: '/test' }, mockContextualData);
 
