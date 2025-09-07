@@ -68,3 +68,6 @@ storybook-static
 # Env codegen
 /.env.production.local
 /.env.dev.local
+
+# Node.js downloads
+node-v*.tar.xz
