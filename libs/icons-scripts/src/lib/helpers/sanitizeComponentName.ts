@@ -14,7 +14,7 @@ export function sanitizeComponentName(fileName: string): string {
   } else {
     // Convert to PascalCase while preserving existing camelCase
     // Split on hyphens, underscores, spaces, and dots
-    const parts = name.split(/[-_\s\.]+/);
+    const parts = name.split(/[-_\s.]+/);
     name = parts
       .map(part => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
       .join('');

@@ -21,7 +21,7 @@ export async function findSvgFiles(directory: string): Promise<string[]> {
         svgFiles.push(fullPath);
       }
     }
-  } catch (error) {
+  } catch {
     // Directory doesn't exist or can't be read
     return [];
   }
