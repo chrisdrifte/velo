@@ -1,5 +1,41 @@
 # Changelog
 
+## [0.6.0](https://github.com/chrisdrifte/velo/compare/v0.5.0...v0.6.0) (2025-09-07)
+
+
+### Features
+
+* **151:** Add initial layout components ([#157](https://github.com/chrisdrifte/velo/issues/157)) ([fc04c8a](https://github.com/chrisdrifte/velo/commit/fc04c8a302e88f08ca9718ca74a957b89959d527))
+* **159:** Integrate storefront UI components with cms ([#161](https://github.com/chrisdrifte/velo/issues/161)) ([6319f23](https://github.com/chrisdrifte/velo/commit/6319f239df4bbf8db042b0847ad999e797b83a3a))
+* **174:** Implement page creation in the cms ([#175](https://github.com/chrisdrifte/velo/issues/175)) ([5669d78](https://github.com/chrisdrifte/velo/commit/5669d78e20e764576c0c806c49850151f63c253a))
+* **176:** Create/edit/remove page routes and redirects in the cms ([#177](https://github.com/chrisdrifte/velo/issues/177)) ([fbf7682](https://github.com/chrisdrifte/velo/commit/fbf76826a21eb149012b39b5c6125da51ccfadb5))
+* Add admin toast component ([#172](https://github.com/chrisdrifte/velo/issues/172)) ([0bd71be](https://github.com/chrisdrifte/velo/commit/0bd71bec024ac66798d30775482d3fca85e5be58))
+* Add testing strategies to docs ([#158](https://github.com/chrisdrifte/velo/issues/158)) ([52744ac](https://github.com/chrisdrifte/velo/commit/52744ac72415a7d6a7b631cecae2acb42255d5f7))
+* Post stats as PR comment ([#155](https://github.com/chrisdrifte/velo/issues/155)) ([ba34c9f](https://github.com/chrisdrifte/velo/commit/ba34c9f339a1b9f8ace216fab5af6c8d734ce405))
+* Set up relative ci ([#153](https://github.com/chrisdrifte/velo/issues/153)) ([7333e8c](https://github.com/chrisdrifte/velo/commit/7333e8c50ae0200d78e01335d9df21ad560b4499))
+* Use inline css and fetchPriority=high for LCP image ([#170](https://github.com/chrisdrifte/velo/issues/170)) ([5cd0e59](https://github.com/chrisdrifte/velo/commit/5cd0e59f781ff0e6b0f52866b4df5c32a0cdb493))
+* Write architecture section ([#163](https://github.com/chrisdrifte/velo/issues/163)) ([c2dad19](https://github.com/chrisdrifte/velo/commit/c2dad196469db7ab59f91659385073e08cb0ecdd))
+
+
+### Bug Fixes
+
+* Fix stop script ([#171](https://github.com/chrisdrifte/velo/issues/171)) ([373fda5](https://github.com/chrisdrifte/velo/commit/373fda5a8e68bf1e6018d14f077731a6bbd70dc9))
+* Remove orphans when stopping containers ([#160](https://github.com/chrisdrifte/velo/issues/160)) ([c1f9469](https://github.com/chrisdrifte/velo/commit/c1f94699d8171118f9fe283098e966151be5dc9d))
+
+
+### Refactoring
+
+* Use snake case for zod schemas ([#173](https://github.com/chrisdrifte/velo/issues/173)) ([5f3ce65](https://github.com/chrisdrifte/velo/commit/5f3ce659f403969548e05b26dc081df7cdc67677))
+
+
+### Chores
+
+* **deps-dev:** bump @vitejs/plugin-react from 4.7.0 to 5.0.2 ([#165](https://github.com/chrisdrifte/velo/issues/165)) ([9d0068b](https://github.com/chrisdrifte/velo/commit/9d0068b1d1c2be8667738e350b53b472d5632dfa))
+* **deps-dev:** bump the minor-updates group across 1 directory with 2 updates ([#167](https://github.com/chrisdrifte/velo/issues/167)) ([e7d9eba](https://github.com/chrisdrifte/velo/commit/e7d9eba6928d8517924bdeb79be865236c142a52))
+* **deps:** bump actions/checkout from 4 to 5 ([#168](https://github.com/chrisdrifte/velo/issues/168)) ([8bda98a](https://github.com/chrisdrifte/velo/commit/8bda98ab4c4f988afb7d6807f8a275017414d941))
+* **deps:** bump stefanzweifel/git-auto-commit-action from 5 to 6 ([#169](https://github.com/chrisdrifte/velo/issues/169)) ([6919e6a](https://github.com/chrisdrifte/velo/commit/6919e6ae256398d8cc7c41c161783890e179d4ba))
+* **deps:** bump the patch-updates group across 1 directory with 11 updates ([#166](https://github.com/chrisdrifte/velo/issues/166)) ([85a6ceb](https://github.com/chrisdrifte/velo/commit/85a6cebefa40dac139402d71befe7590966c3c5c))
+
 ## [0.5.0](https://github.com/chrisdrifte/velo/compare/v0.4.0...v0.5.0) (2025-08-26)
 
 
