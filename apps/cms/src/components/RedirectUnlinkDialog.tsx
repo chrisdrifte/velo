@@ -1,10 +1,10 @@
+import { Box, Dialog, Flex, Text } from '@radix-ui/themes';
 import {
-  AdminToast,
   CancelButton,
   DeleteButton,
   ErrorCallout,
+  useAdminToast,
 } from '@velo/internal-ui';
-import { Box, Dialog, Flex, Portal, Text } from '@radix-ui/themes';
 import { FormProvider, useForm } from 'react-hook-form';
 import { useRef, useState } from 'react';
 
@@ -36,6 +36,8 @@ export function RedirectUnlinkDialog({
   url,
   httpCode,
 }: RedirectUnlinkFormProps) {
+  const { addToast } = useAdminToast();
+
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const form = useForm<RedirectUnlinkFormData>({
@@ -49,6 +51,7 @@ export function RedirectUnlinkDialog({
   const submit = async (data: RedirectUnlinkFormData) => {
     try {
       await removeRedirect.mutateAsync(data);
+      addToast({ variant: 'success', title: 'Redirect unlinked successfully' });
       form.reset();
       setIsDialogOpen(false);
     } catch (err) {
@@ -59,89 +62,76 @@ export function RedirectUnlinkDialog({
   const contentRef = useRef<HTMLDivElement | null>(null);
 
   return (
-    <>
-      <Dialog.Root open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <Dialog.Trigger>
-          <LinkButton label="Unlink Redirect" />
-        </Dialog.Trigger>
+    <Dialog.Root open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+      <Dialog.Trigger>
+        <LinkButton label="Unlink Redirect" />
+      </Dialog.Trigger>
 
-        <Dialog.Content ref={contentRef} className="max-w-100">
-          <Dialog.Title className="pb-4">Unlink Redirect</Dialog.Title>
+      <Dialog.Content ref={contentRef} className="max-w-100">
+        <Dialog.Title className="pb-4">Unlink Redirect</Dialog.Title>
 
-          <FormProvider {...form}>
-            <form
-              onSubmit={form.handleSubmit(submit)}
-              className="flex flex-col gap-4"
-            >
-              <Box>
-                <Text as="div" size="2" mb="1" weight="bold">
-                  Language
-                </Text>
+        <FormProvider {...form}>
+          <form
+            onSubmit={form.handleSubmit(submit)}
+            className="flex flex-col gap-4"
+          >
+            <Box>
+              <Text as="div" size="2" mb="1" weight="bold">
+                Language
+              </Text>
 
-                <Text>{language.toUpperCase()}</Text>
-              </Box>
+              <Text>{language.toUpperCase()}</Text>
+            </Box>
 
-              <Box>
-                <Text as="div" size="2" mb="1" weight="bold">
-                  From
-                </Text>
+            <Box>
+              <Text as="div" size="2" mb="1" weight="bold">
+                From
+              </Text>
 
-                <Text>{path}</Text>
-              </Box>
+              <Text>{path}</Text>
+            </Box>
 
-              <Box>
-                <Text as="div" size="2" mb="1" weight="bold">
-                  To
-                </Text>
+            <Box>
+              <Text as="div" size="2" mb="1" weight="bold">
+                To
+              </Text>
 
-                <Text>{url}</Text>
-              </Box>
+              <Text>{url}</Text>
+            </Box>
 
-              <Box>
-                <Text as="div" size="2" mb="1" weight="bold">
-                  Type
-                </Text>
+            <Box>
+              <Text as="div" size="2" mb="1" weight="bold">
+                Type
+              </Text>
 
-                <Text>{httpCode}</Text>
-              </Box>
+              <Text>{httpCode}</Text>
+            </Box>
 
-              <ControlledSelectPage
-                control={form.control}
-                error={form.formState.errors.pageId?.message}
+            <ControlledSelectPage
+              control={form.control}
+              error={form.formState.errors.pageId?.message}
+            />
+
+            {!!removeRedirect.error && (
+              <ErrorCallout title="Could not remove page route">
+                {removeRedirect.error.message}
+              </ErrorCallout>
+            )}
+
+            <Flex gap="3" mt="4" justify="end">
+              <CancelButton
+                onClick={(e) => {
+                  e.preventDefault();
+                  form.reset();
+                  removeRedirect.reset();
+                  setIsDialogOpen(false);
+                }}
               />
-
-              {!!removeRedirect.error && (
-                <ErrorCallout title="Could not remove page route">
-                  {removeRedirect.error.message}
-                </ErrorCallout>
-              )}
-
-              <Flex gap="3" mt="4" justify="end">
-                <CancelButton
-                  onClick={(e) => {
-                    e.preventDefault();
-                    form.reset();
-                    removeRedirect.reset();
-                    setIsDialogOpen(false);
-                  }}
-                />
-                <DeleteButton />
-              </Flex>
-            </form>
-          </FormProvider>
-        </Dialog.Content>
-      </Dialog.Root>
-
-      {removeRedirect.isSuccess && (
-        <Portal container={document.body}>
-          <AdminToast
-            variant="success"
-            title="Page route unlinked successfully"
-            isOpen
-            onIsOpenChange={(isOpen) => !isOpen && removeRedirect.reset()}
-          />
-        </Portal>
-      )}
-    </>
+              <DeleteButton />
+            </Flex>
+          </form>
+        </FormProvider>
+      </Dialog.Content>
+    </Dialog.Root>
   );
 }

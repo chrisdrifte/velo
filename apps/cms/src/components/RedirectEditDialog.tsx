@@ -1,12 +1,12 @@
+import { Box, Dialog, Flex, Text } from '@radix-ui/themes';
 import {
-  AdminToast,
   CancelButton,
   ControlledSelect,
   ControlledTextField,
   ErrorCallout,
   SaveButton,
+  useAdminToast,
 } from '@velo/internal-ui';
-import { Box, Dialog, Flex, Portal, Text } from '@radix-ui/themes';
 import { FormProvider, useForm } from 'react-hook-form';
 import { useRef, useState } from 'react';
 
@@ -38,6 +38,8 @@ export function RedirectEditDialog({
   url,
   httpCode,
 }: RedirectEditFormProps) {
+  const { addToast } = useAdminToast();
+
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const getHttpCode = () => {
@@ -61,6 +63,7 @@ export function RedirectEditDialog({
   const submit = async (data: RedirectEditFormData) => {
     try {
       await editRedirect.mutateAsync(data);
+      addToast({ variant: 'success', title: 'Redirect edited successfully' });
       form.reset();
       setIsDialogOpen(false);
     } catch (err) {
@@ -71,87 +74,74 @@ export function RedirectEditDialog({
   const contentRef = useRef<HTMLDivElement | null>(null);
 
   return (
-    <>
-      <Dialog.Root open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <Dialog.Trigger>
-          <EditButton label="Edit Redirect" />
-        </Dialog.Trigger>
+    <Dialog.Root open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+      <Dialog.Trigger>
+        <EditButton label="Edit Redirect" />
+      </Dialog.Trigger>
 
-        <Dialog.Content ref={contentRef} className="max-w-100">
-          <Dialog.Title className="pb-4">Edit Redirect</Dialog.Title>
+      <Dialog.Content ref={contentRef} className="max-w-100">
+        <Dialog.Title className="pb-4">Edit Redirect</Dialog.Title>
 
-          <FormProvider {...form}>
-            <form
-              onSubmit={form.handleSubmit(submit)}
-              className="flex flex-col gap-4"
-            >
-              <Box>
-                <Text as="div" size="2" mb="1" weight="bold">
-                  Language
-                </Text>
+        <FormProvider {...form}>
+          <form
+            onSubmit={form.handleSubmit(submit)}
+            className="flex flex-col gap-4"
+          >
+            <Box>
+              <Text as="div" size="2" mb="1" weight="bold">
+                Language
+              </Text>
 
-                <Text>{language.toUpperCase()}</Text>
-              </Box>
+              <Text>{language.toUpperCase()}</Text>
+            </Box>
 
-              <Box>
-                <Text as="div" size="2" mb="1" weight="bold">
-                  From
-                </Text>
+            <Box>
+              <Text as="div" size="2" mb="1" weight="bold">
+                From
+              </Text>
 
-                <Text>{path}</Text>
-              </Box>
+              <Text>{path}</Text>
+            </Box>
 
-              <ControlledTextField
-                label="To"
-                name="url"
-                control={form.control}
-                error={form.formState.errors.url?.message}
+            <ControlledTextField
+              label="To"
+              name="url"
+              control={form.control}
+              error={form.formState.errors.url?.message}
+            />
+
+            <ControlledSelect
+              label="Type"
+              name="httpCode"
+              control={form.control}
+              options={[
+                { label: 'Permanent (301)', value: 301 },
+                { label: 'Temporary (302)', value: 302 },
+              ]}
+              placeholder="Choose type"
+              error={form.formState.errors?.httpCode?.message}
+            />
+
+            {!!editRedirect.error && (
+              <ErrorCallout title="Could not edit redirect">
+                {editRedirect.error.message}
+              </ErrorCallout>
+            )}
+
+            <Flex gap="3" mt="4" justify="end">
+              <CancelButton
+                onClick={(e) => {
+                  e.preventDefault();
+                  form.reset();
+                  editRedirect.reset();
+                  setIsDialogOpen(false);
+                }}
               />
-
-              <ControlledSelect
-                label="Type"
-                name="httpCode"
-                control={form.control}
-                options={[
-                  { label: 'Permanent (301)', value: 301 },
-                  { label: 'Temporary (302)', value: 302 },
-                ]}
-                placeholder="Choose type"
-                error={form.formState.errors?.httpCode?.message}
-              />
-
-              {!!editRedirect.error && (
-                <ErrorCallout title="Could not edit redirect">
-                  {editRedirect.error.message}
-                </ErrorCallout>
-              )}
-
-              <Flex gap="3" mt="4" justify="end">
-                <CancelButton
-                  onClick={(e) => {
-                    e.preventDefault();
-                    form.reset();
-                    editRedirect.reset();
-                    setIsDialogOpen(false);
-                  }}
-                />
-                <SaveButton />
-              </Flex>
-            </form>
-          </FormProvider>
-        </Dialog.Content>
-      </Dialog.Root>
-
-      {editRedirect.isSuccess && (
-        <Portal container={document.body}>
-          <AdminToast
-            variant="success"
-            title="Redirect edited successfully"
-            isOpen
-            onIsOpenChange={(isOpen) => !isOpen && editRedirect.reset()}
-          />
-        </Portal>
-      )}
-    </>
+              <SaveButton />
+            </Flex>
+          </form>
+        </FormProvider>
+      </Dialog.Content>
+    </Dialog.Root>
   );
 }

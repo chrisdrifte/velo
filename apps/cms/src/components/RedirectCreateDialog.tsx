@@ -1,13 +1,13 @@
 import {
-  AdminToast,
   CancelButton,
   ControlledSelect,
   ControlledSelectLanguage,
   ControlledTextField,
   ErrorCallout,
   SaveButton,
+  useAdminToast,
 } from '@velo/internal-ui';
-import { Dialog, Flex, Portal } from '@radix-ui/themes';
+import { Dialog, Flex } from '@radix-ui/themes';
 import { FormProvider, useForm } from 'react-hook-form';
 import { useRef, useState } from 'react';
 
@@ -26,6 +26,8 @@ const redirectCreateFormSchema = z.object({
 type RedirectCreateFormData = z.infer<typeof redirectCreateFormSchema>;
 
 export function RedirectCreateDialog() {
+  const { addToast } = useAdminToast();
+
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const form = useForm<RedirectCreateFormData>({
@@ -39,6 +41,7 @@ export function RedirectCreateDialog() {
   const submit = async (data: RedirectCreateFormData) => {
     try {
       await createRedirect.mutateAsync(data);
+      addToast({ variant: 'success', title: 'Redirect created successfully' });
       form.reset();
       setIsDialogOpen(false);
     } catch (err) {
@@ -49,83 +52,70 @@ export function RedirectCreateDialog() {
   const contentRef = useRef<HTMLDivElement | null>(null);
 
   return (
-    <>
-      <Dialog.Root open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <Dialog.Trigger>
-          <CreateButton label="Create Redirect" />
-        </Dialog.Trigger>
+    <Dialog.Root open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+      <Dialog.Trigger>
+        <CreateButton label="Create Redirect" />
+      </Dialog.Trigger>
 
-        <Dialog.Content ref={contentRef} className="max-w-100">
-          <Dialog.Title className="pb-4">Create Redirect</Dialog.Title>
+      <Dialog.Content ref={contentRef} className="max-w-100">
+        <Dialog.Title className="pb-4">Create Redirect</Dialog.Title>
 
-          <FormProvider {...form}>
-            <form
-              onSubmit={form.handleSubmit(submit)}
-              className="flex flex-col gap-4"
-            >
-              <ControlledSelectLanguage
-                control={form.control}
-                error={form.formState.errors.language?.message}
+        <FormProvider {...form}>
+          <form
+            onSubmit={form.handleSubmit(submit)}
+            className="flex flex-col gap-4"
+          >
+            <ControlledSelectLanguage
+              control={form.control}
+              error={form.formState.errors.language?.message}
+            />
+
+            <ControlledTextField
+              label="From"
+              name="path"
+              control={form.control}
+              error={form.formState.errors.path?.message}
+            />
+
+            <ControlledTextField
+              label="To"
+              name="url"
+              control={form.control}
+              error={form.formState.errors.url?.message}
+            />
+
+            <ControlledSelect
+              label="Redirect Type"
+              name="httpCode"
+              control={form.control}
+              options={[
+                { label: 'Permanent (301)', value: 301 },
+                { label: 'Temporary (302)', value: 302 },
+              ]}
+              placeholder="Choose redirect type"
+              error={form.formState.errors?.httpCode?.message}
+            />
+
+            {!!createRedirect.error && (
+              <ErrorCallout title="Could not create redirect">
+                {createRedirect.error.message}
+              </ErrorCallout>
+            )}
+
+            <Flex gap="3" mt="4" justify="end">
+              <CancelButton
+                onClick={(e) => {
+                  e.preventDefault();
+                  form.reset();
+                  createRedirect.reset();
+                  setIsDialogOpen(false);
+                }}
               />
-
-              <ControlledTextField
-                label="From"
-                name="path"
-                control={form.control}
-                error={form.formState.errors.path?.message}
-              />
-
-              <ControlledTextField
-                label="To"
-                name="url"
-                control={form.control}
-                error={form.formState.errors.url?.message}
-              />
-
-              <ControlledSelect
-                label="Redirect Type"
-                name="httpCode"
-                control={form.control}
-                options={[
-                  { label: 'Permanent (301)', value: 301 },
-                  { label: 'Temporary (302)', value: 302 },
-                ]}
-                placeholder="Choose redirect type"
-                error={form.formState.errors?.httpCode?.message}
-              />
-
-              {!!createRedirect.error && (
-                <ErrorCallout title="Could not create redirect">
-                  {createRedirect.error.message}
-                </ErrorCallout>
-              )}
-
-              <Flex gap="3" mt="4" justify="end">
-                <CancelButton
-                  onClick={(e) => {
-                    e.preventDefault();
-                    form.reset();
-                    createRedirect.reset();
-                    setIsDialogOpen(false);
-                  }}
-                />
-                <SaveButton />
-              </Flex>
-            </form>
-          </FormProvider>
-        </Dialog.Content>
-      </Dialog.Root>
-
-      {createRedirect.isSuccess && (
-        <Portal container={document.body}>
-          <AdminToast
-            variant="success"
-            title="Redirect created successfully"
-            isOpen
-            onIsOpenChange={(isOpen) => !isOpen && createRedirect.reset()}
-          />
-        </Portal>
-      )}
-    </>
+              <SaveButton />
+            </Flex>
+          </form>
+        </FormProvider>
+      </Dialog.Content>
+    </Dialog.Root>
   );
 }

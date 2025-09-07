@@ -36,7 +36,7 @@ export class CmsApi {
     >;
   }
 
-  async createRoute(language: string, path: string, pageId: string) {
+  async createPageRoute(language: string, path: string, pageId: string) {
     const data = {
       language,
       path,

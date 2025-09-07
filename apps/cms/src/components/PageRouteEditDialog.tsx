@@ -1,10 +1,10 @@
+import { Box, Dialog, Flex, Text } from '@radix-ui/themes';
 import {
-  AdminToast,
   CancelButton,
   ErrorCallout,
   SaveButton,
+  useAdminToast,
 } from '@velo/internal-ui';
-import { Box, Dialog, Flex, Portal, Text } from '@radix-ui/themes';
 import { FormProvider, useForm } from 'react-hook-form';
 import { useRef, useState } from 'react';
 
@@ -34,6 +34,8 @@ export function PageRouteEditDialog({
   path,
   pageId,
 }: PageRouteEditFormProps) {
+  const { addToast } = useAdminToast();
+
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const form = useForm<PageRouteEditFormData>({
@@ -47,6 +49,7 @@ export function PageRouteEditDialog({
   const submit = async (data: PageRouteEditFormData) => {
     try {
       await editPageRoute.mutateAsync(data);
+      addToast({ variant: 'success', title: 'Page route edited successfully' });
       form.reset();
       setIsDialogOpen(false);
     } catch (err) {
@@ -57,73 +60,60 @@ export function PageRouteEditDialog({
   const contentRef = useRef<HTMLDivElement | null>(null);
 
   return (
-    <>
-      <Dialog.Root open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <Dialog.Trigger>
-          <EditButton label="Edit Page Route" />
-        </Dialog.Trigger>
+    <Dialog.Root open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+      <Dialog.Trigger>
+        <EditButton label="Edit Page Route" />
+      </Dialog.Trigger>
 
-        <Dialog.Content ref={contentRef} className="max-w-100">
-          <Dialog.Title className="pb-4">Edit Page Route</Dialog.Title>
+      <Dialog.Content ref={contentRef} className="max-w-100">
+        <Dialog.Title className="pb-4">Edit Page Route</Dialog.Title>
 
-          <FormProvider {...form}>
-            <form
-              onSubmit={form.handleSubmit(submit)}
-              className="flex flex-col gap-4"
-            >
-              <Box>
-                <Text as="div" size="2" mb="1" weight="bold">
-                  Language
-                </Text>
+        <FormProvider {...form}>
+          <form
+            onSubmit={form.handleSubmit(submit)}
+            className="flex flex-col gap-4"
+          >
+            <Box>
+              <Text as="div" size="2" mb="1" weight="bold">
+                Language
+              </Text>
 
-                <Text>{language.toUpperCase()}</Text>
-              </Box>
+              <Text>{language.toUpperCase()}</Text>
+            </Box>
 
-              <Box>
-                <Text as="div" size="2" mb="1" weight="bold">
-                  Path
-                </Text>
+            <Box>
+              <Text as="div" size="2" mb="1" weight="bold">
+                Path
+              </Text>
 
-                <Text>{path}</Text>
-              </Box>
+              <Text>{path}</Text>
+            </Box>
 
-              <ControlledSelectPage
-                control={form.control}
-                error={form.formState.errors.pageId?.message}
+            <ControlledSelectPage
+              control={form.control}
+              error={form.formState.errors.pageId?.message}
+            />
+
+            {!!editPageRoute.error && (
+              <ErrorCallout title="Could not edit page route">
+                {editPageRoute.error.message}
+              </ErrorCallout>
+            )}
+
+            <Flex gap="3" mt="4" justify="end">
+              <CancelButton
+                onClick={(e) => {
+                  e.preventDefault();
+                  form.reset();
+                  editPageRoute.reset();
+                  setIsDialogOpen(false);
+                }}
               />
-
-              {!!editPageRoute.error && (
-                <ErrorCallout title="Could not edit page route">
-                  {editPageRoute.error.message}
-                </ErrorCallout>
-              )}
-
-              <Flex gap="3" mt="4" justify="end">
-                <CancelButton
-                  onClick={(e) => {
-                    e.preventDefault();
-                    form.reset();
-                    editPageRoute.reset();
-                    setIsDialogOpen(false);
-                  }}
-                />
-                <SaveButton />
-              </Flex>
-            </form>
-          </FormProvider>
-        </Dialog.Content>
-      </Dialog.Root>
-
-      {editPageRoute.isSuccess && (
-        <Portal container={document.body}>
-          <AdminToast
-            variant="success"
-            title="Page route edited successfully"
-            isOpen
-            onIsOpenChange={(isOpen) => !isOpen && editPageRoute.reset()}
-          />
-        </Portal>
-      )}
-    </>
+              <SaveButton />
+            </Flex>
+          </form>
+        </FormProvider>
+      </Dialog.Content>
+    </Dialog.Root>
   );
 }

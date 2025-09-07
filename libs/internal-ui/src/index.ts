@@ -1,6 +1,7 @@
 export * from './lib/Admin/AdminHeader';
 export * from './lib/Admin/AdminWrapper';
 export * from './lib/Admin/AdminToast';
+export * from './lib/Admin/useAdminToast';
 
 export * from './lib/Buttons/CancelButton';
 export * from './lib/Buttons/DeleteButton';

@@ -1,11 +1,11 @@
+import { Box, Dialog, Flex, Text } from '@radix-ui/themes';
 import {
-  AdminToast,
   CancelButton,
   ControlledTextField,
   DeleteButton,
   ErrorCallout,
+  useAdminToast,
 } from '@velo/internal-ui';
-import { Box, Dialog, Flex, Portal, Text } from '@radix-ui/themes';
 import { FormProvider, useForm } from 'react-hook-form';
 import { useRef, useState } from 'react';
 
@@ -34,6 +34,8 @@ export function PageRouteUnlinkDialog({
   path,
   pageName,
 }: PageRouteUnlinkFormProps) {
+  const { addToast } = useAdminToast();
+
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const form = useForm<PageRouteUnlinkFormData>({
@@ -47,6 +49,10 @@ export function PageRouteUnlinkDialog({
   const submit = async (data: PageRouteUnlinkFormData) => {
     try {
       await removePageRoute.mutateAsync(data);
+      addToast({
+        variant: 'success',
+        title: 'Page route unlinked successfully',
+      });
       form.reset();
       setIsDialogOpen(false);
     } catch (err) {
@@ -57,83 +63,70 @@ export function PageRouteUnlinkDialog({
   const contentRef = useRef<HTMLDivElement | null>(null);
 
   return (
-    <>
-      <Dialog.Root open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <Dialog.Trigger>
-          <UnlinkButton label="Unlink Page Route" />
-        </Dialog.Trigger>
+    <Dialog.Root open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+      <Dialog.Trigger>
+        <UnlinkButton label="Unlink Page Route" />
+      </Dialog.Trigger>
 
-        <Dialog.Content ref={contentRef} className="max-w-100">
-          <Dialog.Title className="pb-4">Unlink Page Route</Dialog.Title>
+      <Dialog.Content ref={contentRef} className="max-w-100">
+        <Dialog.Title className="pb-4">Unlink Page Route</Dialog.Title>
 
-          <FormProvider {...form}>
-            <form
-              onSubmit={form.handleSubmit(submit)}
-              className="flex flex-col gap-4"
-            >
-              <Box>
-                <Text as="div" size="2" mb="1" weight="bold">
-                  Language
-                </Text>
+        <FormProvider {...form}>
+          <form
+            onSubmit={form.handleSubmit(submit)}
+            className="flex flex-col gap-4"
+          >
+            <Box>
+              <Text as="div" size="2" mb="1" weight="bold">
+                Language
+              </Text>
 
-                <Text>{language.toUpperCase()}</Text>
-              </Box>
+              <Text>{language.toUpperCase()}</Text>
+            </Box>
 
-              <Box>
-                <Text as="div" size="2" mb="1" weight="bold">
-                  Path
-                </Text>
+            <Box>
+              <Text as="div" size="2" mb="1" weight="bold">
+                Path
+              </Text>
 
-                <Text>{path}</Text>
-              </Box>
+              <Text>{path}</Text>
+            </Box>
 
-              <Box>
-                <Text as="div" size="2" mb="1" weight="bold">
-                  Page
-                </Text>
+            <Box>
+              <Text as="div" size="2" mb="1" weight="bold">
+                Page
+              </Text>
 
-                <Text>{pageName}</Text>
-              </Box>
+              <Text>{pageName}</Text>
+            </Box>
 
-              <ControlledTextField
-                label="Redirect to"
-                name="url"
-                control={form.control}
-                error={form.formState.errors.url?.message}
+            <ControlledTextField
+              label="Redirect to"
+              name="url"
+              control={form.control}
+              error={form.formState.errors.url?.message}
+            />
+
+            {!!removePageRoute.error && (
+              <ErrorCallout title="Could not remove page route">
+                {removePageRoute.error.message}
+              </ErrorCallout>
+            )}
+
+            <Flex gap="3" mt="4" justify="end">
+              <CancelButton
+                onClick={(e) => {
+                  e.preventDefault();
+                  form.reset();
+                  removePageRoute.reset();
+                  setIsDialogOpen(false);
+                }}
               />
-
-              {!!removePageRoute.error && (
-                <ErrorCallout title="Could not remove page route">
-                  {removePageRoute.error.message}
-                </ErrorCallout>
-              )}
-
-              <Flex gap="3" mt="4" justify="end">
-                <CancelButton
-                  onClick={(e) => {
-                    e.preventDefault();
-                    form.reset();
-                    removePageRoute.reset();
-                    setIsDialogOpen(false);
-                  }}
-                />
-                <DeleteButton />
-              </Flex>
-            </form>
-          </FormProvider>
-        </Dialog.Content>
-      </Dialog.Root>
-
-      {removePageRoute.isSuccess && (
-        <Portal container={document.body}>
-          <AdminToast
-            variant="success"
-            title="Page route unlinked successfully"
-            isOpen
-            onIsOpenChange={(isOpen) => !isOpen && removePageRoute.reset()}
-          />
-        </Portal>
-      )}
-    </>
+              <DeleteButton />
+            </Flex>
+          </form>
+        </FormProvider>
+      </Dialog.Content>
+    </Dialog.Root>
   );
 }
