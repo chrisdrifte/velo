@@ -1,3 +1,32 @@
-npx nx affected --target=lint --parallel=3 || exit 1
-npx nx affected --target=typecheck --parallel=3 || exit 1
-npx nx affected --target=test --parallel=3 || exit 1
+#!/bin/bash
+
+# Determine the base branch for nx affected
+determine_base() {
+  # Try main branch first
+  if git rev-parse --verify main >/dev/null 2>&1; then
+    echo "main"
+    return
+  fi
+  
+  # Try origin/main if main doesn't exist locally
+  if git rev-parse --verify origin/main >/dev/null 2>&1; then
+    echo "origin/main"
+    return
+  fi
+  
+  # Fall back to parent commit if no main branch is available
+  if git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
+    echo "HEAD~1"
+    return
+  fi
+  
+  # If all else fails, use current HEAD (will run all projects)
+  echo "HEAD"
+}
+
+BASE=$(determine_base)
+echo "Using base: $BASE"
+
+npx nx affected --base=$BASE --target=lint --parallel=3 || exit 1
+npx nx affected --base=$BASE --target=typecheck --parallel=3 || exit 1
+npx nx affected --base=$BASE --target=test --parallel=3 || exit 1
