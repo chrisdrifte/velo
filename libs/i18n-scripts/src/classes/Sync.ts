@@ -1,11 +1,7 @@
 import { extractI18nData } from '../helpers/extractI18nData.js';
-import { fileExists } from '../helpers/fileExists.js';
+import { fileExists, readDir, readJsonFile, writeFile, writeJsonFile } from '@velo/fs-helpers';
 import { findI18nFiles } from '../helpers/findI18nFiles.js';
 import path from 'node:path';
-import { readDir } from '../helpers/readDir.js';
-import { readJsonFile } from '../helpers/readJsonFile.js';
-import { writeFile } from '../helpers/writeFile.js';
-import { writeJsonFile } from '../helpers/writeJsonFile.js';
 
 type Source = ReturnType<typeof extractI18nData>;
 
