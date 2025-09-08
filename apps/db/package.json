@@ -8,71 +8,21 @@
   },
   "nx": {
     "targets": {
-      "build-js": {
-        "executor": "@nx/esbuild:esbuild",
-        "options": {
-          "platform": "node",
-          "outputPath": "apps/db/dist",
-          "format": [
-            "esm"
-          ],
-          "bundle": false,
-          "generatePackageJson": false,
-          "main": "apps/db/src/index.ts",
-          "tsConfig": "apps/db/tsconfig.app.json",
-          "assets": [
-            {
-              "input": "apps/db/src/migrations",
-              "glob": "**/*",
-              "output": "migrations"
-            },
-            {
-              "input": "apps/db/src/seed",
-              "glob": "**/*",
-              "output": "seed"
-            },
-            {
-              "input": "apps/db",
-              "glob": "package.json",
-              "output": "."
-            }
-          ],
-          "esbuildOptions": {
-            "sourcemap": true,
-            "outExtension": {
-              ".js": ".js"
-            }
-          }
-        },
-        "configurations": {
-          "production": {
-            "esbuildOptions": {
-              "sourcemap": false,
-              "outExtension": {
-                ".js": ".js"
-              }
-            }
-          }
-        }
-      },
       "build": {
         "executor": "nx:run-commands",
         "options": {
-          "commands": [
-            "nx run @velo/db:build-js",
-            "nx run @velo/db:build-types"
-          ],
-          "parallel": false
+          "command": "webpack-cli build",
+          "args": [
+            "--node-env=production"
+          ]
         },
-        "dependsOn": ["^build"]
-      },
-      "build-types": {
-        "executor": "nx:run-commands",
-        "options": {
-          "cwd": "apps/db",
-          "command": "tsc --build tsconfig.app.json --emitDeclarationOnly --force"
-        },
-        "dependsOn": ["^build"]
+        "configurations": {
+          "development": {
+            "args": [
+              "--node-env=development"
+            ]
+          }
+        }
       }
     }
   }
