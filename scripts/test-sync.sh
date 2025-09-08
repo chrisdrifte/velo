@@ -40,19 +40,19 @@ cp /tmp/test-icons/assets/icons/TestSync.svg libs/icons/src/svgs/
 npx nx run icons-scripts:sync
 
 # Verify React component was generated
-if [[ ! -f "libs/icons/src/components/TestSyncIcon.tsx" ]]; then
+if [[ ! -f "libs/icons/src/lib/__generated__/icons/TestSyncIcon.tsx" ]]; then
   echo "❌ Icons sync failed - TestSyncIcon.tsx not generated"
   exit 1
 fi
 
 # Verify component contains expected content
-if ! grep -q "TestSyncIcon" "libs/icons/src/components/TestSyncIcon.tsx"; then
+if ! grep -q "TestSyncIcon" "libs/icons/src/lib/__generated__/icons/TestSyncIcon.tsx"; then
   echo "❌ Generated component doesn't contain expected TestSyncIcon name"
   exit 1
 fi
 
 # Verify component is exported
-if ! grep -q "TestSyncIcon" "libs/icons/src/index.ts"; then
+if ! grep -q "TestSyncIcon" "libs/icons/src/lib/__generated__"; then
   echo "❌ TestSyncIcon not exported in index.ts"
   exit 1
 fi
