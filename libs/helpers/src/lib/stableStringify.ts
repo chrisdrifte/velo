@@ -19,7 +19,7 @@ export function stableStringify(value: unknown): string {
         return Object.keys(obj)
           .sort()
           .reduce((acc, key) => {
-            (acc as any)[key] = obj[key];
+            acc[key] = obj[key];
             return acc;
           }, {} as Record<string, unknown>);
       }
