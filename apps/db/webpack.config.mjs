@@ -29,7 +29,7 @@ export default {
       tsConfig: './tsconfig.app.json',
       optimization: false,
       outputHashing: 'none',
-      generatePackageJson: true,
+      generatePackageJson: false,
       assets: [
         {
           input: 'apps/db/src/migrations',
@@ -40,6 +40,11 @@ export default {
           input: 'apps/db/src/seed',
           glob: '**/*',
           output: 'seed',
+        },
+        {
+          input: 'apps/db',
+          glob: 'package-dist.json',
+          output: 'package.json',
         },
       ],
     }),
