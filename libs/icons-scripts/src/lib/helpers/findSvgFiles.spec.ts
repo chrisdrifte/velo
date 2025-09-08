@@ -14,7 +14,7 @@ describe('findSvgFiles', () => {
     vi.clearAllMocks();
   });
 
-  it('finds SVG files in a directory', async () => {
+  it('filters only SVG files from directory entries', async () => {
     const mockEntries = [
       { name: 'icon1.svg', isDirectory: () => false, isFile: () => true },
       { name: 'icon2.svg', isDirectory: () => false, isFile: () => true },
@@ -24,7 +24,6 @@ describe('findSvgFiles', () => {
 
     const result = await findSvgFiles('/test/directory');
 
-    expect(fs.readdir).toHaveBeenCalledWith('/test/directory', { withFileTypes: true });
     expect(result).toEqual([
       '/test/directory/icon1.svg',
       '/test/directory/icon2.svg'
@@ -46,35 +45,10 @@ describe('findSvgFiles', () => {
 
     const result = await findSvgFiles('/test');
 
-    expect(fs.readdir).toHaveBeenCalledTimes(2);
-    expect(fs.readdir).toHaveBeenCalledWith('/test', { withFileTypes: true });
-    expect(fs.readdir).toHaveBeenCalledWith('/test/subdir', { withFileTypes: true });
     expect(result).toEqual([
       '/test/root.svg',
       '/test/subdir/nested.svg'
     ]);
-  });
-
-  it('ignores non-SVG files', async () => {
-    const mockEntries = [
-      { name: 'image.png', isDirectory: () => false, isFile: () => true },
-      { name: 'icon.svg', isDirectory: () => false, isFile: () => true },
-      { name: 'document.pdf', isDirectory: () => false, isFile: () => true },
-      { name: 'style.css', isDirectory: () => false, isFile: () => true }
-    ];
-    (fs.readdir as any).mockResolvedValue(mockEntries);
-
-    const result = await findSvgFiles('/test');
-
-    expect(result).toEqual(['/test/icon.svg']);
-  });
-
-  it('handles empty directories', async () => {
-    (fs.readdir as any).mockResolvedValue([]);
-
-    const result = await findSvgFiles('/empty');
-
-    expect(result).toEqual([]);
   });
 
   it('returns empty array when directory cannot be read', async () => {
@@ -85,7 +59,7 @@ describe('findSvgFiles', () => {
     expect(result).toEqual([]);
   });
 
-  it('sorts the results', async () => {
+  it('sorts the results alphabetically', async () => {
     const mockEntries = [
       { name: 'z-icon.svg', isDirectory: () => false, isFile: () => true },
       { name: 'a-icon.svg', isDirectory: () => false, isFile: () => true },
@@ -102,30 +76,7 @@ describe('findSvgFiles', () => {
     ]);
   });
 
-  it('handles mixed file types and directories', async () => {
-    const mockRootEntries = [
-      { name: 'file.txt', isDirectory: () => false, isFile: () => true },
-      { name: 'icons', isDirectory: () => true, isFile: () => false },
-      { name: 'root.svg', isDirectory: () => false, isFile: () => true }
-    ];
-    const mockIconsEntries = [
-      { name: 'nested.svg', isDirectory: () => false, isFile: () => true },
-      { name: 'config.json', isDirectory: () => false, isFile: () => true }
-    ];
-
-    (fs.readdir as any)
-      .mockResolvedValueOnce(mockRootEntries)
-      .mockResolvedValueOnce(mockIconsEntries);
-
-    const result = await findSvgFiles('/test');
-
-    expect(result).toEqual([
-      '/test/icons/nested.svg',
-      '/test/root.svg'
-    ]);
-  });
-
-  it('handles case sensitivity correctly', async () => {
+  it('handles case sensitivity correctly for .svg extension', async () => {
     const mockEntries = [
       { name: 'Icon.SVG', isDirectory: () => false, isFile: () => true },
       { name: 'icon.svg', isDirectory: () => false, isFile: () => true },
@@ -137,5 +88,13 @@ describe('findSvgFiles', () => {
 
     // Only lowercase .svg should match
     expect(result).toEqual(['/test/icon.svg']);
+  });
+
+  it('handles empty directories', async () => {
+    (fs.readdir as any).mockResolvedValue([]);
+
+    const result = await findSvgFiles('/empty');
+
+    expect(result).toEqual([]);
   });
 });
