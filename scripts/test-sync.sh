@@ -52,16 +52,16 @@ if ! grep -q "TestSyncIcon" "libs/icons/src/lib/__generated__/icons/TestSyncIcon
 fi
 
 # Verify component is exported
-if ! grep -q "TestSyncIcon" "libs/icons/src/lib/__generated__"; then
+if ! grep -q "TestSyncIcon" "libs/icons/src/lib/__generated__/index.ts"; then
   echo "❌ TestSyncIcon not exported in index.ts"
+  reset_git_state
   exit 1
 fi
 
 echo "✅ Icons sync works correctly - React component generated and exported"
 
-# Cleanup test file
-rm -f libs/icons/src/svgs/TestSync.svg
-git checkout -- libs/icons/src/
+# Reset state after test
+reset_git_state
 endgroup
 
 group "Test 2b: Functional Testing - Environment (Generate .env files from zod defaults)"
