@@ -117,16 +117,21 @@ npx nx run env-scripts:sync
 
 # Verify file was not overwritten
 if [[ "$(cat .env.dev.local)" != "$original_content" ]]; then
-  echo "❌ Env sync incorrectly overwrote existing .env.dev.local file"
-  reset_git_state
-  exit 1
+  error_exit "Env sync incorrectly overwrote existing .env.dev.local file"
 fi
 
-# Verify setup-env.yml was generated
+# Verify setup-env.yml was generated and contains expected variables
 if [[ ! -f ".github/workflows/_setup-env.yml" ]]; then
-  echo "❌ Env sync failed - _setup-env.yml not generated"
-  reset_git_state
-  exit 1
+  error_exit "Env sync failed - _setup-env.yml not generated"
+fi
+
+# Verify expected schema variables are in the workflow (not custom test vars)
+if ! grep -q "COMPOSE_PROJECT_NAME=" ".github/workflows/_setup-env.yml"; then
+  error_exit "Env sync failed - COMPOSE_PROJECT_NAME not found in _setup-env.yml"
+fi
+
+if ! grep -q "POSTGRES_USER=" ".github/workflows/_setup-env.yml"; then
+  error_exit "Env sync failed - POSTGRES_USER not found in _setup-env.yml"
 fi
 
 echo "✅ Env sync works correctly - files generated from defaults and existing files preserved"
