@@ -27,14 +27,14 @@ echo "Testing icons-scripts functionality..."
 
 # Create a test SVG file
 mkdir -p /tmp/test-icons/assets/icons
-cat > /tmp/test-icons/assets/icons/TestSyncIcon.svg << 'EOF'
+cat > /tmp/test-icons/assets/icons/TestSync.svg << 'EOF'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
   <circle cx="12" cy="12" r="10"/>
 </svg>
 EOF
 
 # Copy test SVG to svgs directory where icons-scripts expects them
-cp /tmp/test-icons/assets/icons/TestSyncIcon.svg libs/icons/src/svgs/
+cp /tmp/test-icons/assets/icons/TestSync.svg libs/icons/src/svgs/
 
 # Run icons sync
 npx nx run icons-scripts:sync
@@ -60,7 +60,7 @@ fi
 echo "✅ Icons sync works correctly - React component generated and exported"
 
 # Cleanup test file
-rm -f libs/icons/src/svgs/TestSyncIcon.svg
+rm -f libs/icons/src/svgs/TestSync.svg
 git checkout -- libs/icons/src/
 endgroup
 
