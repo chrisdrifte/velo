@@ -13,6 +13,7 @@
     "lint": "nx run-many -t=lint",
     "typecheck": "nx run-many -t=typecheck",
     "test": "nx run-many -t=test",
+    "test:sync": "bash scripts/test-sync.sh",
     "qa": "nx run-many -t=lint,typecheck,test",
     "e2e": "bash scripts/ci.sh",
     "e2e:smoke": "PLAYWRIGHT_GREP='@smoke' bash scripts/ci.sh",
