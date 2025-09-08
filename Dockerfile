@@ -119,7 +119,7 @@ COPY --chown=node:node --from=builder /workspace/package.json /app/package.json
 COPY --chown=node:node --from=builder /workspace/apps/${APP}/dist /app/dist
 
 # copy env library for apps that need it at runtime
-COPY --chown=node:node --from=builder /workspace/libs/env/dist /app/node_modules/@velo/env/dist
+COPY --chown=node:node --from=builder /workspace/libs/env/src /app/node_modules/@velo/env/src
 COPY --chown=node:node --from=builder /workspace/libs/env/package.json /app/node_modules/@velo/env/package.json
 
 # entry script
