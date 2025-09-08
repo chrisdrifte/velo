@@ -64,9 +64,6 @@ COPY --chown=node:node --from=builder /workspace/node_modules /app/node_modules
 COPY --chown=node:node --from=builder /workspace/package.json /app/package.json
 COPY --chown=node:node --from=builder /workspace/apps/${APP}/dist /app/dist
 
-COPY --chown=node:node --from=builder /workspace/libs/env/package.json /app/node_modules/@velo/env/package.json
-COPY --chown=node:node --from=builder /workspace/libs/env/dist /app/node_modules/@velo/env/dist
-
 USER node
 ENV NODE_ENV=production
 CMD ["node", "dist/main.js"]
@@ -99,9 +96,6 @@ COPY --chown=node:node --from=builder /workspace/node_modules /app/node_modules
 COPY --chown=node:node --from=builder /workspace/package.json /app/package.json
 COPY --chown=node:node --from=builder /workspace/apps/${APP}/.output /app/.output
 
-COPY --chown=node:node --from=builder /workspace/libs/env/package.json /app/node_modules/@velo/env/package.json
-COPY --chown=node:node --from=builder /workspace/libs/env/dist /app/node_modules/@velo/env/dist
-
 USER node
 ENV NODE_ENV=production
 ENV NITRO_HOST=0.0.0.0 NITRO_PORT=3000
@@ -123,9 +117,6 @@ ENV APP=${APP}
 COPY --chown=node:node --from=builder /workspace/node_modules /app/node_modules
 COPY --chown=node:node --from=builder /workspace/package.json /app/package.json
 COPY --chown=node:node --from=builder /workspace/apps/${APP}/dist /app/dist
-
-COPY --chown=node:node --from=builder /workspace/libs/env/package.json /app/node_modules/@velo/env/package.json
-COPY --chown=node:node --from=builder /workspace/libs/env/dist /app/node_modules/@velo/env/dist
 
 # entry script
 COPY --chown=node:node docker/db-migrate-entry.sh /app/db-migrate-entry.sh
