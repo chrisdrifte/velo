@@ -67,7 +67,15 @@ endgroup
 group "Test 2b: Functional Testing - Environment (Generate .env files from zod defaults)"
 echo "Testing env-scripts functionality..."
 
-# Remove any existing .env files to test generation from defaults
+# Backup existing .env files if they exist
+if [[ -f ".env.dev.local" ]]; then
+  cp .env.dev.local .env.dev.local.backup
+fi
+if [[ -f ".env.production.local" ]]; then
+  cp .env.production.local .env.production.local.backup
+fi
+
+# Remove .env files to test generation from defaults
 rm -f .env.dev.local .env.production.local
 
 # Run env sync - should generate files from zod defaults
@@ -76,23 +84,27 @@ npx nx run env-scripts:sync
 # Verify .env.dev.local was generated
 if [[ ! -f ".env.dev.local" ]]; then
   echo "❌ Env sync failed - .env.dev.local not generated from defaults"
+  reset_git_state
   exit 1
 fi
 
 # Verify .env.production.local was generated  
 if [[ ! -f ".env.production.local" ]]; then
   echo "❌ Env sync failed - .env.production.local not generated from defaults"
+  reset_git_state
   exit 1
 fi
 
 # Verify files contain expected default values from schema
 if ! grep -q "COMPOSE_PROJECT_NAME=velo" .env.dev.local; then
   echo "❌ Env sync failed - default COMPOSE_PROJECT_NAME not found in .env.dev.local"
+  reset_git_state
   exit 1
 fi
 
 if ! grep -q "POSTGRES_USER=velo" .env.production.local; then
   echo "❌ Env sync failed - default POSTGRES_USER not found in .env.production.local"
+  reset_git_state
   exit 1
 fi
 
@@ -106,44 +118,61 @@ npx nx run env-scripts:sync
 # Verify file was not overwritten
 if [[ "$(cat .env.dev.local)" != "$original_content" ]]; then
   echo "❌ Env sync incorrectly overwrote existing .env.dev.local file"
+  reset_git_state
   exit 1
 fi
 
 # Verify setup-env.yml was generated
 if [[ ! -f ".github/workflows/_setup-env.yml" ]]; then
   echo "❌ Env sync failed - _setup-env.yml not generated"
+  reset_git_state
   exit 1
 fi
 
 echo "✅ Env sync works correctly - files generated from defaults and existing files preserved"
 
-# Cleanup generated files
-rm -f .env.dev.local .env.production.local
-git checkout -- .github/workflows/_setup-env.yml libs/env-types/src/ apps/*/vite.env.gen.ts || true
+# Restore original .env files if they existed
+if [[ -f ".env.dev.local.backup" ]]; then
+  mv .env.dev.local.backup .env.dev.local
+else
+  rm -f .env.dev.local
+fi
+if [[ -f ".env.production.local.backup" ]]; then
+  mv .env.production.local.backup .env.production.local
+else
+  rm -f .env.production.local
+fi
+
+# Reset any other changes
+reset_git_state
 endgroup
 
 group "Test 2c: Functional Testing - i18n (Add translation → verify JSON file changes)"
 echo "Testing i18n-scripts functionality..."
 
 # Create a test translation file in a UI component
-mkdir -p /tmp/test-i18n/ui/TestSyncComponent
-cat > /tmp/test-i18n/ui/TestSyncComponent/TestSyncComponent.en.json << 'EOF'
+mkdir -p libs/storefront-ui/src/ui/TestSyncComponent
+cat > libs/storefront-ui/src/ui/TestSyncComponent/TestSyncComponent.en.json << 'EOF'
 {
   "testLabel": "Test Sync Label",
   "testMessage": "This is a test sync message"
 }
 EOF
 
+# Create corresponding Spanish translation file (required by the sync system)
+cat > libs/storefront-ui/src/ui/TestSyncComponent/TestSyncComponent.es.json << 'EOF'
+{
+  "testLabel": "Etiqueta de prueba de sincronización",
+  "testMessage": "Este es un mensaje de prueba de sincronización"
+}
+EOF
+
 # Create corresponding component file
-cat > /tmp/test-i18n/ui/TestSyncComponent/TestSyncComponent.tsx << 'EOF'
+cat > libs/storefront-ui/src/ui/TestSyncComponent/TestSyncComponent.tsx << 'EOF'
 export const TestSyncComponent = () => {
   return <div>Test Component</div>;
 };
 EOF
-
-# Copy test files to actual UI library
-mkdir -p libs/storefront-ui/src/ui/TestSyncComponent
-cp /tmp/test-i18n/ui/TestSyncComponent/* libs/storefront-ui/src/ui/TestSyncComponent/
 
 # Run i18n sync up
 npx nx run i18n-scripts:sync-up
@@ -152,15 +181,18 @@ npx nx run i18n-scripts:sync-up
 if [[ -f "libs/i18n/src/data/en.json" ]]; then
   if ! grep -q "testLabel" "libs/i18n/src/data/en.json"; then
     echo "❌ i18n sync-up failed - testLabel not found in en.json"
+    reset_git_state
     exit 1
   fi
   
   if ! grep -q "Test Sync Label" "libs/i18n/src/data/en.json"; then
     echo "❌ i18n sync-up failed - test label value not found in en.json"
+    reset_git_state
     exit 1
   fi
 else
   echo "❌ i18n sync-up failed - en.json not generated"
+  reset_git_state
   exit 1
 fi
 
@@ -169,43 +201,37 @@ echo "✅ i18n sync-up works correctly - translations aggregated to main file"
 # Test sync-down: modify main i18n file and verify it syncs down to component
 echo "Testing i18n sync-down functionality..."
 
-# Add a test translation to the main file
-if [[ -f "libs/i18n/src/data/en.json" ]]; then
-  # Create a backup and add test data
-  cp "libs/i18n/src/data/en.json" "libs/i18n/src/data/en.json.backup"
-  
-  # Use jq to add test translation if available, otherwise use sed
-  if command -v jq >/dev/null 2>&1; then
-    echo '{"syncDownTest": "This should sync down"}' | jq -s '.[0] + .[1]' "libs/i18n/src/data/en.json" - > /tmp/merged.json
-    mv /tmp/merged.json "libs/i18n/src/data/en.json"
-  else
-    # Fallback: add to end of JSON (assumes valid JSON structure)
-    sed -i 's/}$/,"syncDownTest":"This should sync down"}/' "libs/i18n/src/data/en.json"
-  fi
-  
-  # Run i18n sync down
-  npx nx run i18n-scripts:sync-down
-  
-  # Verify translation synced down to component files
-  found_sync_down=false
-  if find libs/storefront-ui/src -name "*.en.json" -exec grep -l "syncDownTest" {} \; | head -1; then
-    found_sync_down=true
-  fi
-  
-  if [[ "$found_sync_down" == "true" ]]; then
-    echo "✅ i18n sync-down works correctly - translations distributed to component files"
-  else
-    echo "❌ i18n sync-down failed - syncDownTest not found in component files"
-    exit 1
-  fi
-  
-  # Restore backup
-  mv "libs/i18n/src/data/en.json.backup" "libs/i18n/src/data/en.json"
+# Backup the current en.json file
+cp "libs/i18n/src/data/en.json" "libs/i18n/src/data/en.json.backup"
+
+# Add a test translation to the main file using jq if available, otherwise sed
+if command -v jq >/dev/null 2>&1; then
+  echo '{"syncDownTest": "This should sync down"}' | jq -s '.[0] + .[1]' "libs/i18n/src/data/en.json" - > /tmp/merged.json
+  mv /tmp/merged.json "libs/i18n/src/data/en.json"
+else
+  # Fallback: add to end of JSON (assumes valid JSON structure)
+  sed -i 's/}$/,"syncDownTest":"This should sync down"}/' "libs/i18n/src/data/en.json"
 fi
 
-# Cleanup test files
-rm -rf libs/storefront-ui/src/ui/TestSyncComponent
-git checkout -- libs/i18n/src/ libs/storefront-ui/src/ || true
+# Run i18n sync down
+npx nx run i18n-scripts:sync-down
+
+# Verify translation synced down to component files
+found_sync_down=false
+if find libs/storefront-ui/src -name "*.en.json" -exec grep -l "syncDownTest" {} \; | head -1; then
+  found_sync_down=true
+fi
+
+if [[ "$found_sync_down" == "true" ]]; then
+  echo "✅ i18n sync-down works correctly - translations distributed to component files"
+else
+  echo "❌ i18n sync-down failed - syncDownTest not found in component files"
+  reset_git_state
+  exit 1
+fi
+
+# Reset state after test
+reset_git_state
 endgroup
 
 group "Test 3: Snapshot Testing - Verify generated file structure"
