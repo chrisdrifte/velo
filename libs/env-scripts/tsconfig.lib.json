@@ -13,6 +13,9 @@
   "references": [
     {
       "path": "../env/tsconfig.lib.json"
+    },
+    {
+      "path": "../fs-helpers/tsconfig.lib.json"
     }
   ],
   "exclude": [

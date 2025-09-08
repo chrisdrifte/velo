@@ -4,6 +4,9 @@
   "include": [],
   "references": [
     {
+      "path": "../fs-helpers"
+    },
+    {
       "path": "./tsconfig.lib.json"
     },
     {

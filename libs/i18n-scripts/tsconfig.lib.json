@@ -11,7 +11,11 @@
     "types": ["node"]
   },
   "include": ["src/**/*.ts", "src/data/index.json"],
-  "references": [],
+  "references": [
+    {
+      "path": "../fs-helpers/tsconfig.lib.json"
+    }
+  ],
   "exclude": [
     "vite.config.ts",
     "vite.config.mts",

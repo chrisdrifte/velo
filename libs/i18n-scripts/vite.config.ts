@@ -6,7 +6,7 @@ export default defineConfig(() => ({
   plugins: [],
   build: {
     rollupOptions: {
-      external: ['node:path', 'node:fs', 'node:url'],
+      external: ['node:path', 'node:fs', 'node:url', '@velo/fs-helpers'],
       input: {
         down: 'src/down.ts',
         up: 'src/up.ts',

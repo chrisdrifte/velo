@@ -14,5 +14,32 @@
     },
     "./package.json": "./package.json"
   },
-  "dependencies": {}
+  "dependencies": {},
+  "nx": {
+    "targets": {
+      "build": {
+        "executor": "nx:run-commands",
+        "options": {
+          "cwd": "libs/fs-helpers",
+          "command": "tsc --build tsconfig.lib.json"
+        },
+        "dependsOn": ["^build"],
+        "cache": true,
+        "inputs": [
+          "production",
+          {
+            "dependentTasksOutputFiles": "**/*.d.ts"
+          },
+          {
+            "externalDependencies": ["typescript"]
+          }
+        ],
+        "outputs": ["{projectRoot}/dist"],
+        "metadata": {
+          "technologies": ["typescript"],
+          "description": "Builds the project with `tsc`."
+        }
+      }
+    }
+  }
 }
