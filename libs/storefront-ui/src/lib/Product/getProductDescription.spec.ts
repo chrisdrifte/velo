@@ -7,19 +7,31 @@ describe('getProductDescription', () => {
     expect(getProductDescription({ heading: 'Coffee', subheading: 'Premium' })).toBe('Coffee Premium');
   });
 
-  it('handles empty heading', () => {
-    expect(getProductDescription({ heading: '', subheading: 'Premium' })).toBe(' Premium');
+  it('returns only subheading when heading is empty', () => {
+    expect(getProductDescription({ heading: '', subheading: 'Premium' })).toBe('Premium');
   });
 
-  it('handles empty subheading', () => {
-    expect(getProductDescription({ heading: 'Coffee', subheading: '' })).toBe('Coffee ');
+  it('returns only heading when subheading is empty', () => {
+    expect(getProductDescription({ heading: 'Coffee', subheading: '' })).toBe('Coffee');
   });
 
-  it('handles both empty strings', () => {
-    expect(getProductDescription({ heading: '', subheading: '' })).toBe(' ');
+  it('returns empty string when both are empty', () => {
+    expect(getProductDescription({ heading: '', subheading: '' })).toBe('');
   });
 
-  it('handles strings with whitespace', () => {
-    expect(getProductDescription({ heading: '  Coffee  ', subheading: '  Premium  ' })).toBe('  Coffee     Premium  ');
+  it('trims whitespace and concatenates properly', () => {
+    expect(getProductDescription({ heading: '  Coffee  ', subheading: '  Premium  ' })).toBe('Coffee Premium');
+  });
+
+  it('handles whitespace-only strings as empty', () => {
+    expect(getProductDescription({ heading: '   ', subheading: 'Premium' })).toBe('Premium');
+    expect(getProductDescription({ heading: 'Coffee', subheading: '   ' })).toBe('Coffee');
+    expect(getProductDescription({ heading: '   ', subheading: '   ' })).toBe('');
+  });
+
+  it('handles undefined values gracefully', () => {
+    expect(getProductDescription({ heading: undefined as any, subheading: 'Premium' })).toBe('Premium');
+    expect(getProductDescription({ heading: 'Coffee', subheading: undefined as any })).toBe('Coffee');
+    expect(getProductDescription({ heading: undefined as any, subheading: undefined as any })).toBe('');
   });
 });
