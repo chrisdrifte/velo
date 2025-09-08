@@ -8,7 +8,7 @@
   },
   "nx": {
     "targets": {
-      "build": {
+      "build-js": {
         "executor": "@nx/esbuild:esbuild",
         "options": {
           "platform": "node",
@@ -54,6 +54,25 @@
             }
           }
         }
+      },
+      "build": {
+        "executor": "nx:run-commands",
+        "options": {
+          "commands": [
+            "nx run @velo/db:build-js",
+            "nx run @velo/db:build-types"
+          ],
+          "parallel": false
+        },
+        "dependsOn": ["^build"]
+      },
+      "build-types": {
+        "executor": "nx:run-commands",
+        "options": {
+          "cwd": "apps/db",
+          "command": "tsc --build tsconfig.app.json --emitDeclarationOnly --force"
+        },
+        "dependsOn": ["^build"]
       }
     }
   }
