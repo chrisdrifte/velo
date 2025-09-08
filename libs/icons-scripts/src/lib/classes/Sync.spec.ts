@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { Sync } from './Sync.js';
-import { findSvgFiles, writeFile } from '@velo/fs-helpers';
+import { findFilesWithExtension, writeFile } from '@velo/fs-helpers';
 import fs from 'node:fs/promises';
 
 vi.mock('@velo/fs-helpers', () => ({
-  findSvgFiles: vi.fn(() => []),
+  findFilesWithExtension: vi.fn(() => []),
   writeFile: vi.fn(),
 }));
 
@@ -47,7 +47,7 @@ describe('Sync', () => {
 
   describe('when no SVG files exist', () => {
     beforeEach(() => {
-      (findSvgFiles as Mock).mockResolvedValue([]);
+      (findFilesWithExtension as Mock).mockResolvedValue([]);
     });
 
     it('should create empty output files', async () => {
@@ -62,7 +62,7 @@ describe('Sync', () => {
 
   describe('when valid PascalCase SVG files exist', () => {
     beforeEach(() => {
-      (findSvgFiles as Mock).mockResolvedValue([
+      (findFilesWithExtension as Mock).mockResolvedValue([
         `${SVG_DIR}/Alert.svg`,
         `${SVG_DIR}/Check.svg`,
         `${SVG_DIR}/CircleFill.svg`,
@@ -123,7 +123,7 @@ describe('Sync', () => {
 
   describe('when SVG files have special suffixes', () => {
     beforeEach(() => {
-      (findSvgFiles as Mock).mockResolvedValue([
+      (findFilesWithExtension as Mock).mockResolvedValue([
         `${SVG_DIR}/Heart.keepcolor.svg`,
         `${SVG_DIR}/Star.raw.svg`,
       ]);
@@ -142,7 +142,7 @@ describe('Sync', () => {
 
   describe('when SVG files are not in PascalCase', () => {
     beforeEach(() => {
-      (findSvgFiles as Mock).mockResolvedValue([
+      (findFilesWithExtension as Mock).mockResolvedValue([
         `${SVG_DIR}/kebab-case.svg`,
         `${SVG_DIR}/snake_case.svg`,
         `${SVG_DIR}/lowercase.svg`,
@@ -166,7 +166,7 @@ describe('Sync', () => {
 
   describe('when component names collide', () => {
     beforeEach(() => {
-      (findSvgFiles as Mock).mockResolvedValue([
+      (findFilesWithExtension as Mock).mockResolvedValue([
         `${SVG_DIR}/Alert.svg`,
         `${SVG_DIR}/Alert.keepcolor.svg`,
       ]);
@@ -180,7 +180,7 @@ describe('Sync', () => {
 
   describe('when SVG content is invalid', () => {
     beforeEach(() => {
-      (findSvgFiles as Mock).mockResolvedValue([`${SVG_DIR}/Valid.svg`]);
+      (findFilesWithExtension as Mock).mockResolvedValue([`${SVG_DIR}/Valid.svg`]);
       (fs.readFile as Mock).mockRejectedValue(new Error('File read error'));
     });
 

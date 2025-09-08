@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs/promises';
-import { findFilesWithExtension, findSvgFiles } from './findFilesWithExtension.js';
+import { findFilesWithExtension } from './findFilesWithExtension.js';
 
 // Mock the fs module
 vi.mock('node:fs/promises');
@@ -95,24 +95,5 @@ describe('findFilesWithExtension', () => {
       '/test/dir/m-file.svg',
       '/test/dir/z-file.svg'
     ]);
-  });
-});
-
-describe('findSvgFiles', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it('should find SVG files using findFilesWithExtension', async () => {
-    const directory = '/test/dir';
-    
-    mockFs.readdir.mockResolvedValue([
-      { name: 'icon.svg', isDirectory: () => false, isFile: () => true },
-      { name: 'image.png', isDirectory: () => false, isFile: () => true },
-    ] as any);
-
-    const result = await findSvgFiles(directory);
-
-    expect(result).toEqual(['/test/dir/icon.svg']);
   });
 });

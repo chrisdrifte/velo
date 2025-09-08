@@ -2,7 +2,7 @@ import { config } from '../config/config.js';
 import { envSchema } from '@velo/env';
 import fs from 'node:fs/promises';
 import { toDevInternalUrl } from '../helpers/toDevInternalUrl.js';
-import { writeFile, fileExistsAsync } from '@velo/fs-helpers';
+import { writeFile, fileExists } from '@velo/fs-helpers';
 import { z } from 'zod';
 
 /**
@@ -181,7 +181,7 @@ export class Sync {
 
   /** Write .env.production.local from defaults + empty for optionals (so we can preserve existing). */
   public async writeProdEnv(): Promise<void> {
-    const exists = await fileExistsAsync(config.paths.envProdLocal);
+    const exists = fileExists(config.paths.envProdLocal);
     if (exists) {
       // File already exists — do not overwrite so local edits stick.
       return;
@@ -201,7 +201,7 @@ export class Sync {
 
   /** Write .env.dev.local from defaults + dev transform for *_INTERNAL + empty for optionals. */
   public async writeDevEnv(): Promise<void> {
-    const exists = await fileExistsAsync(config.paths.envDevLocal);
+    const exists = fileExists(config.paths.envDevLocal);
     if (exists) {
       // File already exists — do not overwrite so local edits stick.
       return;

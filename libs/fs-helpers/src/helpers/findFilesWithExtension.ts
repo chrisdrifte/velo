@@ -3,7 +3,6 @@ import path from 'node:path';
 
 /**
  * Find all files with a specific extension in a directory recursively.
- * This is a generalized version of findSvgFiles that can work with any extension.
  */
 export async function findFilesWithExtension(
   directory: string,
@@ -34,12 +33,4 @@ export async function findFilesWithExtension(
   }
   
   return files.sort();
-}
-
-/**
- * Find all SVG files in a directory recursively.
- * This is a convenience function that uses findFilesWithExtension.
- */
-export async function findSvgFiles(directory: string): Promise<string[]> {
-  return findFilesWithExtension(directory, '.svg');
 }
