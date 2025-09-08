@@ -6,6 +6,19 @@ set -Eeuo pipefail
 group()   { echo "::group::$1"; }
 endgroup(){ echo "::endgroup::"; }
 
+# Reset git state to clean working directory
+reset_git_state() {
+  git checkout -- . 2>/dev/null || true
+  git clean -fd 2>/dev/null || true
+}
+
+# Exit with error message
+error_exit() {
+  echo "❌ $1"
+  reset_git_state
+  exit 1
+}
+
 # --- Paths ---
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
