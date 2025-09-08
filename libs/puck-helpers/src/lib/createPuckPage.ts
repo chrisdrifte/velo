@@ -1,3 +1,7 @@
+/** 
+ * Creates a basic Puck page object with two heading components.
+ * Used for generating default page structures in the CMS.
+ */
 export function createPuckPage({
   name,
   content,

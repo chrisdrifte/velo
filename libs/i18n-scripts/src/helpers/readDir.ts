@@ -1,6 +1,7 @@
 import path from 'node:path';
 import fs from 'node:fs';
 
+/** Reads a directory and returns an array of full paths for all entries */
 export const readDir = async (dir: string) => {
   const files: string[] = [];
 

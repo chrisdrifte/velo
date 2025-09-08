@@ -1,5 +1,9 @@
 import { ClassConstructor, plainToInstance } from 'class-transformer';
 
+/**
+ * Transforms plain objects to DTO instances using class-transformer with implicit conversion enabled.
+ * Supports both single objects and arrays of objects with proper TypeScript overloads.
+ */
 export function toDto<T>(
   cls: ClassConstructor<T>,
   value: readonly object[]

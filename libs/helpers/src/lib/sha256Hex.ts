@@ -164,6 +164,12 @@ function toHex(bytes: Uint8Array): string {
   return hex;
 }
 
+/**
+ * Computes SHA-256 hash of a UTF-8 string and returns it as a lowercase hex string.
+ * Uses Web Crypto API when available, falls back to pure JavaScript implementation.
+ * @param input - The string to hash
+ * @returns Promise resolving to 64-character lowercase hex string
+ */
 export async function sha256Hex(input: string): Promise<string> {
   const cryptoGlobal: CryptoLike | undefined = (
     globalThis as unknown as { crypto?: CryptoLike }
