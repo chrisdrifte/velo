@@ -47,7 +47,8 @@
         "libs/tracker/*",
         "libs/rabbitmq/*",
         "libs/cms-events/*",
-        "libs/env-types/*"
+        "libs/env-types/*",
+        "libs/fs-helpers/*"
       ]
     },
     {
@@ -119,7 +120,8 @@
         "libs/tracker/*",
         "libs/rabbitmq/*",
         "libs/cms-events/*",
-        "libs/env-types/*"
+        "libs/env-types/*",
+        "libs/fs-helpers/*"
       ],
       "options": {
         "typecheck": {
