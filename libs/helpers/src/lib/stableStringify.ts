@@ -1,3 +1,8 @@
+/** 
+ * Converts a value to a stable JSON string by sorting object keys recursively.
+ * Preserves array order while ensuring consistent object property ordering.
+ * Throws TypeError for circular references.
+ */
 export function stableStringify(value: unknown): string {
   const seen = new WeakSet<object>();
   return JSON.stringify(value, (_k, v) => {
