@@ -16,10 +16,10 @@
           "format": [
             "esm"
           ],
-          "bundle": false,
-          "generatePackageJson": false,
+          "bundle": true,
           "main": "apps/db/src/index.ts",
           "tsConfig": "apps/db/tsconfig.app.json",
+          "external": ["pg"],
           "assets": [
             {
               "input": "apps/db/src/migrations",
@@ -54,6 +54,13 @@
             }
           }
         }
+      },
+      "build-declarations": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "npx tsc --project apps/db/tsconfig.app.json --emitDeclarationOnly --declaration --outDir apps/db/dist --rootDir apps/db/src"
+        },
+        "dependsOn": ["build"]
       }
     }
   }

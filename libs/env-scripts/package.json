@@ -3,16 +3,14 @@
   "version": "0.6.0",
   "private": true,
   "type": "module",
-  "main": "./dist/sync.js",
-  "module": "./dist/sync.js",
-  "types": "./dist/sync.d.ts",
+  "main": "./src/sync.ts",
+  "types": "./src/sync.ts",
   "exports": {
     "./package.json": "./package.json",
     ".": {
-      "development": "./src/sync.ts",
-      "types": "./dist/sync.d.ts",
-      "import": "./dist/sync.js",
-      "default": "./dist/sync.js"
+      "types": "./src/sync.ts",
+      "import": "./src/sync.ts",
+      "default": "./src/sync.ts"
     }
   },
   "dependencies": {
@@ -24,12 +22,8 @@
       "sync": {
         "executor": "nx:run-commands",
         "options": {
-          "command": "node dist/sync.js",
-          "cwd": "libs/env-scripts"
-        },
-        "dependsOn": [
-          "build"
-        ]
+          "command": "npx tsx libs/env-scripts/src/sync.ts"
+        }
       }
     }
   }
