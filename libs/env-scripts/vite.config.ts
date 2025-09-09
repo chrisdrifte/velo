@@ -4,12 +4,7 @@ export default defineConfig(() => ({
   root: __dirname,
   cacheDir: '../../node_modules/.vite/libs/env-scripts',
   plugins: [],
-  // Uncomment this if you are using workers.
-  // worker: {
-  //  plugins: [ nxViteTsPaths() ],
-  // },
   test: {
-    name: '@velo/env-scripts',
     watch: false,
     globals: true,
     environment: 'node',

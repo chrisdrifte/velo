@@ -16,7 +16,7 @@
           "format": [
             "esm"
           ],
-          "bundle": false,
+          "bundle": true,
           "generatePackageJson": false,
           "main": "apps/db/src/index.ts",
           "tsConfig": "apps/db/tsconfig.app.json",
@@ -41,7 +41,8 @@
             "sourcemap": true,
             "outExtension": {
               ".js": ".js"
-            }
+            },
+            "external": ["pg"]
           }
         },
         "configurations": {
@@ -50,7 +51,8 @@
               "sourcemap": false,
               "outExtension": {
                 ".js": ".js"
-              }
+              },
+              "external": ["pg"]
             }
           }
         }

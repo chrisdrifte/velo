@@ -47,7 +47,11 @@
         "libs/tracker/*",
         "libs/rabbitmq/*",
         "libs/cms-events/*",
-        "libs/env-types/*"
+        "libs/env-types/*",
+        "libs/env/*",
+        "libs/env-scripts/*",
+        "libs/i18n-scripts/*",
+        "libs/icons-scripts/*"
       ]
     },
     {
@@ -119,7 +123,11 @@
         "libs/tracker/*",
         "libs/rabbitmq/*",
         "libs/cms-events/*",
-        "libs/env-types/*"
+        "libs/env-types/*",
+        "libs/env/*",
+        "libs/env-scripts/*",
+        "libs/i18n-scripts/*",
+        "libs/icons-scripts/*"
       ],
       "options": {
         "typecheck": {

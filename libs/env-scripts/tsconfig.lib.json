@@ -10,11 +10,6 @@
     "types": ["node"]
   },
   "include": ["src/**/*.ts"],
-  "references": [
-    {
-      "path": "../env/tsconfig.lib.json"
-    }
-  ],
   "exclude": [
     "vite.config.ts",
     "vite.config.mts",
@@ -28,5 +23,13 @@
     "src/**/*.spec.js",
     "src/**/*.test.jsx",
     "src/**/*.spec.jsx"
+  ],
+  "references": [
+    {
+      "path": "../helpers/tsconfig.lib.json"
+    },
+    {
+      "path": "../env/tsconfig.lib.json"
+    }
   ]
 }
