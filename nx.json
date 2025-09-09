@@ -53,7 +53,7 @@
         "libs/i18n-scripts/*",
         "libs/icons-scripts/*",
         "libs/fs-helpers/*",
-        "test-helpers/*"
+        "libs/test-helpers/*"
       ]
     },
     {
@@ -131,7 +131,7 @@
         "libs/i18n-scripts/*",
         "libs/icons-scripts/*",
         "libs/fs-helpers/*",
-        "test-helpers/*"
+        "libs/test-helpers/*"
       ],
       "options": {
         "typecheck": {

@@ -16,9 +16,6 @@
       "path": "../../libs/pg-helpers"
     },
     {
-      "path": "../../test-helpers"
-    },
-    {
       "path": "../../libs/nest-helpers"
     },
     {

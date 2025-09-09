@@ -26,9 +26,6 @@
       "path": "../../libs/pg-helpers/tsconfig.lib.json"
     },
     {
-      "path": "../../test-helpers/tsconfig.lib.json"
-    },
-    {
       "path": "../../libs/nest-helpers/tsconfig.lib.json"
     },
     {
