@@ -4,6 +4,9 @@
   "include": [],
   "references": [
     {
+      "path": "../../test-helpers"
+    },
+    {
       "path": "../../libs/env"
     },
     {

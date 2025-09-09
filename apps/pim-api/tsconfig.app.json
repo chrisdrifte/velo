@@ -20,6 +20,9 @@
       "path": "../../libs/pg-helpers/tsconfig.lib.json"
     },
     {
+      "path": "../../test-helpers/tsconfig.lib.json"
+    },
+    {
       "path": "../../libs/env/tsconfig.lib.json"
     }
   ]

@@ -4,16 +4,19 @@
   "include": [],
   "references": [
     {
-      "path": "../../libs/helpers"
+      "path": "../../libs/cms-events"
     },
     {
-      "path": "../../libs/cms-events"
+      "path": "../../libs/helpers"
     },
     {
       "path": "../../libs/rabbitmq"
     },
     {
       "path": "../../libs/pg-helpers"
+    },
+    {
+      "path": "../../test-helpers"
     },
     {
       "path": "../../libs/nest-helpers"
