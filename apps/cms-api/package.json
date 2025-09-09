@@ -20,6 +20,10 @@
           }
         }
       },
+      "test": {
+        "executor": "@nx/vite:test",
+        "options": {}
+      },
       "serve": {
         "continuous": true,
         "executor": "@nx/js:node",

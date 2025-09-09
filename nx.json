@@ -52,7 +52,8 @@
         "libs/env-scripts/*",
         "libs/i18n-scripts/*",
         "libs/icons-scripts/*",
-        "libs/fs-helpers/*"
+        "libs/fs-helpers/*",
+        "libs/test-helpers/*"
       ]
     },
     {
@@ -129,7 +130,8 @@
         "libs/env-scripts/*",
         "libs/i18n-scripts/*",
         "libs/icons-scripts/*",
-        "libs/fs-helpers/*"
+        "libs/fs-helpers/*",
+        "libs/test-helpers/*"
       ],
       "options": {
         "typecheck": {
