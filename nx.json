@@ -47,7 +47,9 @@
         "libs/tracker/*",
         "libs/rabbitmq/*",
         "libs/cms-events/*",
-        "libs/env-types/*"
+        "libs/env-types/*",
+        "libs/env/*",
+        "libs/env-scripts/*"
       ]
     },
     {
@@ -119,7 +121,9 @@
         "libs/tracker/*",
         "libs/rabbitmq/*",
         "libs/cms-events/*",
-        "libs/env-types/*"
+        "libs/env-types/*",
+        "libs/env/*",
+        "libs/env-scripts/*"
       ],
       "options": {
         "typecheck": {
