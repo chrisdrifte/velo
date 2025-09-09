@@ -1,13 +1,10 @@
 {
-  // syntax highlighting for tailwind
   "files.associations": {
     "tailwind.css": "tailwindcss"
   },
 
-  // use local typescript
   "typescript.tsdk": "node_modules/typescript/lib",
 
-  // Don’t watch/build/search junk
   "files.watcherExclude": {
     "**/dist/**": true,
     "**/build/**": true,
