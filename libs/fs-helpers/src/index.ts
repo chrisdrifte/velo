@@ -5,5 +5,4 @@ export * from './lib/fileExists.js';
 export * from './lib/readJsonFile.js';
 export * from './lib/writeJsonFile.js';
 export * from './lib/findFilesWithExtension.js';
-export * from './lib/findSvgFiles.js';
 export * from './lib/findMonorepoRoot.js';
