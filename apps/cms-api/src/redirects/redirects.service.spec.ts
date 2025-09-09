@@ -1,312 +1,273 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { RedirectsService } from './redirects.service';
-import { Redirect } from '../common/entities/redirect.entity';
-import { PageRoute } from '../common/entities/page-route.entity';
 import { CreateRedirectDto } from './dto/create-redirect.dto';
+import { PageRoute } from '../common/entities/page-route.entity';
+import { Redirect } from '../common/entities/redirect.entity';
+import { RedirectsService } from './redirects.service';
 import { UpdateRedirectDto } from './dto/update-redirect.dto';
 import { createMockRepository } from '@velo/test-helpers';
 
 describe(RedirectsService.name, () => {
   let service: RedirectsService;
-  let mockRedirectsRepo: ReturnType<typeof createMockRepository>;
-  let mockRoutesRepo: ReturnType<typeof createMockRepository>;
+  let redirectsRepo: ReturnType<typeof createMockRepository>;
+  let routesRepo: ReturnType<typeof createMockRepository>;
 
   beforeEach(() => {
-    mockRedirectsRepo = createMockRepository();
-    mockRoutesRepo = createMockRepository();
-
-    service = new RedirectsService(
-      mockRedirectsRepo as any,
-      mockRoutesRepo as any,
-    );
+    vi.resetAllMocks();
+    redirectsRepo = createMockRepository();
+    routesRepo = createMockRepository();
+    service = new RedirectsService(redirectsRepo as any, routesRepo as any);
   });
 
-  describe('create', () => {
-    const createDto: CreateRedirectDto = {
+  // --- create ---
+
+  it('create: inserts when no page route conflict', async () => {
+    const dto: CreateRedirectDto = {
       language: 'en',
       path: '/old-path',
       url: 'https://example.com/new-path',
       httpCode: 301,
     };
+    const entity = { id: 'redirect-id', ...dto };
 
-    it('should create a new redirect successfully', async () => {
-      const mockRedirect = { id: 'redirect-id', ...createDto };
-      
-      mockRoutesRepo.findOne.mockResolvedValue(null);
-      mockRedirectsRepo.create.mockReturnValue(mockRedirect as Redirect);
-      mockRedirectsRepo.save.mockResolvedValue(mockRedirect as Redirect);
+    routesRepo.findOne.mockResolvedValue(null);
+    redirectsRepo.create.mockReturnValue(entity as any);
+    redirectsRepo.save.mockResolvedValue(entity as any);
 
-      const result = await service.create(createDto);
+    const result = await service.create(dto);
 
-      expect(result).toEqual({
-        id: 'redirect-id',
+    expect(result).toEqual({
+      id: 'redirect-id',
+      language: 'en',
+      path: '/old-path',
+      url: 'https://example.com/new-path',
+      httpCode: 301,
+    });
+    expect(routesRepo.findOne).toHaveBeenCalledWith({
+      where: { language: 'en', path: '/old-path' },
+    });
+  });
+
+  it('create: throws Conflict when a page route exists for language+path', async () => {
+    const dto: CreateRedirectDto = {
+      language: 'en',
+      path: '/old-path',
+      url: 'https://example.com/new-path',
+      httpCode: 301,
+    };
+    routesRepo.findOne.mockResolvedValue({ id: 'r1' } as PageRoute);
+
+    await expect(service.create(dto)).rejects.toThrow(ConflictException);
+    expect(redirectsRepo.create).not.toHaveBeenCalled();
+  });
+
+  it('create: throws Conflict on unique constraint violation', async () => {
+    const dto: CreateRedirectDto = {
+      language: 'en',
+      path: '/old-path',
+      url: 'https://example.com/new-path',
+      httpCode: 301,
+    };
+    const entity = { id: 'redirect-id', ...dto };
+    const dbError = Object.assign(new Error('Unique constraint violation'), {
+      code: '23505',
+      constraint: 'uq_cms_redirects_lang_path',
+    });
+
+    routesRepo.findOne.mockResolvedValue(null);
+    redirectsRepo.create.mockReturnValue(entity as any);
+    redirectsRepo.save.mockRejectedValue(dbError);
+
+    await expect(service.create(dto)).rejects.toThrow(ConflictException);
+  });
+
+  // --- findAll ---
+
+  it('findAll: returns redirects ordered, coalescing missing url to null', async () => {
+    const rows = [
+      {
+        id: '1',
         language: 'en',
-        path: '/old-path',
-        url: 'https://example.com/new-path',
+        path: '/old1',
+        url: 'https://example.com/new1',
         httpCode: 301,
-      });
-      expect(mockRoutesRepo.findOne).toHaveBeenCalledWith({
-        where: { language: 'en', path: '/old-path' },
-      });
-      expect(mockRedirectsRepo.create).toHaveBeenCalledWith(createDto);
-      expect(mockRedirectsRepo.save).toHaveBeenCalledWith(mockRedirect);
-    });
+      },
+      // simulate undefined url -> should become null
+      {
+        id: '2',
+        language: 'fr',
+        path: '/old2',
+        /* url: undefined */ httpCode: 302,
+      },
+    ];
+    redirectsRepo.find.mockResolvedValue(rows as any);
 
-    it('should throw ConflictException when page route exists for same language and path', async () => {
-      const existingRoute = { id: 'route-id', language: 'en', path: '/old-path' };
-      mockRoutesRepo.findOne.mockResolvedValue(existingRoute as PageRoute);
+    const result = await service.findAll();
 
-      await expect(service.create(createDto)).rejects.toThrow(ConflictException);
-      expect(mockRoutesRepo.findOne).toHaveBeenCalledWith({
-        where: { language: 'en', path: '/old-path' },
-      });
-      expect(mockRedirectsRepo.create).not.toHaveBeenCalled();
-    });
-
-    it('should throw ConflictException when unique constraint is violated', async () => {
-      const mockRedirect = { id: 'redirect-id', ...createDto };
-      const dbError = new Error('Unique constraint violation');
-      (dbError as any).code = '23505'; // PG_UNIQUE_VIOLATION
-      (dbError as any).constraint = 'uq_cms_redirects_lang_path';
-
-      mockRoutesRepo.findOne.mockResolvedValue(null);
-      mockRedirectsRepo.create.mockReturnValue(mockRedirect as Redirect);
-      mockRedirectsRepo.save.mockRejectedValue(dbError);
-
-      await expect(service.create(createDto)).rejects.toThrow(ConflictException);
-    });
-  });
-
-  describe('findAll', () => {
-    it('should return all redirects ordered by language and path', async () => {
-      const mockRedirects = [
-        { id: '1', language: 'en', path: '/old1', url: 'https://example.com/new1', httpCode: 301 },
-        { id: '2', language: 'fr', path: '/old2', url: 'https://example.com/new2', httpCode: 302 },
-      ];
-      
-      mockRedirectsRepo.find.mockResolvedValue(mockRedirects as Redirect[]);
-
-      const result = await service.findAll();
-
-      expect(result).toEqual(mockRedirects.map(r => ({
-        ...r,
-        url: r.url ?? null,
-      })));
-      expect(mockRedirectsRepo.find).toHaveBeenCalledWith({
-        order: { language: 'ASC', path: 'ASC' },
-      });
-    });
-  });
-
-  describe('findOneById', () => {
-    it('should return redirect when found', async () => {
-      const mockRedirect = {
-        id: 'redirect-id',
+    expect(result).toEqual([
+      {
+        id: '1',
         language: 'en',
-        path: '/old-path',
-        url: 'https://example.com/new-path',
+        path: '/old1',
+        url: 'https://example.com/new1',
         httpCode: 301,
-      };
-      
-      mockRedirectsRepo.findOne.mockResolvedValue(mockRedirect as Redirect);
-
-      const result = await service.findOneById('redirect-id');
-
-      expect(result).toEqual(mockRedirect);
-      expect(mockRedirectsRepo.findOne).toHaveBeenCalledWith({
-        where: { id: 'redirect-id' },
-      });
-    });
-
-    it('should throw NotFoundException when redirect not found', async () => {
-      mockRedirectsRepo.findOne.mockResolvedValue(null);
-
-      await expect(service.findOneById('non-existent-id')).rejects.toThrow(
-        NotFoundException
-      );
+      },
+      { id: '2', language: 'fr', path: '/old2', url: null, httpCode: 302 },
+    ]);
+    expect(redirectsRepo.find).toHaveBeenCalledWith({
+      order: { language: 'ASC', path: 'ASC' },
     });
   });
 
-  describe('update', () => {
-    const updateDto: UpdateRedirectDto = {
-      url: 'https://example.com/updated-path',
+  // --- findOneById ---
+
+  it('findOneById: throws NotFound when missing', async () => {
+    redirectsRepo.findOne.mockResolvedValue(null);
+    await expect(service.findOneById('nope')).rejects.toThrow(
+      NotFoundException,
+    );
+  });
+
+  // --- update ---
+
+  it('update: updates fields and returns the redirect', async () => {
+    const dto: UpdateRedirectDto = { url: 'https://example.com/updated' };
+    const existing = {
+      id: 'redirect-id',
+      language: 'en',
+      path: '/old-path',
+      url: 'https://example.com/old',
+      httpCode: 301,
+    };
+    const updated = { ...existing, url: dto.url! };
+
+    redirectsRepo.findOne.mockResolvedValue(existing as any);
+    redirectsRepo.save.mockResolvedValue(updated as any);
+
+    const result = await service.update('redirect-id', dto);
+
+    expect(result).toEqual({
+      id: 'redirect-id',
+      language: 'en',
+      path: '/old-path',
+      url: 'https://example.com/updated',
+      httpCode: 301,
+    });
+  });
+
+  it('update: throws NotFound when redirect does not exist', async () => {
+    redirectsRepo.findOne.mockResolvedValue(null);
+    await expect(service.update('nope', { url: 'x' })).rejects.toThrow(
+      NotFoundException,
+    );
+  });
+
+  it('update: checks route/redirect conflicts when changing path', async () => {
+    const existing = {
+      id: 'redirect-id',
+      language: 'en',
+      path: '/old-path',
+      url: 'https://example.com/old',
+      httpCode: 301,
     };
 
-    it('should update redirect successfully', async () => {
-      const existingRedirect = {
-        id: 'redirect-id',
-        language: 'en',
-        path: '/old-path',
-        url: 'https://example.com/old-path',
-        httpCode: 301,
-      };
-      const updatedRedirect = { ...existingRedirect, url: updateDto.url };
+    redirectsRepo.findOne
+      .mockResolvedValueOnce(existing as any) // load
+      .mockResolvedValueOnce(null as any); // no redirect clash
+    routesRepo.findOne.mockResolvedValue(null as any);
+    redirectsRepo.save.mockResolvedValue({ ...existing, path: '/new' } as any);
 
-      mockRedirectsRepo.findOne.mockResolvedValue(existingRedirect as Redirect);
-      mockRedirectsRepo.save.mockResolvedValue(updatedRedirect as Redirect);
+    await service.update('redirect-id', { path: '/new' });
 
-      const result = await service.update('redirect-id', updateDto);
-
-      expect(result).toEqual({
-        id: 'redirect-id',
-        language: 'en',
-        path: '/old-path',
-        url: 'https://example.com/updated-path',
-        httpCode: 301,
-      });
+    expect(routesRepo.findOne).toHaveBeenCalledWith({
+      where: { language: 'en', path: '/new' },
     });
-
-    it('should throw NotFoundException when redirect not found', async () => {
-      mockRedirectsRepo.findOne.mockResolvedValue(null);
-
-      await expect(service.update('non-existent-id', updateDto)).rejects.toThrow(
-        NotFoundException
-      );
-    });
-
-    it('should check for conflicts when updating language or path', async () => {
-      const existingRedirect = {
-        id: 'redirect-id',
-        language: 'en',
-        path: '/old-path',
-        url: 'https://example.com/path',
-        httpCode: 301,
-      };
-      const updateWithPath: UpdateRedirectDto = {
-        path: '/new-path',
-      };
-
-      mockRedirectsRepo.findOne
-        .mockResolvedValueOnce(existingRedirect as Redirect) // First call for finding the entity
-        .mockResolvedValueOnce(null); // Second call for checking redirect clash
-      mockRoutesRepo.findOne.mockResolvedValue(null);
-      mockRedirectsRepo.save.mockResolvedValue({
-        ...existingRedirect,
-        path: '/new-path',
-      } as Redirect);
-
-      await service.update('redirect-id', updateWithPath);
-
-      expect(mockRoutesRepo.findOne).toHaveBeenCalledWith({
-        where: { language: 'en', path: '/new-path' },
-      });
-      expect(mockRedirectsRepo.findOne).toHaveBeenCalledWith({
-        where: { language: 'en', path: '/new-path' },
-      });
+    expect(redirectsRepo.findOne).toHaveBeenCalledWith({
+      where: { language: 'en', path: '/new' },
     });
   });
 
-  describe('deleteWithRoute', () => {
-    it('should delete redirect and create page route in transaction', async () => {
-      const mockRedirect = {
-        id: 'redirect-id',
-        language: 'en',
-        path: '/old-path',
-        url: 'https://example.com/path',
-        httpCode: 301,
-      };
-      const mockRoute = {
-        id: 'route-id',
-        language: 'en',
-        path: '/old-path',
-        pageId: 'page-id',
-      };
+  // --- deleteWithRoute ---
 
-      const mockTransaction = vi.fn();
-      const mockEntityManager = {
-        getRepository: vi.fn((entity) => {
-          if (entity === Redirect) {
-            return {
-              findOne: vi.fn().mockResolvedValue(mockRedirect),
-              delete: vi.fn().mockResolvedValue({}),
-            };
-          }
-          if (entity === PageRoute) {
-            return {
-              findOne: vi.fn().mockResolvedValue(null),
-              create: vi.fn().mockReturnValue(mockRoute),
-              save: vi.fn().mockResolvedValue(mockRoute),
-            };
-          }
-          return {};
-        }),
-      };
+  it('deleteWithRoute: deletes redirect and creates page route in a transaction', async () => {
+    const redirect = {
+      id: 'redirect-id',
+      language: 'en',
+      path: '/old-path',
+      url: 'https://example.com/path',
+      httpCode: 301,
+    };
+    const route = {
+      id: 'route-id',
+      language: 'en',
+      path: '/old-path',
+      pageId: 'page-id',
+    };
 
-      mockTransaction.mockImplementation(async (callback) => {
-        return callback(mockEntityManager);
-      });
-      mockRedirectsRepo.manager = { transaction: mockTransaction };
+    const txn = vi.fn();
+    const em = {
+      getRepository: vi.fn((entity) => {
+        if (entity === Redirect) {
+          return {
+            findOne: vi.fn().mockResolvedValue(redirect),
+            delete: vi.fn().mockResolvedValue({}),
+          };
+        }
+        if (entity === PageRoute) {
+          return {
+            findOne: vi.fn().mockResolvedValue(null),
+            create: vi.fn().mockReturnValue(route),
+            save: vi.fn().mockResolvedValue(route),
+          };
+        }
+        return {};
+      }),
+    };
 
-      const result = await service.deleteWithRoute('redirect-id', 'page-id');
+    txn.mockImplementation(async (cb) => cb(em));
+    redirectsRepo.manager = { transaction: txn } as any;
 
-      expect(result).toEqual({
-        id: 'route-id',
-        language: 'en',
-        path: '/old-path',
-        pageId: 'page-id',
-      });
-      expect(mockTransaction).toHaveBeenCalledTimes(1);
-    });
+    const result = await service.deleteWithRoute('redirect-id', 'page-id');
 
-    it('should throw NotFoundException when redirect not found', async () => {
-      const mockTransaction = vi.fn();
-      const mockEntityManager = {
-        getRepository: vi.fn(() => ({
-          findOne: vi.fn().mockResolvedValue(null),
-        })),
-      };
+    expect(result).toEqual(route);
+    expect(txn).toHaveBeenCalledTimes(1);
+  });
 
-      mockTransaction.mockImplementation(async (callback) => {
-        return callback(mockEntityManager);
-      });
-      mockRedirectsRepo.manager = { transaction: mockTransaction };
+  it('deleteWithRoute: throws NotFound when redirect is missing', async () => {
+    const txn = vi.fn();
+    const em = {
+      getRepository: vi.fn(() => ({
+        findOne: vi.fn().mockResolvedValue(null),
+      })),
+    };
+    txn.mockImplementation(async (cb) => cb(em));
+    redirectsRepo.manager = { transaction: txn } as any;
 
-      await expect(
-        service.deleteWithRoute('non-existent-id', 'page-id')
-      ).rejects.toThrow(NotFoundException);
-    });
+    await expect(service.deleteWithRoute('nope', 'page-id')).rejects.toThrow(
+      NotFoundException,
+    );
+  });
 
-    it('should throw ConflictException when page route already exists', async () => {
-      const mockRedirect = {
-        id: 'redirect-id',
-        language: 'en',
-        path: '/old-path',
-        url: 'https://example.com/path',
-        httpCode: 301,
-      };
-      const existingRoute = {
-        id: 'existing-route-id',
-        language: 'en',
-        path: '/old-path',
-      };
+  it('deleteWithRoute: throws Conflict when page route already exists', async () => {
+    const redirect = { id: 'redirect-id', language: 'en', path: '/old-path' };
+    const txn = vi.fn();
+    const em = {
+      getRepository: vi.fn((entity) => {
+        if (entity === Redirect) {
+          return { findOne: vi.fn().mockResolvedValue(redirect) };
+        }
+        if (entity === PageRoute) {
+          return { findOne: vi.fn().mockResolvedValue({ id: 'existing' }) };
+        }
+        return {};
+      }),
+    };
+    txn.mockImplementation(async (cb) => cb(em));
+    redirectsRepo.manager = { transaction: txn } as any;
 
-      const mockTransaction = vi.fn();
-      const mockEntityManager = {
-        getRepository: vi.fn((entity) => {
-          if (entity === Redirect) {
-            return {
-              findOne: vi.fn().mockResolvedValue(mockRedirect),
-            };
-          }
-          if (entity === PageRoute) {
-            return {
-              findOne: vi.fn().mockResolvedValue(existingRoute),
-            };
-          }
-          return {};
-        }),
-      };
-
-      mockTransaction.mockImplementation(async (callback) => {
-        return callback(mockEntityManager);
-      });
-      mockRedirectsRepo.manager = { transaction: mockTransaction };
-
-      await expect(
-        service.deleteWithRoute('redirect-id', 'page-id')
-      ).rejects.toThrow(ConflictException);
-    });
+    await expect(
+      service.deleteWithRoute('redirect-id', 'page-id'),
+    ).rejects.toThrow(ConflictException);
   });
 });

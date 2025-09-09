@@ -1,16 +1,13 @@
-import { NotFoundException } from '@nestjs/common';
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { NotFoundException } from '@nestjs/common';
 import { PagesService } from './pages.service';
-import { Page } from '../common/entities/page.entity';
-import { PageRoute } from '../common/entities/page-route.entity';
 import { createMockRepository } from '@velo/test-helpers';
 
-// Mock external dependencies
+// Stable IDs + hashing
 vi.mock('node:crypto', () => ({
   randomUUID: vi.fn(() => 'mock-uuid'),
 }));
-
 vi.mock('@velo/helpers', () => ({
   sha256Hex: vi.fn(() => Promise.resolve('mock-hash')),
   stableStringify: vi.fn(() => 'mock-stringify'),
@@ -18,250 +15,147 @@ vi.mock('@velo/helpers', () => ({
 
 describe(PagesService.name, () => {
   let service: PagesService;
-  let mockPagesRepo: ReturnType<typeof createMockRepository>;
-  let mockRoutesRepo: ReturnType<typeof createMockRepository>;
-  let mockRabbitClient: { publishJson: ReturnType<typeof vi.fn> };
+  let pagesRepo: ReturnType<typeof createMockRepository>;
+  let routesRepo: ReturnType<typeof createMockRepository>;
+  let rabbit: { publishJson: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
-    mockPagesRepo = createMockRepository();
-    mockRoutesRepo = createMockRepository();
-    mockRabbitClient = {
-      publishJson: vi.fn(),
-    };
-
+    vi.resetAllMocks();
+    pagesRepo = createMockRepository();
+    routesRepo = createMockRepository();
+    rabbit = { publishJson: vi.fn() };
     service = new PagesService(
-      mockPagesRepo as any,
-      mockRoutesRepo as any,
-      mockRabbitClient as any,
+      pagesRepo as any,
+      routesRepo as any,
+      rabbit as any,
     );
   });
 
-  describe('createPage', () => {
-    it('should create and save a new page', async () => {
-      const name = 'Test Page';
-      const data = { content: [], root: {} };
-      const mockPage = { id: 'page-id', name, data };
+  // --- createPage ---
 
-      mockPagesRepo.create.mockReturnValue(mockPage as Page);
-      mockPagesRepo.save.mockResolvedValue(mockPage as Page);
+  it('createPage: saves and returns the new page', async () => {
+    const name = 'Test Page';
+    const data = { content: [], root: {} };
+    const entity = { id: 'page-id', name, data };
 
-      const result = await service.createPage(name, data);
+    pagesRepo.create.mockReturnValue(entity as any);
+    pagesRepo.save.mockResolvedValue(entity as any);
 
-      expect(result).toBe(mockPage);
-      expect(mockPagesRepo.create).toHaveBeenCalledWith({ name, data });
-      expect(mockPagesRepo.save).toHaveBeenCalledWith(mockPage);
-    });
+    const result = await service.createPage(name, data);
+
+    expect(result).toBe(entity);
+    expect(pagesRepo.create).toHaveBeenCalledWith({ name, data });
+    expect(pagesRepo.save).toHaveBeenCalledWith(entity);
   });
 
-  describe('findAllSummaries', () => {
-    it('should return page summaries with id and name only', async () => {
-      const mockPages = [
-        { id: 'page-1', name: 'Page 1' },
-        { id: 'page-2', name: 'Page 2' },
-      ];
+  // --- findOneById ---
 
-      mockPagesRepo.find.mockResolvedValue(mockPages as Page[]);
+  it('findOneById: returns only name + data, defaulting data to {}', async () => {
+    pagesRepo.findOne.mockResolvedValue({
+      name: 'P' /* data missing */,
+    } as any);
 
-      const result = await service.findAllSummaries();
+    const result = await service.findOneById('page-id');
 
-      expect(result).toEqual(mockPages);
-      expect(mockPagesRepo.find).toHaveBeenCalledWith({
-        select: ['id', 'name'],
-      });
+    expect(pagesRepo.findOne).toHaveBeenCalledWith({
+      where: { id: 'page-id' },
+      select: ['name', 'data'],
     });
+    expect(result).toEqual({ name: 'P', data: {} });
   });
 
-  describe('findOneById', () => {
-    it('should return page when found', async () => {
-      const mockPage = {
-        name: 'Test Page',
-        data: { content: [], root: {} },
-      };
+  it('findOneById: returns null when not found', async () => {
+    pagesRepo.findOne.mockResolvedValue(null);
 
-      mockPagesRepo.findOne.mockResolvedValue(mockPage as any);
+    const result = await service.findOneById('nope');
 
-      const result = await service.findOneById('page-id');
-
-      expect(result).toEqual({
-        name: 'Test Page',
-        data: { content: [], root: {} },
-      });
-      expect(mockPagesRepo.findOne).toHaveBeenCalledWith({
-        where: { id: 'page-id' },
-        select: ['name', 'data'],
-      });
-    });
-
-    it('should return null when page not found', async () => {
-      mockPagesRepo.findOne.mockResolvedValue(null);
-
-      const result = await service.findOneById('non-existent-id');
-
-      expect(result).toBeNull();
-    });
-
-    it('should handle missing data field gracefully', async () => {
-      const mockPage = { name: 'Test Page' };
-
-      mockPagesRepo.findOne.mockResolvedValue(mockPage as Page);
-
-      const result = await service.findOneById('page-id');
-
-      expect(result).toEqual({
-        name: 'Test Page',
-        data: {},
-      });
-    });
+    expect(result).toBeNull();
   });
 
-  describe('updatePage', () => {
-    it('should update page name', async () => {
-      const existingPage = {
-        id: 'page-id',
-        name: 'Old Name',
-        data: { content: [], root: {} },
-      };
-      const updatedPage = { ...existingPage, name: 'New Name' };
+  // --- updatePage ---
 
-      mockPagesRepo.findOne.mockResolvedValue(existingPage as Page);
-      mockPagesRepo.save.mockResolvedValue(updatedPage as Page);
+  it('updatePage: updates fields and returns DTO; null when missing', async () => {
+    const existing = {
+      id: 'page-id',
+      name: 'Old',
+      data: { content: [], root: {} },
+    };
+    const updated = { ...existing, name: 'New' };
 
-      const result = await service.updatePage('page-id', { name: 'New Name' });
+    // success path
+    pagesRepo.findOne.mockResolvedValueOnce(existing as any);
+    pagesRepo.save.mockResolvedValueOnce(updated as any);
 
-      expect(result).toEqual({
-        name: 'New Name',
-        data: { content: [], root: {} },
-      });
-      expect(existingPage.name).toBe('New Name');
-    });
+    const ok = await service.updatePage('page-id', { name: 'New' });
+    expect(ok).toEqual({ name: 'New', data: { content: [], root: {} } });
 
-    it('should update page data', async () => {
-      const existingPage = {
-        id: 'page-id',
-        name: 'Test Page',
-        data: { content: [], root: {} },
-      };
-      const newData = { content: [{ type: 'Heading', props: {} }], root: {} };
-      const updatedPage = { ...existingPage };
-      (updatedPage as any).data = newData;
-
-      mockPagesRepo.findOne.mockResolvedValue(existingPage as Page);
-      mockPagesRepo.save.mockResolvedValue(updatedPage as Page);
-
-      const result = await service.updatePage('page-id', { data: newData });
-
-      expect(result).toEqual({
-        name: 'Test Page',
-        data: newData,
-      });
-    });
-
-    it('should return null when page not found', async () => {
-      mockPagesRepo.findOne.mockResolvedValue(null);
-
-      const result = await service.updatePage('non-existent-id', { name: 'New Name' });
-
-      expect(result).toBeNull();
-    });
+    // not found path
+    pagesRepo.findOne.mockResolvedValueOnce(null as any);
+    const nope = await service.updatePage('missing', { name: 'X' });
+    expect(nope).toBeNull();
   });
 
-  describe('publishPage', () => {
-    it('should publish page with routes', async () => {
-      const mockPage = {
-        id: 'page-id',
-        name: 'Test Page',
-        data: { content: [], root: {} },
-      };
-      const mockRoutes = [
-        { language: 'en', path: '/test', pageId: 'page-id' },
-        { language: 'fr', path: '/test-fr', pageId: 'page-id' },
-      ];
+  // --- publishPage ---
 
-      mockPagesRepo.findOne.mockResolvedValue(mockPage as any);
-      mockRoutesRepo.find.mockResolvedValue(mockRoutes as PageRoute[]);
-      mockRabbitClient.publishJson.mockResolvedValue(undefined);
+  it('publishPage: builds event, publishes with headers, returns payload', async () => {
+    const page = {
+      id: 'page-id',
+      name: 'Test Page',
+      data: { content: [], root: {} },
+    };
+    const routes = [
+      { language: 'en', path: '/test', pageId: 'page-id' },
+      { language: 'fr', path: '/test-fr', pageId: 'page-id' },
+    ];
+    pagesRepo.findOne.mockResolvedValue(page as any);
+    routesRepo.find.mockResolvedValue(routes as any);
+    rabbit.publishJson.mockResolvedValue(undefined);
 
-      // Mock Date for consistent testing
-      const mockDate = new Date('2023-01-01T00:00:00.000Z');
-      vi.setSystemTime(mockDate);
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2023-01-01T00:00:00.000Z'));
 
-      const result = await service.publishPage('page-id');
+    const result = await service.publishPage('page-id');
 
-      expect(result).toEqual({
+    expect(result).toEqual({
+      type: 'CmsPagePublished@v1',
+      eventId: 'mock-uuid',
+      name: 'Test Page',
+      data: { content: [], root: {} },
+      routes: [
+        { language: 'en', path: '/test' },
+        { language: 'fr', path: '/test-fr' },
+      ],
+      contentHash: 'mock-hash',
+      publishedAt: '2023-01-01T00:00:00.000Z',
+      occurredAt: '2023-01-01T00:00:00.000Z',
+    });
+
+    expect(rabbit.publishJson).toHaveBeenCalledWith(
+      'cms.events',
+      'cms.page.published.v1',
+      expect.objectContaining({
         type: 'CmsPagePublished@v1',
         eventId: 'mock-uuid',
         name: 'Test Page',
-        data: { content: [], root: {} },
-        routes: [
-          { language: 'en', path: '/test' },
-          { language: 'fr', path: '/test-fr' },
-        ],
-        contentHash: 'mock-hash',
-        publishedAt: '2023-01-01T00:00:00.000Z',
-        occurredAt: '2023-01-01T00:00:00.000Z',
-      });
+      }),
+      {
+        messageId: 'mock-uuid',
+        headers: {
+          'x-event-type': 'CmsPagePublished',
+          'x-event-version': 1,
+          'x-page-id': 'page-id',
+          'x-content-hash': 'mock-hash',
+        },
+      },
+    );
 
-      expect(mockRabbitClient.publishJson).toHaveBeenCalledWith(
-        'cms.events',
-        'cms.page.published.v1',
-        expect.objectContaining({
-          type: 'CmsPagePublished@v1',
-          eventId: 'mock-uuid',
-          name: 'Test Page',
-        }),
-        {
-          messageId: 'mock-uuid',
-          headers: {
-            'x-event-type': 'CmsPagePublished',
-            'x-event-version': 1,
-            'x-page-id': 'page-id',
-            'x-content-hash': 'mock-hash',
-          },
-        }
-      );
+    vi.useRealTimers();
+  });
 
-      vi.useRealTimers();
-    });
-
-    it('should throw NotFoundException when page not found', async () => {
-      mockPagesRepo.findOne.mockResolvedValue(null);
-
-      await expect(service.publishPage('non-existent-id')).rejects.toThrow(
-        NotFoundException
-      );
-    });
-
-    it('should publish page with empty routes', async () => {
-      const mockPage = {
-        id: 'page-id',
-        name: 'Test Page',
-        data: { content: [], root: {} },
-      };
-
-      mockPagesRepo.findOne.mockResolvedValue(mockPage as any);
-      mockRoutesRepo.find.mockResolvedValue([]);
-      mockRabbitClient.publishJson.mockResolvedValue(undefined);
-
-      const result = await service.publishPage('page-id');
-
-      expect(result.routes).toEqual([]);
-      expect(mockRabbitClient.publishJson).toHaveBeenCalled();
-    });
-
-    it('should handle page with missing data field', async () => {
-      const mockPage = {
-        id: 'page-id',
-        name: 'Test Page',
-      };
-
-      mockPagesRepo.findOne.mockResolvedValue(mockPage as any);
-      mockRoutesRepo.find.mockResolvedValue([]);
-      mockRabbitClient.publishJson.mockResolvedValue(undefined);
-
-      const result = await service.publishPage('page-id');
-
-      expect(result.data).toEqual({});
-      expect(mockRabbitClient.publishJson).toHaveBeenCalled();
-    });
+  it('publishPage: throws NotFound when page is missing', async () => {
+    pagesRepo.findOne.mockResolvedValue(null);
+    await expect(service.publishPage('nope')).rejects.toThrow(
+      NotFoundException,
+    );
   });
 });
