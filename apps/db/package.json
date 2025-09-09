@@ -58,9 +58,9 @@
       "build-declarations": {
         "executor": "nx:run-commands",
         "options": {
-          "command": "tsc --emitDeclarationOnly --declaration --outDir apps/db/dist",
-          "cwd": "apps/db"
-        }
+          "command": "npx tsc --project tsconfig.app.json --emitDeclarationOnly --declaration --outDir dist --rootDir src"
+        },
+        "dependsOn": ["build"]
       }
     }
   }
