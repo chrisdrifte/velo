@@ -6,7 +6,7 @@ import { Redirect } from '../common/entities/redirect.entity';
 import { PageRoute } from '../common/entities/page-route.entity';
 import { CreateRedirectDto } from './dto/create-redirect.dto';
 import { UpdateRedirectDto } from './dto/update-redirect.dto';
-import { createMockRepository } from '../test-helpers/database.helpers';
+import { createMockRepository } from '@velo/test-helpers';
 
 describe(RedirectsService.name, () => {
   let service: RedirectsService;

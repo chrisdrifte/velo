@@ -98,7 +98,8 @@
   },
   "workspaces": [
     "apps/*",
-    "libs/*"
+    "libs/*",
+    "test-helpers"
   ],
   "packageManager": "npm@10.8.2",
   "dependencies": {

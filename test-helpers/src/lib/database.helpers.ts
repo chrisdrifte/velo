@@ -10,6 +10,9 @@ export function createMockRepository() {
     find: vi.fn(),
     findOne: vi.fn(),
     delete: vi.fn(),
+    exist: vi.fn(),
+    insert: vi.fn(),
+    findOneOrFail: vi.fn(),
     manager: {
       transaction: vi.fn(),
     },

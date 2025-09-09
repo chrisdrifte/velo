@@ -4,7 +4,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { PagesService } from './pages.service';
 import { Page } from '../common/entities/page.entity';
 import { PageRoute } from '../common/entities/page-route.entity';
-import { createMockRepository } from '../test-helpers/database.helpers';
+import { createMockRepository } from '@velo/test-helpers';
 
 // Mock external dependencies
 vi.mock('node:crypto', () => ({

@@ -95,6 +95,9 @@
     },
     {
       "path": "./libs/fs-helpers"
+    },
+    {
+      "path": "./test-helpers"
     }
   ],
   "ts-node": {
