@@ -61,3 +61,24 @@ nx show project <project> --json
 - Husky runs a **sync guard**: `npm run sync`; if it changes files, the push is blocked --- **sync & commit first**.
 - Husky then runs `nx affected` for `lint`, `typecheck`, and `test`.
 - CI mirrors this flow, so **`npm run test:sync` and `npm run qa` must pass** locally.
+
+## Unit Testing Rules
+
+- **Unit tests should never rely on generated files** - Mock dependencies and test logic directly
+- **Unit tests should always test code from one file** - Test file name should match source file (e.g., `someFunc.ts` → `someFunc.spec.ts`)
+- **Use black box testing with mocking** - Test the public interface, mock file system and external dependencies
+- **Write tests that tolerate implementation changes** - Focus on the most important positive/negative paths, not internal implementation details
+
+## NX Library Generation Rules
+
+When generating new NX libraries:
+
+- **DO NOT select Jest** as test runner - always choose Vitest
+- Remove any unnecessary placeholder files
+- Set up Vitest configuration following existing patterns
+
+## Documentation Standards
+
+- **DO NOT create README.md files** in individual library directories
+- Document libraries properly in `/docs` directory
+- Follow existing documentation patterns and update `_sidebar.md`
