@@ -1,15 +1,12 @@
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { Sync } from './Sync.js';
-import { findSvgFiles } from '../helpers/findSvgFiles.js';
-import { writeFile } from '../helpers/writeFile.js';
+import { findSvgFiles, writeFile } from '@velo/fs-helpers';
 import fs from 'node:fs/promises';
 
-vi.mock('../helpers/findSvgFiles.js', () => ({
+vi.mock('@velo/fs-helpers', () => ({
   findSvgFiles: vi.fn(() => []),
-}));
-
-vi.mock('../helpers/writeFile.js', () => ({
   writeFile: vi.fn(),
+  findMonorepoRoot: vi.fn(() => '/mock/root'),
 }));
 
 vi.mock('node:fs/promises', () => ({

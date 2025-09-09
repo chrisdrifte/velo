@@ -3,10 +3,9 @@ import type { Config as SvgoConfig } from 'svgo';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { config } from '../config/config.js';
-import { findSvgFiles } from '../helpers/findSvgFiles.js';
+import { findSvgFiles, writeFile } from '@velo/fs-helpers';
 import { formatCode } from '../helpers/formatCode.js';
 import { sanitizeComponentName } from '../helpers/sanitizeComponentName.js';
-import { writeFile } from '../helpers/writeFile.js';
 
 interface IconInfo {
   fileName: string;

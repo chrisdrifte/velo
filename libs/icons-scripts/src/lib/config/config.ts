@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { findMonorepoRoot } from '@velo/helpers';
+import { findMonorepoRoot } from '@velo/fs-helpers';
 import type { Config as SvgoConfig } from 'svgo';
 
 const currentFile = fileURLToPath(import.meta.url);
