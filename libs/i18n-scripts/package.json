@@ -3,14 +3,16 @@
   "version": "0.6.0",
   "private": true,
   "type": "module",
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     "./package.json": "./package.json",
     ".": {
-      "types": "./src/index.ts",
-      "import": "./src/index.ts",
-      "default": "./src/index.ts"
+      "development": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
     }
   },
   "nx": {
@@ -18,14 +20,22 @@
       "sync-down": {
         "executor": "nx:run-commands",
         "options": {
-          "command": "npx tsx libs/i18n-scripts/src/down.ts"
-        }
+          "command": "node dist/down.js",
+          "cwd": "libs/i18n-scripts"
+        },
+        "dependsOn": [
+          "build"
+        ]
       },
       "sync-up": {
         "executor": "nx:run-commands",
         "options": {
-          "command": "npx tsx libs/i18n-scripts/src/up.ts"
-        }
+          "command": "node dist/up.js",
+          "cwd": "libs/i18n-scripts"
+        },
+        "dependsOn": [
+          "build"
+        ]
       }
     }
   }
