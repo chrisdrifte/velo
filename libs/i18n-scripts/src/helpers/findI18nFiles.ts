@@ -1,6 +1,5 @@
 import { isHidden } from './isHidden.js';
-import { isDirectory } from './isDirectory.js';
-import { readDir } from './readDir.js';
+import { isDirectory, readDir } from '@velo/fs-helpers';
 import { isI18nFile } from './isI18nFile.js';
 
 export async function findI18nFiles(target: string, files: string[] = []) {

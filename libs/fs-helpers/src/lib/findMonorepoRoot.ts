@@ -1,5 +1,5 @@
 import path from 'node:path';
-import fs from 'node:fs';
+import { fileExists } from './fileExists.js';
 
 /**
  * Find the monorepo root by looking for nx.json file
@@ -10,10 +10,15 @@ import fs from 'node:fs';
 export function findMonorepoRoot(startDir: string): string {
   let dir = startDir;
   while (dir !== path.dirname(dir)) {
-    if (fs.existsSync(path.join(dir, 'nx.json'))) {
+    if (fileExists(path.join(dir, 'nx.json'))) {
       return dir;
     }
     dir = path.dirname(dir);
+  }
+  
+  // Check the filesystem root as well
+  if (fileExists(path.join(dir, 'nx.json'))) {
+    return dir;
   }
   
   throw new Error(`Could not find monorepo root (nx.json) starting from: ${startDir}`);

@@ -2,39 +2,20 @@ import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
 import { Sync } from './Sync.js';
 
-import { fileExists } from '../helpers/fileExists.js';
+import { fileExists, readDir, readJsonFile, writeFile, writeJsonFile } from '@velo/fs-helpers';
 import { findI18nFiles } from '../helpers/findI18nFiles.js';
-import { readDir } from '../helpers/readDir.js';
-import { readJsonFile } from '../helpers/readJsonFile.js';
-import { writeFile } from '../helpers/writeFile.js';
-import { writeJsonFile } from '../helpers/writeJsonFile.js';
 
-vi.mock('../helpers/fileExists.js', () => ({
+vi.mock('@velo/fs-helpers', () => ({
   fileExists: vi.fn(() => false),
+  readDir: vi.fn(() => []),
+  readJsonFile: vi.fn(() => ({})),
+  writeFile: vi.fn(),
+  writeJsonFile: vi.fn(),
+  findMonorepoRoot: vi.fn(() => '/mock/root'),
 }));
 
 vi.mock('../helpers/findI18nFiles.js', () => ({
   findI18nFiles: vi.fn(() => []),
-}));
-
-vi.mock('../helpers/readDir.js', () => ({
-  readDir: vi.fn(() => []),
-}));
-
-vi.mock('../helpers/isDirectory.js', () => ({
-  isDirectory: vi.fn(() => false),
-}));
-
-vi.mock('../helpers/readJsonFile.js', () => ({
-  readJsonFile: vi.fn(() => ({})),
-}));
-
-vi.mock('../helpers/writeFile.js', () => ({
-  writeFile: vi.fn(),
-}));
-
-vi.mock('../helpers/writeJsonFile.js', () => ({
-  writeJsonFile: vi.fn(),
 }));
 
 const ROOT_DIR = '/home/test/velo/libs';

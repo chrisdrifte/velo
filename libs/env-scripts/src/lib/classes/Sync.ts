@@ -2,7 +2,7 @@ import { config } from '../config/config.js';
 import { envSchema } from '@velo/env';
 import fs from 'node:fs/promises';
 import { toDevInternalUrl } from '../helpers/toDevInternalUrl.js';
-import { writeFile } from '../helpers/writeFile.js';
+import { writeFile } from '@velo/fs-helpers';
 import { z } from 'zod';
 
 async function fileExists(p: string): Promise<boolean> {

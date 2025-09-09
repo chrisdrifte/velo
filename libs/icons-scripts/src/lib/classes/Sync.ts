@@ -3,10 +3,9 @@ import type { Config as SvgoConfig } from 'svgo';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { config } from '../config/config.js';
-import { findSvgFiles } from '../helpers/findSvgFiles.js';
+import { findFilesWithExtension, writeFile } from '@velo/fs-helpers';
 import { formatCode } from '../helpers/formatCode.js';
 import { sanitizeComponentName } from '../helpers/sanitizeComponentName.js';
-import { writeFile } from '../helpers/writeFile.js';
 
 interface IconInfo {
   fileName: string;
@@ -23,7 +22,7 @@ export class Sync {
    */
   public async run(): Promise<void> {
     console.log('🔍 Finding SVG files...');
-    const svgFiles = await findSvgFiles(config.paths.svgsDir);
+    const svgFiles = await findFilesWithExtension(config.paths.svgsDir, '.svg');
     
     if (svgFiles.length === 0) {
       console.log('⚠️  No SVG files found in', config.paths.svgsDir);

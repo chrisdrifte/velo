@@ -13,7 +13,7 @@
   "include": ["src/**/*.ts", "src/data/index.json"],
   "references": [
     {
-      "path": "../helpers/tsconfig.lib.json"
+      "path": "../fs-helpers/tsconfig.lib.json"
     }
   ],
   "exclude": [
