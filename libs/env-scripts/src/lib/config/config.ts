@@ -1,11 +1,27 @@
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import fs from 'node:fs';
 
 const currentFile = fileURLToPath(import.meta.url);
 const here = path.dirname(currentFile);
 
-// monorepo root
-const monorepoRoot = path.resolve(here, '../../../../..');
+// In development, we're at libs/env-scripts/src/lib/config
+// In built version, we're at libs/env-scripts/dist (after bundling)
+// Find the monorepo root by looking for package.json
+function findMonorepoRoot(startDir: string): string {
+  let dir = startDir;
+  while (dir !== path.dirname(dir)) {
+    if (path.basename(dir) === 'libs' && 
+        fs.existsSync(path.join(path.dirname(dir), 'package.json'))) {
+      return path.dirname(dir);
+    }
+    dir = path.dirname(dir);
+  }
+  // Fallback to relative path calculation
+  return path.resolve(here, '../../../../..');
+}
+
+const monorepoRoot = findMonorepoRoot(here);
 
 const paths = {
   monorepoRoot,
