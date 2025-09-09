@@ -1,6 +1,6 @@
-import { I18nProvider } from '@velo/i18n-react';
-import { Decorator } from '@storybook/react';
 import { Currency } from '@velo/i18n-config';
+import { Decorator } from '@storybook/react-vite';
+import { I18nProvider } from '@velo/i18n-react';
 import { Language } from '@velo/i18n';
 
 type I18nGlobals = {

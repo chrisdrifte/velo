@@ -1,6 +1,6 @@
 import '@radix-ui/themes/styles.css';
 
-import { Decorator } from '@storybook/react';
+import { Decorator } from '@storybook/react-vite';
 import React from 'react';
 import { Theme } from '@radix-ui/themes';
 
