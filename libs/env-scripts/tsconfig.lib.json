@@ -26,6 +26,9 @@
   ],
   "references": [
     {
+      "path": "../helpers/tsconfig.lib.json"
+    },
+    {
       "path": "../env/tsconfig.lib.json"
     }
   ]
