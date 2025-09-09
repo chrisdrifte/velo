@@ -1,30 +1,49 @@
-#!/bin/bash
+#!/usr/bin/env sh
+set -eu
 
-# Determine the base branch for nx affected
+# --- helpers ---------------------------------------------------------------
 determine_base() {
-  # Try main branch first
   if git rev-parse --verify main >/dev/null 2>&1; then
-    echo "main"
-    return
+    echo "main"; return
   fi
-  
-  # Try origin/main if main doesn't exist locally
   if git rev-parse --verify origin/main >/dev/null 2>&1; then
-    echo "origin/main"
-    return
+    echo "origin/main"; return
   fi
-  
-  # Fall back to parent commit if no main branch is available
   if git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
-    echo "HEAD~1"
-    return
+    echo "HEAD~1"; return
   fi
-  
-  # If all else fails, use current HEAD (will run all projects)
   echo "HEAD"
 }
 
-# Install dependencies only if node_modules is missing
+ensure_workspace_synced() {
+  echo "Checking workspace sync..."
+  # Snapshot tracked changes + untracked files
+  pre_state=$(
+    { git diff --numstat || true; git ls-files -o --exclude-standard || true; } \
+    | LC_ALL=C sort
+  )
+
+  echo "Running: npm run sync"
+  npm run sync
+
+  post_state=$(
+    { git diff --numstat || true; git ls-files -o --exclude-standard || true; } \
+    | LC_ALL=C sort
+  )
+
+  if [ "$pre_state" != "$post_state" ]; then
+    echo
+    echo "❌ Workspace not synced."
+    echo "   'npm run sync' produced changes. Please run it, commit the results, and push again."
+    echo
+    git status --porcelain
+    exit 1
+  fi
+
+  echo "✅ Workspace already in sync."
+}
+
+# --- bootstrap -------------------------------------------------------------
 if [ ! -d "node_modules" ]; then
   echo "node_modules not found. Installing dependencies..."
   if [ -f "package-lock.json" ]; then
@@ -41,9 +60,13 @@ else
   echo "node_modules already present. Skipping install."
 fi
 
+# --- sync guard ------------------------------------------------------------
+ensure_workspace_synced
+
+# --- affected targets ------------------------------------------------------
 BASE=$(determine_base)
 echo "Using base: $BASE"
 
-npx nx affected --base="$BASE" --target=lint --parallel=3 || exit 1
+npx nx affected --base="$BASE" --target=lint      --parallel=3 || exit 1
 npx nx affected --base="$BASE" --target=typecheck --parallel=3 || exit 1
-npx nx affected --base="$BASE" --target=test --parallel=3 || exit 1
+npx nx affected --base="$BASE" --target=test      --parallel=3 || exit 1
