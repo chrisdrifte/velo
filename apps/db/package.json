@@ -1,6 +1,6 @@
 {
   "name": "@velo/db",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "dependencies": {
@@ -42,7 +42,9 @@
             "outExtension": {
               ".js": ".js"
             },
-            "external": ["pg"]
+            "external": [
+              "pg"
+            ]
           }
         },
         "configurations": {
@@ -52,7 +54,9 @@
               "outExtension": {
                 ".js": ".js"
               },
-              "external": ["pg"]
+              "external": [
+                "pg"
+              ]
             }
           }
         }

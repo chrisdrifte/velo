@@ -1,5 +1,40 @@
 # Changelog
 
+## [0.7.0](https://github.com/chrisdrifte/velo/compare/v0.6.0...v0.7.0) (2025-09-09)
+
+
+### Features
+
+* Add sync tests ([#198](https://github.com/chrisdrifte/velo/issues/198)) ([b5ca4d6](https://github.com/chrisdrifte/velo/commit/b5ca4d6ac2b9b8acaec6997f58af3420da438873))
+* Disable telemetry ([#185](https://github.com/chrisdrifte/velo/issues/185)) ([2ed7ef9](https://github.com/chrisdrifte/velo/commit/2ed7ef9f7b922cd5e62a25c86efc5d752185577e))
+* Move common file helpers into new fs-helpers lib ([#205](https://github.com/chrisdrifte/velo/issues/205)) ([3aaf4e3](https://github.com/chrisdrifte/velo/commit/3aaf4e3565bdda81f0cdb5d846caa484406a2eb1))
+* Use conventional commits with copilot ([#187](https://github.com/chrisdrifte/velo/issues/187)) ([a982014](https://github.com/chrisdrifte/velo/commit/a9820149ce6b005d71f2d35a8fd14d3851178ff6))
+
+
+### Bug Fixes
+
+* Add comprehensive unit tests for utility functions and fix multiple bugs ([#190](https://github.com/chrisdrifte/velo/issues/190)) ([dafa970](https://github.com/chrisdrifte/velo/commit/dafa970abed03f3370c16ad26a58cd5921c5a42b))
+* Sync workspace ([#188](https://github.com/chrisdrifte/velo/issues/188)) ([e1a5202](https://github.com/chrisdrifte/velo/commit/e1a5202dc3400381d2e2d60424f02355c95534b8))
+
+
+### Refactoring
+
+* Convert all libraries to non-buildable and use tsx for script execution ([#204](https://github.com/chrisdrifte/velo/issues/204)) ([ba6122a](https://github.com/chrisdrifte/velo/commit/ba6122a08b58eb6cb4ef5f4fc1f9e2aee5c76595))
+
+
+### Tests
+
+* Add tracker tests ([#178](https://github.com/chrisdrifte/velo/issues/178)) ([bd5a5e0](https://github.com/chrisdrifte/velo/commit/bd5a5e0e56488c3227cab50377e68c3c596aba98))
+
+
+### Chores
+
+* **deps-dev:** bump vite ([#209](https://github.com/chrisdrifte/velo/issues/209)) ([be391d2](https://github.com/chrisdrifte/velo/commit/be391d2ac71202be4f62955441569185653b3a21))
+* **deps:** bump actions/setup-node from 4 to 5 ([#193](https://github.com/chrisdrifte/velo/issues/193)) ([340748e](https://github.com/chrisdrifte/velo/commit/340748ed7a044d0e9a0858b99691d9db6a7962f6))
+* **deps:** bump express and @types/express ([#195](https://github.com/chrisdrifte/velo/issues/195)) ([d028df8](https://github.com/chrisdrifte/velo/commit/d028df8b197b4f99b5536a6668638853ad282e5c))
+* **deps:** bump the minor-updates group across 1 directory with 7 updates ([#196](https://github.com/chrisdrifte/velo/issues/196)) ([8babdf6](https://github.com/chrisdrifte/velo/commit/8babdf63a5f3dbbb6d93fc4732c8f1df3f884ce2))
+* **deps:** bump the patch-updates group across 1 directory with 16 updates ([#197](https://github.com/chrisdrifte/velo/issues/197)) ([1560bc1](https://github.com/chrisdrifte/velo/commit/1560bc108a04e51f7930ee843e157977f32e1019))
+
 ## [0.6.0](https://github.com/chrisdrifte/velo/compare/v0.5.0...v0.6.0) (2025-09-07)
 
 
