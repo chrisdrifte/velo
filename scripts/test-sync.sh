@@ -16,7 +16,9 @@ reset_git_state() {
 
 die() {
   echo "❌ $*" >&2
-  reset_git_state || true
+  if [ "${CI:-}" != "true" ]; then
+    reset_git_state || true
+  fi
   exit 1
 }
 
