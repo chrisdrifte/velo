@@ -13,6 +13,7 @@ export function createMockRepository() {
     exist: vi.fn(),
     insert: vi.fn(),
     findOneOrFail: vi.fn(),
+    createQueryBuilder: vi.fn(),
     manager: {
       transaction: vi.fn(),
     },

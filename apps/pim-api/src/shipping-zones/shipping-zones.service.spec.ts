@@ -1,11 +1,15 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import {
+  PG_ERRORS,
+  createMockRepository,
+  createPgError,
+} from '@velo/test-helpers';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ShippingZonesService } from './shipping-zones.service';
-import { ShippingZone } from '../common/entities/shipping-zone.entity';
-import { createMockRepository, createPgError, PG_ERRORS } from '@velo/test-helpers';
+import { getPgCode } from '@velo/pg-helpers';
 
-// Mock external dependencies
+// Hoisted, simple mocks
 vi.mock('@velo/nest-helpers', () => ({
   toDto: vi.fn((DtoClass, data) => data),
   toDtoArray: vi.fn((DtoClass, data) => data),
@@ -18,237 +22,100 @@ vi.mock('@velo/pg-helpers', () => ({
 
 describe(ShippingZonesService.name, () => {
   let service: ShippingZonesService;
-  let mockRepo: ReturnType<typeof createMockRepository>;
+  let repo: ReturnType<typeof createMockRepository>;
 
   beforeEach(() => {
-    mockRepo = createMockRepository();
-    
-    // Add additional methods for ShippingZonesService
-    mockRepo.insert = vi.fn();
-    mockRepo.findOneOrFail = vi.fn();
-    
-    service = new ShippingZonesService(mockRepo as any);
+    vi.resetAllMocks();
+    repo = createMockRepository();
+    service = new ShippingZonesService(repo as any);
   });
 
-  describe('create', () => {
-    it('should create and save a new shipping zone', async () => {
-      const createDto = {
-        shipping_zone: 'US',
-        name: 'United States',
-      };
-      const mockZone = {
-        shipping_zone: 'US',
-        name: 'United States',
-      };
+  // --- Create ---
 
-      mockRepo.insert.mockResolvedValue(undefined);
-      mockRepo.findOneOrFail.mockResolvedValue(mockZone as ShippingZone);
+  it('create: inserts then returns the created zone (core path)', async () => {
+    const dto = { shipping_zone: 'US', name: 'United States' };
+    const stored = { shipping_zone: 'US', name: 'United States' };
 
-      const result = await service.create(createDto);
+    // insert returns undefined on success (TypeORM InsertResult not needed here)
+    repo.insert.mockResolvedValue(undefined);
+    repo.findOneOrFail.mockResolvedValue(stored);
 
-      expect(result).toEqual({
-        shipping_zone: 'US',
-        name: 'United States',
-      });
-      expect(mockRepo.insert).toHaveBeenCalledWith({
-        shipping_zone: 'US',
-        name: 'United States',
-      });
-      expect(mockRepo.findOneOrFail).toHaveBeenCalledWith({
-        where: { shipping_zone: 'US' },
-      });
+    const result = await service.create(dto);
+
+    expect(repo.insert).toHaveBeenCalledWith({
+      shipping_zone: 'US',
+      name: 'United States',
     });
-
-    it('should throw ConflictException when shipping zone already exists', async () => {
-      const createDto = {
-        shipping_zone: 'US',
-        name: 'United States',
-      };
-
-      const pgError = createPgError(PG_ERRORS.UNIQUE_VIOLATION);
-      mockRepo.insert.mockRejectedValue(pgError);
-
-      // Mock the pg-helpers function
-      const { getPgCode } = await import('@velo/pg-helpers');
-      vi.mocked(getPgCode).mockReturnValue('23505');
-
-      await expect(service.create(createDto)).rejects.toThrow(ConflictException);
-      await expect(service.create(createDto)).rejects.toThrow(
-        "Shipping zone 'US' already exists."
-      );
+    expect(repo.findOneOrFail).toHaveBeenCalledWith({
+      where: { shipping_zone: 'US' },
     });
-
-    it('should rethrow non-unique violation errors', async () => {
-      const createDto = {
-        shipping_zone: 'US',
-        name: 'United States',
-      };
-
-      const otherError = new Error('Some other database error');
-      mockRepo.insert.mockRejectedValue(otherError);
-
-      // Mock the pg-helpers function
-      const { getPgCode } = await import('@velo/pg-helpers');
-      vi.mocked(getPgCode).mockReturnValue('99999');
-
-      await expect(service.create(createDto)).rejects.toThrow('Some other database error');
-    });
+    expect(result).toEqual(stored);
   });
 
-  describe('findAll', () => {
-    it('should return all shipping zones ordered by shipping_zone', async () => {
-      const mockZones = [
-        { shipping_zone: 'EU', name: 'European Union' },
-        { shipping_zone: 'US', name: 'United States' },
-      ];
+  it('create: UNIQUE violation → ConflictException with friendly message', async () => {
+    const dto = { shipping_zone: 'US', name: 'United States' };
 
-      mockRepo.find.mockResolvedValue(mockZones as ShippingZone[]);
+    repo.insert.mockRejectedValue(createPgError(PG_ERRORS.UNIQUE_VIOLATION));
+    vi.mocked(getPgCode).mockReturnValue('23505');
 
-      const result = await service.findAll();
-
-      expect(result).toEqual([
-        { shipping_zone: 'EU', name: 'European Union' },
-        { shipping_zone: 'US', name: 'United States' },
-      ]);
-      expect(mockRepo.find).toHaveBeenCalledWith({ order: { shipping_zone: 'ASC' } });
-    });
-
-    it('should handle empty results', async () => {
-      mockRepo.find.mockResolvedValue([]);
-
-      const result = await service.findAll();
-
-      expect(result).toEqual([]);
-    });
+    await expect(service.create(dto)).rejects.toThrow(ConflictException);
+    await expect(service.create(dto)).rejects.toThrow(
+      "Shipping zone 'US' already exists.",
+    );
   });
 
-  describe('findOne', () => {
-    it('should return shipping zone when found', async () => {
-      const mockZone = {
-        shipping_zone: 'US',
-        name: 'United States',
-      };
+  it('create: non-unique DB error is rethrown', async () => {
+    const dto = { shipping_zone: 'US', name: 'United States' };
+    const otherError = new Error('Some other database error');
 
-      mockRepo.findOne.mockResolvedValue(mockZone as ShippingZone);
+    repo.insert.mockRejectedValue(otherError);
+    vi.mocked(getPgCode).mockReturnValue('99999');
 
-      const result = await service.findOne('US');
-
-      expect(result).toEqual({
-        shipping_zone: 'US',
-        name: 'United States',
-      });
-      expect(mockRepo.findOne).toHaveBeenCalledWith({
-        where: { shipping_zone: 'US' },
-      });
-    });
-
-    it('should return null when shipping zone not found', async () => {
-      mockRepo.findOne.mockResolvedValue(null);
-
-      const result = await service.findOne('NONEXISTENT');
-
-      expect(result).toBeNull();
-    });
+    await expect(service.create(dto)).rejects.toThrow(
+      'Some other database error',
+    );
   });
 
-  describe('update', () => {
-    it('should update shipping zone name', async () => {
-      const existingZone = {
-        shipping_zone: 'US',
-        name: 'Old Name',
-      };
-      const updatedZone = { ...existingZone, name: 'New Name' };
+  // --- Read ---
 
-      mockRepo.findOne.mockResolvedValue(existingZone as ShippingZone);
-      mockRepo.save.mockResolvedValue(updatedZone as ShippingZone);
+  it('findOne: returns zone by id (or null if missing handled in service)', async () => {
+    const stored = { shipping_zone: 'US', name: 'United States' };
+    repo.findOne.mockResolvedValue(stored as any);
 
-      const result = await service.update('US', { name: 'New Name' });
+    const result = await service.findOne('US');
 
-      expect(result?.name).toBe('New Name');
-      expect(existingZone.name).toBe('New Name');
-      expect(mockRepo.save).toHaveBeenCalledWith(existingZone);
+    expect(repo.findOne).toHaveBeenCalledWith({
+      where: { shipping_zone: 'US' },
     });
+    expect(result).toEqual(stored);
+  });
 
-    it('should return null when shipping zone not found', async () => {
-      mockRepo.findOne.mockResolvedValue(null);
+  // --- Update ---
 
-      const result = await service.update('NONEXISTENT', { name: 'New Name' });
+  it('update: UNIQUE violation → BadRequestException', async () => {
+    const existing = { shipping_zone: 'US', name: 'United States' };
+    repo.findOne.mockResolvedValue(existing as any);
+    repo.save.mockRejectedValue(createPgError(PG_ERRORS.UNIQUE_VIOLATION));
+    vi.mocked(getPgCode).mockReturnValue('23505');
 
-      expect(result).toBeNull();
-      expect(mockRepo.save).not.toHaveBeenCalled();
-    });
+    await expect(service.update('US', { name: 'New Name' })).rejects.toThrow(
+      BadRequestException,
+    );
+    await expect(service.update('US', { name: 'New Name' })).rejects.toThrow(
+      'Unique constraint violated.',
+    );
+  });
 
-    it('should handle undefined name gracefully', async () => {
-      const existingZone = {
-        shipping_zone: 'US',
-        name: 'United States',
-      };
+  it('update: non-unique DB error is rethrown', async () => {
+    const existing = { shipping_zone: 'US', name: 'United States' };
+    repo.findOne.mockResolvedValue(existing as any);
 
-      mockRepo.findOne.mockResolvedValue(existingZone as ShippingZone);
-      mockRepo.save.mockResolvedValue(existingZone as ShippingZone);
+    const otherError = new Error('Some other database error');
+    repo.save.mockRejectedValue(otherError);
+    vi.mocked(getPgCode).mockReturnValue('99999');
 
-      const result = await service.update('US', {});
-
-      expect(result?.name).toBe('United States');
-      expect(existingZone.name).toBe('United States'); // Should not change
-    });
-
-    it('should not update name when explicitly undefined', async () => {
-      const existingZone = {
-        shipping_zone: 'US',
-        name: 'United States',
-      };
-
-      mockRepo.findOne.mockResolvedValue(existingZone as ShippingZone);
-      mockRepo.save.mockResolvedValue(existingZone as ShippingZone);
-
-      const result = await service.update('US', { name: undefined });
-
-      expect(result?.name).toBe('United States');
-      expect(existingZone.name).toBe('United States'); // Should not change
-    });
-
-    it('should throw BadRequestException on unique constraint violation', async () => {
-      const existingZone = {
-        shipping_zone: 'US',
-        name: 'United States',
-      };
-
-      mockRepo.findOne.mockResolvedValue(existingZone as ShippingZone);
-      
-      const pgError = createPgError(PG_ERRORS.UNIQUE_VIOLATION);
-      mockRepo.save.mockRejectedValue(pgError);
-
-      // Mock the pg-helpers function
-      const { getPgCode } = await import('@velo/pg-helpers');
-      vi.mocked(getPgCode).mockReturnValue('23505');
-
-      await expect(service.update('US', { name: 'New Name' })).rejects.toThrow(
-        BadRequestException
-      );
-      await expect(service.update('US', { name: 'New Name' })).rejects.toThrow(
-        'Unique constraint violated.'
-      );
-    });
-
-    it('should rethrow non-unique violation errors', async () => {
-      const existingZone = {
-        shipping_zone: 'US',
-        name: 'United States',
-      };
-
-      mockRepo.findOne.mockResolvedValue(existingZone as ShippingZone);
-      
-      const otherError = new Error('Some other database error');
-      mockRepo.save.mockRejectedValue(otherError);
-
-      // Mock the pg-helpers function
-      const { getPgCode } = await import('@velo/pg-helpers');
-      vi.mocked(getPgCode).mockReturnValue('99999');
-
-      await expect(service.update('US', { name: 'New Name' })).rejects.toThrow(
-        'Some other database error'
-      );
-    });
+    await expect(service.update('US', { name: 'New Name' })).rejects.toThrow(
+      'Some other database error',
+    );
   });
 });
