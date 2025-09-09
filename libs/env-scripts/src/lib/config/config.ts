@@ -1,11 +1,11 @@
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { findMonorepoRootFromModule } from '@velo/helpers';
+import { findMonorepoRoot } from '@velo/helpers';
 
 const currentFile = fileURLToPath(import.meta.url);
 const here = path.dirname(currentFile);
 
-const monorepoRoot = findMonorepoRootFromModule(import.meta.url);
+const monorepoRoot = findMonorepoRoot(here);
 
 const paths = {
   monorepoRoot,

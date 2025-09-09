@@ -1,4 +1,3 @@
-import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
 
@@ -18,14 +17,4 @@ export function findMonorepoRoot(startDir: string): string {
   }
   
   throw new Error(`Could not find monorepo root (nx.json) starting from: ${startDir}`);
-}
-
-/**
- * Convenience function to find the monorepo root relative to the current module
- * Use this in script libraries that need to find the monorepo root
- */
-export function findMonorepoRootFromModule(moduleUrl: string): string {
-  const currentFile = fileURLToPath(moduleUrl);
-  const here = path.dirname(currentFile);
-  return findMonorepoRoot(here);
 }

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { findMonorepoRoot, findMonorepoRootFromModule } from './findMonorepoRoot.js';
+import { findMonorepoRoot } from './findMonorepoRoot.js';
 
 vi.mock('node:fs');
 
@@ -33,18 +33,5 @@ describe('findMonorepoRoot', () => {
     expect(() => {
       findMonorepoRoot('/some/random/path');
     }).toThrow('Could not find monorepo root (nx.json) starting from: /some/random/path');
-  });
-});
-
-describe('findMonorepoRootFromModule', () => {
-  it('should find monorepo root from module URL', () => {
-    const mockExistsSync = vi.mocked(fs.existsSync);
-    mockExistsSync.mockImplementation((filePath) => {
-      return filePath === path.join('/home/project', 'nx.json');
-    });
-
-    const moduleUrl = 'file:///home/project/libs/some-lib/src/index.ts';
-    const result = findMonorepoRootFromModule(moduleUrl);
-    expect(result).toBe('/home/project');
   });
 });
