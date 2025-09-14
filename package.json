@@ -100,9 +100,7 @@
   },
   "workspaces": [
     "apps/*",
-    "libs/*",
-    "dam-api",
-    "dam-api-e2e"
+    "libs/*"
   ],
   "packageManager": "npm@10.8.2",
   "dependencies": {

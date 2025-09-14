@@ -103,9 +103,6 @@
       "path": "./libs/dam-picker"
     },
     {
-      "path": "./apps/dam-api-e2e"
-    },
-    {
       "path": "./apps/dam-api"
     }
   ],
