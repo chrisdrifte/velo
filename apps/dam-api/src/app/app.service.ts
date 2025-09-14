@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
+import packageJson from '../../package.json';
 
 @Injectable()
 export class AppService {
-  getHealth(): { status: string; version: string; timestamp: string } {
+  getData() {
     return {
-      status: 'ok',
-      version: '0.7.0',
-      timestamp: new Date().toISOString(),
+      app: 'dam-api',
+      version: packageJson.version,
     };
   }
 }

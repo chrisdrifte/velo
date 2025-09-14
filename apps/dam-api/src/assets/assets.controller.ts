@@ -23,6 +23,17 @@ import { CreateAssetDto } from './dto/create-asset.dto';
 import { AssetDto } from './dto/asset.dto';
 import { ListAssetsDto } from './dto/list-assets.dto';
 
+interface UploadedFileData {
+  fieldname: string;
+  originalname: string;
+  encoding: string;
+  mimetype: string;
+  size: number;
+  buffer: Buffer;
+  filename?: string;
+  path?: string;
+}
+
 @ApiTags('assets')
 @Controller('assets')
 export class AssetsController {
@@ -65,7 +76,7 @@ export class AssetsController {
   })
   @UseInterceptors(FileInterceptor('file'))
   async uploadAsset(
-    @UploadedFile() file: any, // Using any temporarily to fix types
+    @UploadedFile() file: UploadedFileData | undefined,
     @Query() createAssetDto: CreateAssetDto,
   ): Promise<AssetDto> {
     if (!file) {

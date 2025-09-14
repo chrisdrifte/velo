@@ -11,6 +11,17 @@ import { AssetDto } from './dto/asset.dto';
 import { ListAssetsDto } from './dto/list-assets.dto';
 import { nodeEnv } from '@velo/env';
 
+interface UploadedFileData {
+  fieldname: string;
+  originalname: string;
+  encoding: string;
+  mimetype: string;
+  size: number;
+  buffer: Buffer;
+  filename?: string;
+  path?: string;
+}
+
 @Injectable()
 export class AssetsService {
   private readonly uploadRoot: string;
@@ -33,7 +44,7 @@ export class AssetsService {
 
   async createAsset(
     createAssetDto: CreateAssetDto,
-    file: any // Using any temporarily to fix types
+    file: UploadedFileData
   ): Promise<AssetDto> {
     // Validate file
     if (!file) {
@@ -111,8 +122,6 @@ export class AssetsService {
 
     if (q) {
       where.nameSlug = ILike(`%${q}%`);
-      // Note: For production, consider using a proper search solution
-      // This is a simple implementation for MVP
     }
 
     if (Object.keys(where).length > 0) {

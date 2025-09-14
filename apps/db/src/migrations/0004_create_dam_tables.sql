@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS assets (
   size_bytes BIGINT NOT NULL,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW(),
-  CONSTRAINT ck_assets_language CHECK (language ~ '^[a-z]{2}(-[A-Z]{2})?$'),
+  CONSTRAINT ck_assets_language CHECK (language = '**' OR language ~ '^[a-z]{2}(-[A-Z]{2})?$'),
   CONSTRAINT ck_assets_format CHECK (format ~ '^image/'),
   CONSTRAINT ck_assets_extension CHECK (extension ~ '^[a-z0-9]+$'),
   CONSTRAINT ck_assets_size_bytes CHECK (size_bytes > 0)

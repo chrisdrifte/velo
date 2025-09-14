@@ -14,48 +14,17 @@ A production-ready Digital Asset Management system for the Velo platform, provid
 
 Assets are served using a predictable URL structure:
 ```
-http://dam.velo.localhost/{groupId}/{imageId}/{nameSlug}_original.{extension}
+http://dam.example.com/{groupId}/{imageId}/{nameSlug}_original.{extension}
 ```
 
 Example:
 ```
-http://dam.velo.localhost/6d7b8d51-2e9e-4e9f-9d3f-1c1d9db5a9a7/0f9f2b3c-2b36-4a27-8a09-8fcb1b2b2d03/summer-banner_original.png
+http://dam.example.com/6d7b8d51-2e9e-4e9f-9d3f-1c1d9db5a9a7/0f9f2b3c-2b36-4a27-8a09-8fcb1b2b2d03/summer-banner_original.png
 ```
 
 ## Local Development
 
-### Prerequisites
-
-1. Docker and Docker Compose
-2. Node.js v22
-3. npm
-
-### Setup
-
-1. Clone the repository and install dependencies:
-```bash
-npm ci
-npm run sync
-```
-
-2. Start the development environment:
-```bash
-npm run dev
-```
-
-This will start:
-- `dam.velo.localhost` - Static file server (Nginx)
-- `dam-api.velo.localhost` - Upload and management API (NestJS)
-- Database migrations will run automatically
-
-### Environment Variables
-
-The following environment variables are configured automatically:
-
-- `DAM_API_PORT=3008` - Port for the DAM API
-- `DAM_PUBLIC_BASE_URL=http://dam.velo.localhost` - Public URL for serving assets
-- `DAM_UPLOAD_ROOT=/uploads` - Container path for file storage
-- `DAM_MAX_UPLOAD_BYTES=26214400` - Maximum upload size (25MB)
+See the main documentation for development setup instructions.
 
 ## API Usage
 

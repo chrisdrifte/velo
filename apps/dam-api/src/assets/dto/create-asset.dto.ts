@@ -1,28 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsOptional, IsString, IsUUID } from 'class-validator';
-import {
-  ValidationArguments,
-  registerDecorator,
-} from 'class-validator';
-import { isLanguageTag } from '@velo/nest-helpers';
-
-function IsLanguage() {
-  return function (target: object, propertyName: string) {
-    registerDecorator({
-      name: 'IsLanguage',
-      target: target.constructor,
-      propertyName,
-      validator: {
-        validate(value: unknown) {
-          return isLanguageTag(value);
-        },
-        defaultMessage(_: ValidationArguments) {
-          return 'language must match xx or xx-XX';
-        },
-      },
-    });
-  };
-}
+import { IsLanguage } from '@velo/nest-helpers';
 
 export class CreateAssetDto {
   @ApiProperty({ example: 'en' })

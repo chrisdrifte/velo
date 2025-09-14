@@ -124,7 +124,6 @@
     "@tanstack/react-router-ssr-query": "^1.131.44",
     "@tanstack/react-start": "^1.131.44",
     "amqplib": "^0.10.9",
-    "axios": "^1.6.0",
     "cache-manager-redis-store": "^3.0.1",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.2",
