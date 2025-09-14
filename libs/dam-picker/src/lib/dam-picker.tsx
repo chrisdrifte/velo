@@ -1,253 +1,219 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
-import clsx from 'clsx';
-import { MediaPickerProps, AssetDto, ListAssetsResponse } from './types';
+import React, { useState, useRef } from 'react';
+import { FormProvider, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { Dialog, Flex, Grid, Text, Button, Card, Box } from '@radix-ui/themes';
+import { ControlledTextField } from '@velo/internal-ui';
+
+import { MediaPickerProps } from './MediaPickerProps';
+import { AssetDto } from './AssetDto';
+import { useListAssetsQuery } from '../api/handlers/listAssets/useListAssetsQuery';
+import { useUploadAssetMutation } from '../api/handlers/uploadAsset/useUploadAssetMutation';
+
+const uploadFormSchema = z.object({
+  language: z.string().min(1, 'Language is required'),
+  groupId: z.string().uuid().optional(),
+});
+
+type UploadFormData = z.infer<typeof uploadFormSchema>;
 
 export function MediaPicker({
-  damApiBaseUrl = process.env.NEXT_PUBLIC_DAM_API_BASE_URL || 'http://dam-api.velo.localhost',
+  damApiBaseUrl,
   defaultLanguage = 'en',
   allowMultiple = false,
   onSelect,
 }: MediaPickerProps) {
-  const [assets, setAssets] = useState<AssetDto[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
+  const [selectedAsset, setSelectedAsset] = useState<AssetDto | null>(null);
+  const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [language, setLanguage] = useState(defaultLanguage);
-  const [uploading, setUploading] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const limit = 20;
+  const form = useForm<UploadFormData>({
+    resolver: zodResolver(uploadFormSchema),
+    defaultValues: {
+      language: defaultLanguage,
+      groupId: undefined,
+    },
+  });
 
-  const loadAssets = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  const { data: assetsData, isLoading, error } = useListAssetsQuery({
+    page: currentPage,
+    limit: 20,
+    q: searchQuery || undefined,
+  });
 
-    try {
-      const params = new URLSearchParams({
-        page: currentPage.toString(),
-        limit: limit.toString(),
-        ...(searchQuery && { q: searchQuery }),
-        ...(language && { language }),
-      });
+  const uploadMutation = useUploadAssetMutation();
 
-      const response = await fetch(`${damApiBaseUrl}/assets?${params}`);
-      
-      if (!response.ok) {
-        throw new Error(`Failed to load assets: ${response.statusText}`);
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const formData = form.getValues();
+    uploadMutation.mutate(
+      {
+        file,
+        language: formData.language,
+        groupId: formData.groupId,
+      },
+      {
+        onSuccess: (asset) => {
+          setIsUploadDialogOpen(false);
+          form.reset();
+          if (fileInputRef.current) {
+            fileInputRef.current.value = '';
+          }
+        },
+        onError: (error) => {
+          console.error('Upload failed:', error);
+        },
       }
+    );
+  };
 
-      const data = await response.json() as ListAssetsResponse;
-      setAssets(data.items);
-      setTotalPages(Math.ceil(data.total / limit));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load assets');
-    } finally {
-      setLoading(false);
-    }
-  }, [currentPage, searchQuery, language, damApiBaseUrl, limit]);
+  const handleAssetClick = (asset: AssetDto) => {
+    setSelectedAsset(asset);
+  };
 
-  useEffect(() => {
-    loadAssets();
-  }, [loadAssets]);
-
-  const handleFileUpload = async (file: File) => {
-    setUploading(true);
-    setError(null);
-
-    try {
-      const formData = new FormData();
-      formData.append('file', file);
-      formData.append('language', language);
-
-      const response = await fetch(`${damApiBaseUrl}/assets`, {
-        method: 'POST',
-        body: formData,
-      });
-
-      if (!response.ok) {
-        throw new Error(`Upload failed: ${response.statusText}`);
-      }
-
-      const newAsset = await response.json() as AssetDto;
-      
-      // Add the new asset to the beginning of the list
-      setAssets(prev => [newAsset, ...prev]);
-      
-      // Auto-select the uploaded asset
-      onSelect(newAsset);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Upload failed');
-    } finally {
-      setUploading(false);
+  const handleSelectConfirm = () => {
+    if (selectedAsset) {
+      onSelect(selectedAsset);
     }
   };
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const target = event.target as HTMLInputElement;
-    const file = target.files?.[0];
-    if (file) {
-      handleFileUpload(file);
-    }
-  };
-
-  const handleAssetSelect = (asset: AssetDto) => {
-    onSelect(asset);
-  };
-
-  const triggerFileDialog = () => {
-    if (fileInputRef.current) {
-      fileInputRef.current.click();
-    }
-  };
+  if (error) {
+    return (
+      <Box p="4">
+        <Text color="red">Error loading assets: {String(error)}</Text>
+      </Box>
+    );
+  }
 
   return (
-    <div className="flex flex-col h-full max-w-4xl mx-auto p-4">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row gap-4 mb-6">
-        <div className="flex-1">
-          <input
-            type="text"
-            placeholder="Search assets..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery((e.target as HTMLInputElement).value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
-        <div className="flex gap-2">
-          <select
-            value={language}
-            onChange={(e) => setLanguage((e.target as HTMLSelectElement).value)}
-            className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
-            <option value="en">English</option>
-            <option value="es">Spanish</option>
-            <option value="fr">French</option>
-            <option value="de">German</option>
-          </select>
-          <button
-            onClick={triggerFileDialog}
-            disabled={uploading}
-            className={clsx(
-              'px-4 py-2 rounded-md font-medium transition-colors',
-              uploading
-                ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                : 'bg-blue-600 text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500'
-            )}
-          >
-            {uploading ? 'Uploading...' : 'Upload'}
-          </button>
-        </div>
-      </div>
+    <Box>
+      <Flex justify="between" align="center" mb="4">
+        <Text size="4" weight="bold">
+          Select Asset
+        </Text>
+        <Dialog.Root open={isUploadDialogOpen} onOpenChange={setIsUploadDialogOpen}>
+          <Dialog.Trigger>
+            <Button>Upload New Asset</Button>
+          </Dialog.Trigger>
+          <Dialog.Content>
+            <Dialog.Title>Upload Asset</Dialog.Title>
+            <FormProvider {...form}>
+              <form>
+                <Flex direction="column" gap="3">
+                  <ControlledTextField
+                    name="language"
+                    label="Language"
+                    control={form.control}
+                  />
+                  <ControlledTextField
+                    name="groupId"
+                    label="Group ID (optional)"
+                    control={form.control}
+                  />
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleFileSelect}
+                    style={{ marginTop: '1rem' }}
+                  />
+                  <Flex gap="2" justify="end">
+                    <Dialog.Close>
+                      <Button variant="soft" color="gray">
+                        Cancel
+                      </Button>
+                    </Dialog.Close>
+                  </Flex>
+                </Flex>
+              </form>
+            </FormProvider>
+          </Dialog.Content>
+        </Dialog.Root>
+      </Flex>
 
-      {/* Hidden file input */}
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp,image/gif"
-        onChange={handleFileChange}
-        className="hidden"
-      />
+      <Flex mb="4">
+        <input
+          type="text"
+          placeholder="Search assets..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          style={{ flex: 1, padding: '0.5rem', borderRadius: '4px', border: '1px solid #ccc' }}
+        />
+      </Flex>
 
-      {/* Error message */}
-      {error && (
-        <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded-md">
-          {error}
-        </div>
-      )}
+      {isLoading ? (
+        <Text>Loading assets...</Text>
+      ) : (
+        <>
+          <Grid columns="4" gap="3" mb="4">
+            {assetsData?.items.map((asset) => (
+              <Card
+                key={asset.id}
+                style={{
+                  cursor: 'pointer',
+                  border: selectedAsset?.id === asset.id ? '2px solid blue' : '1px solid #ccc',
+                }}
+                onClick={() => handleAssetClick(asset)}
+              >
+                <Box p="2">
+                  <img
+                    src={asset.urls.original}
+                    alt={asset.originalName}
+                    style={{
+                      width: '100%',
+                      height: '150px',
+                      objectFit: 'cover',
+                      borderRadius: '4px',
+                    }}
+                  />
+                  <Text size="1" style={{ display: 'block', marginTop: '0.5rem', wordBreak: 'break-word' }}>
+                    {asset.originalName}
+                  </Text>
+                </Box>
+              </Card>
+            ))}
+          </Grid>
 
-      {/* Loading indicator */}
-      {loading && (
-        <div className="flex justify-center items-center py-8">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-        </div>
-      )}
-
-      {/* Assets grid */}
-      {!loading && (
-        <div className="flex-1 overflow-auto">
-          {assets.length === 0 ? (
-            <div className="text-center py-8 text-gray-500">
-              No assets found. Upload your first image to get started.
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-              {assets.map((asset) => (
-                <div
-                  key={asset.id}
-                  onClick={() => handleAssetSelect(asset)}
-                  className={clsx(
-                    'cursor-pointer rounded-lg overflow-hidden border-2 transition-all duration-200',
-                    'hover:border-blue-500 hover:shadow-md',
-                    'focus:outline-none focus:border-blue-500 focus:shadow-md'
-                  )}
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleAssetSelect(asset);
-                    }
-                  }}
+          {assetsData && (
+            <Flex justify="between" align="center">
+              <Text size="2" color="gray">
+                {assetsData.total} total assets
+              </Text>
+              <Flex gap="2">
+                <Button
+                  variant="soft"
+                  disabled={currentPage <= 1}
+                  onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                 >
-                  <div className="aspect-square bg-gray-100 relative">
-                    <img
-                      src={asset.urls.original}
-                      alt={asset.originalName}
-                      className="w-full h-full object-cover"
-                      loading="lazy"
-                    />
-                  </div>
-                  <div className="p-2">
-                    <div className="text-sm font-medium text-gray-900 truncate">
-                      {asset.originalName}
-                    </div>
-                    <div className="text-xs text-gray-500 truncate">
-                      {(asset.sizeBytes / 1024).toFixed(1)} KB
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+                  Previous
+                </Button>
+                <Button
+                  variant="soft"
+                  disabled={!assetsData.items.length || assetsData.items.length < 20}
+                  onClick={() => setCurrentPage(p => p + 1)}
+                >
+                  Next
+                </Button>
+              </Flex>
+            </Flex>
           )}
-        </div>
-      )}
 
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="flex justify-center items-center mt-6 gap-2">
-          <button
-            onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
-            disabled={currentPage === 1}
-            className={clsx(
-              'px-3 py-1 rounded border',
-              currentPage === 1
-                ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                : 'bg-white text-gray-700 hover:bg-gray-50 border-gray-300'
-            )}
-          >
-            Previous
-          </button>
-          
-          <span className="px-4 py-1 text-sm text-gray-600">
-            {currentPage} of {totalPages}
-          </span>
-          
-          <button
-            onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
-            disabled={currentPage === totalPages}
-            className={clsx(
-              'px-3 py-1 rounded border',
-              currentPage === totalPages
-                ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                : 'bg-white text-gray-700 hover:bg-gray-50 border-gray-300'
-            )}
-          >
-            Next
-          </button>
-        </div>
+          {selectedAsset && (
+            <Box mt="4" p="3" style={{ border: '1px solid #ccc', borderRadius: '4px' }}>
+              <Text weight="bold" mb="2">Selected Asset:</Text>
+              <Text size="2" style={{ display: 'block' }}>{selectedAsset.originalName}</Text>
+              <Button onClick={handleSelectConfirm} style={{ marginTop: '1rem' }}>
+                Confirm Selection
+              </Button>
+            </Box>
+          )}
+        </>
       )}
-    </div>
+    </Box>
   );
 }
 
