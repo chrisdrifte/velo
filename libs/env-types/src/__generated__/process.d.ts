@@ -70,6 +70,9 @@ declare namespace NodeJS {
     STOREFRONT_WORKER_PORT: string;
     NO_WATCH_STOREFRONT_WORKER?: string;
     DAM_API_PORT: string;
+    DAM_PUBLIC_BASE_URL: string;
+    DAM_UPLOAD_ROOT: string;
+    DAM_MAX_UPLOAD_BYTES: string;
   }
 }
 export {};

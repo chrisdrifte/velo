@@ -54,7 +54,7 @@ describe(AssetsService.name, () => {
         originalname: 'test.txt',
         size: 1000,
         buffer: Buffer.from('test'),
-      } as Express.Multer.File;
+      } as any;
 
       await expect(
         service.createAsset(createAssetDto, file)
@@ -68,7 +68,7 @@ describe(AssetsService.name, () => {
         originalname: 'test.jpg',
         size: 50000000, // 50MB
         buffer: Buffer.from('test'),
-      } as Express.Multer.File;
+      } as any;
 
       await expect(
         service.createAsset(createAssetDto, file)

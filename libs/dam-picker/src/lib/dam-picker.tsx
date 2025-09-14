@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import clsx from 'clsx';
 import { MediaPickerProps, AssetDto, ListAssetsResponse } from './types';
 
@@ -20,11 +20,7 @@ export function MediaPicker({
 
   const limit = 20;
 
-  useEffect(() => {
-    loadAssets();
-  }, [currentPage, searchQuery, language]);
-
-  const loadAssets = async () => {
+  const loadAssets = useCallback(async () => {
     setLoading(true);
     setError(null);
 
@@ -50,7 +46,11 @@ export function MediaPicker({
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentPage, searchQuery, language, damApiBaseUrl, limit]);
+
+  useEffect(() => {
+    loadAssets();
+  }, [loadAssets]);
 
   const handleFileUpload = async (file: File) => {
     setUploading(true);

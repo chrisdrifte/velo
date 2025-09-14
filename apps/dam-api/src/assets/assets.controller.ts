@@ -65,7 +65,7 @@ export class AssetsController {
   })
   @UseInterceptors(FileInterceptor('file'))
   async uploadAsset(
-    @UploadedFile() file: Express.Multer.File,
+    @UploadedFile() file: any, // Using any temporarily to fix types
     @Query() createAssetDto: CreateAssetDto,
   ): Promise<AssetDto> {
     if (!file) {

@@ -26,14 +26,14 @@ export class AssetsService {
   constructor(
     @InjectRepository(Asset) private assetsRepository: Repository<Asset>,
   ) {
-    this.uploadRoot = nodeEnv('DAM_UPLOAD_ROOT') || '/uploads';
-    this.publicBaseUrl = nodeEnv('DAM_PUBLIC_BASE_URL') || 'http://dam.velo.localhost';
-    this.maxUploadBytes = parseInt(nodeEnv('DAM_MAX_UPLOAD_BYTES') || '26214400');
+    this.uploadRoot = String(nodeEnv('DAM_UPLOAD_ROOT'));
+    this.publicBaseUrl = String(nodeEnv('DAM_PUBLIC_BASE_URL'));
+    this.maxUploadBytes = Number(nodeEnv('DAM_MAX_UPLOAD_BYTES'));
   }
 
   async createAsset(
     createAssetDto: CreateAssetDto,
-    file: Express.Multer.File
+    file: any // Using any temporarily to fix types
   ): Promise<AssetDto> {
     // Validate file
     if (!file) {
