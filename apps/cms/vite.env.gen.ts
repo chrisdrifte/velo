@@ -10,7 +10,9 @@
   "import.meta.env.VITE_PIM_URL_PUBLIC": "\"http://pim.velo.localhost\"",
   "import.meta.env.VITE_PIM_API_URL_PUBLIC": "\"http://pim-api.velo.localhost\"",
   "import.meta.env.VITE_STOREFRONT_URL_PUBLIC": "\"http://velo.localhost\"",
-  "import.meta.env.VITE_STOREFRONT_API_URL_PUBLIC": "\"http://storefront-api.velo.localhost\""
+  "import.meta.env.VITE_STOREFRONT_API_URL_PUBLIC": "\"http://storefront-api.velo.localhost\"",
+  "import.meta.env.VITE_DAM_URL_PUBLIC": "\"http://dam.velo.localhost\"",
+  "import.meta.env.VITE_DAM_API_URL_PUBLIC": "\"http://dam-api.velo.localhost\""
 } as const;
  const dev = {
   "import.meta.env.VITE_TRAEFIK_DASHBOARD_URL_PUBLIC": "\"http://traefik.velo.localhost\"",
@@ -23,6 +25,8 @@
   "import.meta.env.VITE_PIM_URL_PUBLIC": "\"http://pim.velo.localhost\"",
   "import.meta.env.VITE_PIM_API_URL_PUBLIC": "\"http://pim-api.velo.localhost\"",
   "import.meta.env.VITE_STOREFRONT_URL_PUBLIC": "\"http://velo.localhost\"",
-  "import.meta.env.VITE_STOREFRONT_API_URL_PUBLIC": "\"http://storefront-api.velo.localhost\""
+  "import.meta.env.VITE_STOREFRONT_API_URL_PUBLIC": "\"http://storefront-api.velo.localhost\"",
+  "import.meta.env.VITE_DAM_URL_PUBLIC": "\"http://dam.velo.localhost\"",
+  "import.meta.env.VITE_DAM_API_URL_PUBLIC": "\"http://dam-api.velo.localhost\""
 } as const;
 export const define = (mode: string) => mode === "production" ? prod : dev;
