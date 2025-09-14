@@ -117,10 +117,13 @@ CMD ["node", ".output/server/index.mjs"]
 FROM postgres:16-alpine AS postgres-tools
 # This stage is used to extract postgresql client tools
 
-FROM node:22-alpine AS script-runner
+FROM postgres:16-alpine AS postgres-tools
+# This stage is used to extract postgresql client tools
+
+FROM node:22-alpine AS script-runner-base
 WORKDIR /app
 
-# Copy postgresql client tools from postgres image
+# Copy postgresql client tools from postgres image (avoids Alpine package manager issues)
 COPY --from=postgres-tools /usr/local/bin/pg_isready /usr/local/bin/pg_isready
 COPY --from=postgres-tools /usr/local/bin/psql /usr/local/bin/psql
 COPY --from=postgres-tools /usr/local/lib/libpq.so* /usr/local/lib/
@@ -130,13 +133,14 @@ COPY --from=postgres-tools /usr/lib/libcrypto.so* /usr/lib/
 # avoid permission issues
 RUN mkdir -p /app && chown -R node:node /app
 
+FROM script-runner-base AS script-runner
 ARG APP
 ENV APP=${APP}
 
-# copy runtime deps + built artifacts
-COPY --chown=node:node --from=builder /workspace/node_modules /app/node_modules
-COPY --chown=node:node --from=builder /workspace/package.json /app/package.json
-COPY --chown=node:node --from=builder /workspace/apps/${APP}/dist /app/dist
+# Copy pre-built dependencies and artifacts (build locally to avoid copilot env restrictions)
+COPY --chown=node:node node_modules /app/node_modules
+COPY --chown=node:node package.json /app/package.json
+COPY --chown=node:node apps/${APP}/dist /app/dist
 
 # entry script
 COPY --chown=node:node docker/db-migrate-entry.sh /app/db-migrate-entry.sh
