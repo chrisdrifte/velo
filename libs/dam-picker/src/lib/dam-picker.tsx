@@ -3,16 +3,16 @@ import { FormProvider, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Dialog, Flex, Grid, Text, Button, Card, Box } from '@radix-ui/themes';
-import { ControlledTextField } from '@velo/internal-ui';
+import { ControlledSelectLanguage } from '@velo/internal-ui';
+import { noop } from '@velo/helpers';
 
 import { MediaPickerProps } from './MediaPickerProps';
-import { AssetDto } from './AssetDto';
+import { AssetData } from './AssetData';
 import { useListAssetsQuery } from '../api/handlers/listAssets/useListAssetsQuery';
 import { useUploadAssetMutation } from '../api/handlers/uploadAsset/useUploadAssetMutation';
 
 const uploadFormSchema = z.object({
   language: z.string().min(1, 'Language is required'),
-  groupId: z.string().uuid().optional(),
 });
 
 type UploadFormData = z.infer<typeof uploadFormSchema>;
@@ -21,10 +21,11 @@ export function MediaPicker({
   damApiBaseUrl,
   defaultLanguage = 'en',
   allowMultiple = false,
-  onSelect,
+  onSelect = noop,
 }: MediaPickerProps) {
-  const [selectedAsset, setSelectedAsset] = useState<AssetDto | null>(null);
+  const [selectedAsset, setSelectedAsset] = useState<AssetData | null>(null);
   const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
+  const [isUploadTranslationMode, setIsUploadTranslationMode] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -33,7 +34,6 @@ export function MediaPicker({
     resolver: zodResolver(uploadFormSchema),
     defaultValues: {
       language: defaultLanguage,
-      groupId: undefined,
     },
   });
 
@@ -50,29 +50,42 @@ export function MediaPicker({
     if (!file) return;
 
     const formData = form.getValues();
-    uploadMutation.mutate(
-      {
-        file,
-        language: formData.language,
-        groupId: formData.groupId,
+    const uploadParams = {
+      file,
+      language: formData.language,
+      // If uploading translation, use the selected asset's groupId
+      ...(isUploadTranslationMode && selectedAsset ? { groupId: selectedAsset.groupId } : {}),
+    };
+
+    uploadMutation.mutate(uploadParams, {
+      onSuccess: (asset) => {
+        setIsUploadDialogOpen(false);
+        setIsUploadTranslationMode(false);
+        form.reset();
+        if (fileInputRef.current) {
+          fileInputRef.current.value = '';
+        }
       },
-      {
-        onSuccess: (asset) => {
-          setIsUploadDialogOpen(false);
-          form.reset();
-          if (fileInputRef.current) {
-            fileInputRef.current.value = '';
-          }
-        },
-        onError: (error) => {
-          console.error('Upload failed:', error);
-        },
-      }
-    );
+      onError: (error) => {
+        console.error('Upload failed:', error);
+      },
+    });
   };
 
-  const handleAssetClick = (asset: AssetDto) => {
+  const handleAssetClick = (asset: AssetData) => {
     setSelectedAsset(asset);
+  };
+
+  const handleUploadNew = () => {
+    setIsUploadTranslationMode(false);
+    setIsUploadDialogOpen(true);
+  };
+
+  const handleUploadTranslation = () => {
+    if (selectedAsset) {
+      setIsUploadTranslationMode(true);
+      setIsUploadDialogOpen(true);
+    }
   };
 
   const handleSelectConfirm = () => {
@@ -95,45 +108,46 @@ export function MediaPicker({
         <Text size="4" weight="bold">
           Select Asset
         </Text>
-        <Dialog.Root open={isUploadDialogOpen} onOpenChange={setIsUploadDialogOpen}>
-          <Dialog.Trigger>
-            <Button>Upload New Asset</Button>
-          </Dialog.Trigger>
-          <Dialog.Content>
-            <Dialog.Title>Upload Asset</Dialog.Title>
-            <FormProvider {...form}>
-              <form>
-                <Flex direction="column" gap="3">
-                  <ControlledTextField
-                    name="language"
-                    label="Language"
-                    control={form.control}
-                  />
-                  <ControlledTextField
-                    name="groupId"
-                    label="Group ID (optional)"
-                    control={form.control}
-                  />
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handleFileSelect}
-                    style={{ marginTop: '1rem' }}
-                  />
-                  <Flex gap="2" justify="end">
-                    <Dialog.Close>
-                      <Button variant="soft" color="gray">
-                        Cancel
-                      </Button>
-                    </Dialog.Close>
-                  </Flex>
-                </Flex>
-              </form>
-            </FormProvider>
-          </Dialog.Content>
-        </Dialog.Root>
+        <Flex gap="2">
+          <Button onClick={handleUploadNew}>Upload New Asset</Button>
+          {selectedAsset && (
+            <Button onClick={handleUploadTranslation} variant="outline">
+              Upload Translation
+            </Button>
+          )}
+        </Flex>
       </Flex>
+
+      <Dialog.Root open={isUploadDialogOpen} onOpenChange={setIsUploadDialogOpen}>
+        <Dialog.Content>
+          <Dialog.Title>
+            {isUploadTranslationMode ? 'Upload Translation' : 'Upload New Asset'}
+          </Dialog.Title>
+          <FormProvider {...form}>
+            <form>
+              <Flex direction="column" gap="3">
+                <ControlledSelectLanguage 
+                  control={form.control}
+                />
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleFileSelect}
+                  style={{ marginTop: '1rem' }}
+                />
+                <Flex gap="2" justify="end">
+                  <Dialog.Close>
+                    <Button variant="soft" color="gray">
+                      Cancel
+                    </Button>
+                  </Dialog.Close>
+                </Flex>
+              </Flex>
+            </form>
+          </FormProvider>
+        </Dialog.Content>
+      </Dialog.Root>
 
       <Flex mb="4">
         <input
@@ -193,7 +207,7 @@ export function MediaPicker({
                 </Button>
                 <Button
                   variant="soft"
-                  disabled={!assetsData.items.length || assetsData.items.length < 20}
+                  disabled={!assetsData.items?.length || assetsData.items.length < 20}
                   onClick={() => setCurrentPage(p => p + 1)}
                 >
                   Next

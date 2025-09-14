@@ -1,14 +1,15 @@
 import { QueryClient, mutationOptions } from '@tanstack/react-query';
 import { uploadAsset, UploadAssetParams } from './uploadAsset';
-import { AssetDto } from '../../../lib/AssetDto';
+import { AssetData } from '../../../lib/AssetData';
+import { assetsKey } from '../../helpers/assetsKey';
 
 export const uploadAssetMutationOptions = (queryClient: QueryClient) =>
-  mutationOptions<AssetDto, Error, UploadAssetParams>({
+  mutationOptions<AssetData, Error, UploadAssetParams>({
     mutationKey: ['assets', 'upload'],
     mutationFn: uploadAsset,
 
     onSuccess: () => {
       // Invalidate list queries to refresh the assets grid
-      queryClient.invalidateQueries({ queryKey: ['assets', 'list'] });
+      queryClient.invalidateQueries({ queryKey: assetsKey() });
     },
   });

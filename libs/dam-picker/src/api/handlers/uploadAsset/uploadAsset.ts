@@ -1,5 +1,6 @@
 import { upload } from '../../client/upload';
-import { AssetDto, AssetDtoSchema } from '../../../lib/AssetDto';
+import { AssetData } from '../../../lib/AssetData';
+import { AssetSchema } from '../../../lib/AssetSchema';
 
 export interface UploadAssetParams {
   file: File;
@@ -7,7 +8,7 @@ export interface UploadAssetParams {
   groupId?: string;
 }
 
-export const uploadAsset = async (params: UploadAssetParams): Promise<AssetDto> => {
+export const uploadAsset = async (params: UploadAssetParams): Promise<AssetData> => {
   const formData = new FormData();
   formData.append('file', params.file);
   formData.append('language', params.language);
@@ -17,5 +18,5 @@ export const uploadAsset = async (params: UploadAssetParams): Promise<AssetDto> 
   }
 
   const response = await upload(formData);
-  return AssetDtoSchema.parse(response);
+  return AssetSchema.parse(response);
 };

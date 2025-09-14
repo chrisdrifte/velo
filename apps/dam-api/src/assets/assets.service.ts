@@ -69,8 +69,9 @@ export class AssetsService {
     const nameSlug = this.slugify(this.getBaseName(file.originalname));
     const extension = this.getExtension(file.originalname);
 
-    // Build file path
-    const filePath = this.buildFilePath(groupId, assetId, nameSlug, extension);
+    // Build file path using new structure: {groupId}/{language}@{size}.{extension}
+    const size = 'original'; // For now, all uploads are original size
+    const filePath = this.buildFilePath(groupId, createAssetDto.language, size, extension);
     const fullPath = join(this.uploadRoot, filePath);
 
     // Ensure directory exists
@@ -138,16 +139,17 @@ export class AssetsService {
     };
   }
 
-  private buildFilePath(groupId: string, assetId: string, nameSlug: string, extension: string): string {
-    return `${groupId}/${assetId}/${nameSlug}_original.${extension}`;
+  private buildFilePath(groupId: string, language: string, size: string, extension: string): string {
+    return `${groupId}/${language}@${size}.${extension}`;
   }
 
-  private buildPublicUrl(groupId: string, assetId: string, nameSlug: string, extension: string): string {
-    const path = this.buildFilePath(groupId, assetId, nameSlug, extension);
+  private buildPublicUrl(groupId: string, language: string, size: string, extension: string): string {
+    const path = this.buildFilePath(groupId, language, size, extension);
     return `${this.publicBaseUrl}/${path}`;
   }
 
   private mapToDto(asset: Asset): AssetDto {
+    const size = 'original'; // For now, all assets have original size
     return {
       id: asset.id,
       groupId: asset.groupId,
@@ -158,7 +160,7 @@ export class AssetsService {
       extension: asset.extension,
       sizeBytes: asset.sizeBytes,
       urls: {
-        original: this.buildPublicUrl(asset.groupId, asset.id, asset.nameSlug, asset.extension),
+        original: this.buildPublicUrl(asset.groupId, asset.language, size, asset.extension),
       },
       createdAt: asset.createdAt.toISOString(),
     };

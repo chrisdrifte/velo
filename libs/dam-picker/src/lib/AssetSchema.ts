@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const AssetDtoSchema = z.object({
+export const AssetSchema = z.object({
   id: z.string().uuid(),
   groupId: z.string().uuid(),
   originalName: z.string(),
@@ -14,5 +14,3 @@ export const AssetDtoSchema = z.object({
   }),
   createdAt: z.string().datetime(),
 });
-
-export type AssetDto = z.infer<typeof AssetDtoSchema>;

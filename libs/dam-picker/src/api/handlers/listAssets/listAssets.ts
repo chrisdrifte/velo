@@ -1,5 +1,6 @@
 import { get } from '../../client/get';
-import { ListAssetsResponse, ListAssetsResponseSchema } from '../../../lib/ListAssetsResponse';
+import { ListAssetsResponseData } from '../../../lib/ListAssetsResponseData';
+import { ListAssetsResponseSchema } from '../../../lib/ListAssetsResponseSchema';
 
 export interface ListAssetsParams {
   page?: number;
@@ -9,7 +10,7 @@ export interface ListAssetsParams {
   q?: string;
 }
 
-export const listAssets = async (params: ListAssetsParams = {}): Promise<ListAssetsResponse> => {
+export const listAssets = async (params: ListAssetsParams = {}): Promise<ListAssetsResponseData> => {
   const searchParams = new URLSearchParams();
   
   if (params.page) searchParams.set('page', String(params.page));
