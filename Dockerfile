@@ -137,10 +137,13 @@ FROM script-runner-base AS script-runner
 ARG APP
 ENV APP=${APP}
 
-# Copy pre-built dependencies and artifacts (build locally to avoid copilot env restrictions)
-COPY --chown=node:node node_modules /app/node_modules
+# Copy only what's needed for db migrations (pre-built locally to avoid network issues)
 COPY --chown=node:node package.json /app/package.json
 COPY --chown=node:node apps/${APP}/dist /app/dist
+
+# Copy minimal node_modules for pg dependency only
+RUN mkdir -p /app/node_modules/pg
+COPY --chown=node:node node_modules/pg /app/node_modules/pg
 
 # entry script
 COPY --chown=node:node docker/db-migrate-entry.sh /app/db-migrate-entry.sh
