@@ -3,9 +3,10 @@
 FROM node:22-alpine AS base
 WORKDIR /workspace
 
-# Update ca-certificates first to fix SSL issues
-RUN apk update && apk add --no-cache ca-certificates
-RUN apk add --no-cache bash git openssh curl libc6-compat
+# Workaround for SSL certificate issues during Docker build - use HTTP repos for entire build
+RUN sed -i 's/https:/http:/g' /etc/apk/repositories \
+    && apk update \
+    && apk add --no-cache ca-certificates bash git openssh curl libc6-compat
 
 RUN mkdir -p /workspace && chown -R node:node /workspace
 
@@ -53,9 +54,10 @@ RUN --mount=type=cache,target=/workspace/.nxcache,uid=1000,gid=1000 \
 FROM node:22-alpine AS node-runner
 WORKDIR /app
 
-# extra tooling
-RUN apk update && apk add --no-cache ca-certificates
-RUN apk add --no-cache bash curl libc6-compat
+# Workaround for SSL certificate issues during Docker build - use HTTP repos for entire build
+RUN sed -i 's/https:/http:/g' /etc/apk/repositories \
+    && apk update \
+    && apk add --no-cache ca-certificates bash curl libc6-compat
 
 # avoid permission issues
 RUN mkdir -p /app && chown -R node:node /app
@@ -73,9 +75,10 @@ CMD ["node", "dist/main.js"]
 
 FROM nginx:1.29-alpine AS nginx-runner
 
-# extra tooling
-RUN apk update && apk add --no-cache ca-certificates
-RUN apk add --no-cache bash curl libc6-compat
+# Workaround for SSL certificate issues during Docker build - use HTTP repos for entire build
+RUN sed -i 's/https:/http:/g' /etc/apk/repositories \
+    && apk update \
+    && apk add --no-cache ca-certificates bash curl libc6-compat
 
 COPY --chown=node:node docker/nginx.conf /etc/nginx/conf.d/default.conf
 
@@ -87,9 +90,10 @@ COPY --chown=node:node --from=builder /workspace/apps/${APP}/dist/ /usr/share/ng
 FROM node:22-alpine AS ssr-runner
 WORKDIR /app
 
-# extra tooling
-RUN apk update && apk add --no-cache ca-certificates
-RUN apk add --no-cache bash curl libc6-compat
+# Workaround for SSL certificate issues during Docker build - use HTTP repos for entire build
+RUN sed -i 's/https:/http:/g' /etc/apk/repositories \
+    && apk update \
+    && apk add --no-cache ca-certificates bash curl libc6-compat
 
 # avoid permission issues
 RUN mkdir -p /app && chown -R node:node /app
@@ -109,9 +113,10 @@ CMD ["node", ".output/server/index.mjs"]
 FROM node:22-alpine AS script-runner
 WORKDIR /app
 
-# extra tooling
-RUN apk update && apk add --no-cache ca-certificates
-RUN apk add --no-cache bash curl libc6-compat postgresql-client
+# Workaround for SSL certificate issues during Docker build - use HTTP repos for entire build
+RUN sed -i 's/https:/http:/g' /etc/apk/repositories \
+    && apk update \
+    && apk add --no-cache ca-certificates bash curl libc6-compat postgresql-client
 
 # avoid permission issues
 RUN mkdir -p /app && chown -R node:node /app
