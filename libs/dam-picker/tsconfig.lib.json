@@ -47,6 +47,9 @@
       "path": "../internal-ui/tsconfig.lib.json"
     },
     {
+      "path": "../helpers/tsconfig.lib.json"
+    },
+    {
       "path": "../env/tsconfig.lib.json"
     }
   ]

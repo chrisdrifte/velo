@@ -6,6 +6,9 @@
       "path": "../internal-ui"
     },
     {
+      "path": "../helpers"
+    },
+    {
       "path": "../env"
     },
     {
