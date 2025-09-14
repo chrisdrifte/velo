@@ -3,6 +3,8 @@
 FROM node:22-alpine AS base
 WORKDIR /workspace
 
+# Update ca-certificates first to fix SSL issues
+RUN apk update && apk add --no-cache ca-certificates
 RUN apk add --no-cache bash git openssh curl libc6-compat
 
 RUN mkdir -p /workspace && chown -R node:node /workspace
@@ -52,6 +54,7 @@ FROM node:22-alpine AS node-runner
 WORKDIR /app
 
 # extra tooling
+RUN apk update && apk add --no-cache ca-certificates
 RUN apk add --no-cache bash curl libc6-compat
 
 # avoid permission issues
@@ -71,6 +74,7 @@ CMD ["node", "dist/main.js"]
 FROM nginx:1.29-alpine AS nginx-runner
 
 # extra tooling
+RUN apk update && apk add --no-cache ca-certificates
 RUN apk add --no-cache bash curl libc6-compat
 
 COPY --chown=node:node docker/nginx.conf /etc/nginx/conf.d/default.conf
@@ -84,6 +88,7 @@ FROM node:22-alpine AS ssr-runner
 WORKDIR /app
 
 # extra tooling
+RUN apk update && apk add --no-cache ca-certificates
 RUN apk add --no-cache bash curl libc6-compat
 
 # avoid permission issues
@@ -105,6 +110,7 @@ FROM node:22-alpine AS script-runner
 WORKDIR /app
 
 # extra tooling
+RUN apk update && apk add --no-cache ca-certificates
 RUN apk add --no-cache bash curl libc6-compat postgresql-client
 
 # avoid permission issues
