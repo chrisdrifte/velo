@@ -22,10 +22,6 @@ Example:
 http://dam.example.com/6d7b8d51-2e9e-4e9f-9d3f-1c1d9db5a9a7/en@original.jpg
 ```
 
-## Local Development
-
-See the main documentation for development setup instructions.
-
 ## API Usage
 
 ### Upload an Asset
@@ -110,12 +106,6 @@ function MyComponent() {
 
 - Maximum file size: 25MB (configurable via `DAM_MAX_UPLOAD_BYTES`)
 
-### Validation
-
-- File type validation based on MIME type
-- File size validation
-- Filename sanitization (slugified for URLs)
-
 ## Database Schema
 
 ### Assets Table
@@ -144,15 +134,7 @@ CREATE TABLE assets (
 
 ## Storage
 
-### Development & Staging
-
-Files are stored in a Docker volume (`dam_uploads`) that is shared between:
-- `dam-api` container (writes files)
-- `dam` container (serves files via Nginx)
-
-### Production Considerations
-
-The current implementation uses local file storage but is designed to be easily replaceable with cloud storage (S3, etc.) by updating the `AssetsService`.
+Files are stored in a Docker volume (`dam_uploads`) that is shared between the `dam-api` container (writes files) and `dam` container (serves files via Nginx).
 
 ## Performance & Caching
 
@@ -161,12 +143,6 @@ The current implementation uses local file storage but is designed to be easily 
 - Immutable caching headers (`Cache-Control: public, max-age=31536000, immutable`)
 - Content-addressed URLs ensure cache safety
 - Optimized for CDN integration
-
-### Database Performance
-
-- Indexed queries for common lookup patterns
-- Pagination support for large asset collections
-- Efficient filtering by group, language, and search terms
 
 ## Limitations (MVP)
 
@@ -178,43 +154,3 @@ The current implementation is a minimal viable product with the following intent
 - **No background processing** - All operations are synchronous
 - **No deletion endpoints** - Assets are permanent once uploaded
 - **No image variants** - Future feature for different sizes/formats
-
-## Testing
-
-### Unit Tests
-
-```bash
-# Test all DAM components
-npm run test dam-api dam-picker
-
-# Test specific component
-npx nx test dam-api
-npx nx test dam-picker
-```
-
-### Integration Testing
-
-Use the Swagger UI at `http://dam-api.velo.localhost/swagger` to test API endpoints interactively.
-
-## Troubleshooting
-
-### Common Issues
-
-1. **Upload fails with 413 error**: Check `DAM_MAX_UPLOAD_BYTES` configuration
-2. **Files not accessible**: Ensure `dam_uploads` volume is properly mounted
-3. **CORS errors**: Verify `DAM_PUBLIC_BASE_URL` matches your domain setup
-
-### Health Checks
-
-- DAM API: `http://dam-api.velo.localhost/`
-- Nginx: `http://dam.velo.localhost/health`
-
-### Logs
-
-```bash
-# View DAM API logs
-docker compose logs dam-api-dev
-
-# View Nginx logs  
-docker compose logs dam
-```

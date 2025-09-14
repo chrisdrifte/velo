@@ -5,7 +5,7 @@ import { assetsKey } from '../../helpers/assetsKey';
 
 export const uploadAssetMutationOptions = (queryClient: QueryClient) =>
   mutationOptions<AssetData, Error, UploadAssetParams>({
-    mutationKey: ['assets', 'upload'],
+    mutationKey: [...assetsKey(), 'upload'],
     mutationFn: uploadAsset,
 
     onSuccess: () => {

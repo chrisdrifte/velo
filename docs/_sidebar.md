@@ -7,4 +7,4 @@
 - [I18n](i18n.md)
 - [Icons](icons.md)
 - [Tracking](tracking.md)
-- [DAM (Digital Asset Management)](DAM.md)
+- [DAM](DAM.md)
