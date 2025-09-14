@@ -3,6 +3,12 @@
   "include": [],
   "references": [
     {
+      "path": "../internal-ui"
+    },
+    {
+      "path": "../env"
+    },
+    {
       "path": "./tsconfig.lib.json"
     },
     {
