@@ -1,8 +1,9 @@
-#!/usr/bin/env bash
-set -euo pipefail
+#!/bin/sh
+set -eu
 
 log() { printf "[db-migrate] %s\n" "$*"; }
 
+# Check required environment variables
 : "${POSTGRES_HOST:?POSTGRES_HOST is required}"
 : "${POSTGRES_PORT:?POSTGRES_PORT is required}"
 : "${POSTGRES_DB:?POSTGRES_DB is required}"
@@ -17,7 +18,7 @@ deadline=$(( $(date +%s) + 60 ))
 until pg_isready -h "$POSTGRES_HOST" -p "$POSTGRES_PORT" -U "$POSTGRES_USER" -d "$POSTGRES_DB" >/dev/null 2>&1 && \
      psql -h "$POSTGRES_HOST" -p "$POSTGRES_PORT" -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c 'SELECT 1;' >/dev/null 2>&1
 do
-  if (( $(date +%s) >= deadline )); then
+  if [ $(date +%s) -ge $deadline ]; then
     log "Timed out waiting for Postgres."
     exit 1
   fi

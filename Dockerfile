@@ -3,7 +3,11 @@
 FROM node:22-alpine AS base
 WORKDIR /workspace
 
-RUN apk add --no-cache bash git openssh curl libc6-compat
+# Configure Alpine repositories for copilot environment
+RUN echo "http://dl-cdn.alpinelinux.org/alpine/v3.22/main" > /etc/apk/repositories && \
+    echo "http://dl-cdn.alpinelinux.org/alpine/v3.22/community" >> /etc/apk/repositories && \
+    apk update && \
+    apk add --no-cache bash git openssh curl libc6-compat
 
 RUN mkdir -p /workspace && chown -R node:node /workspace
 
@@ -52,7 +56,10 @@ FROM node:22-alpine AS node-runner
 WORKDIR /app
 
 # extra tooling
-RUN apk add --no-cache bash curl libc6-compat
+RUN echo "http://dl-cdn.alpinelinux.org/alpine/v3.22/main" > /etc/apk/repositories && \
+    echo "http://dl-cdn.alpinelinux.org/alpine/v3.22/community" >> /etc/apk/repositories && \
+    apk update && \
+    apk add --no-cache bash curl libc6-compat
 
 # avoid permission issues
 RUN mkdir -p /app && chown -R node:node /app
@@ -71,7 +78,10 @@ CMD ["node", "dist/main.js"]
 FROM nginx:1.29-alpine AS nginx-runner
 
 # extra tooling
-RUN apk add --no-cache bash curl libc6-compat
+RUN echo "http://dl-cdn.alpinelinux.org/alpine/v3.22/main" > /etc/apk/repositories && \
+    echo "http://dl-cdn.alpinelinux.org/alpine/v3.22/community" >> /etc/apk/repositories && \
+    apk update && \
+    apk add --no-cache bash curl libc6-compat
 
 COPY --chown=node:node docker/nginx.conf /etc/nginx/conf.d/default.conf
 
@@ -84,7 +94,10 @@ FROM node:22-alpine AS ssr-runner
 WORKDIR /app
 
 # extra tooling
-RUN apk add --no-cache bash curl libc6-compat
+RUN echo "http://dl-cdn.alpinelinux.org/alpine/v3.22/main" > /etc/apk/repositories && \
+    echo "http://dl-cdn.alpinelinux.org/alpine/v3.22/community" >> /etc/apk/repositories && \
+    apk update && \
+    apk add --no-cache bash curl libc6-compat
 
 # avoid permission issues
 RUN mkdir -p /app && chown -R node:node /app
@@ -101,11 +114,18 @@ ENV NODE_ENV=production
 ENV NITRO_HOST=0.0.0.0 NITRO_PORT=3000
 CMD ["node", ".output/server/index.mjs"]
 
+FROM postgres:16-alpine AS postgres-tools
+# This stage is used to extract postgresql client tools
+
 FROM node:22-alpine AS script-runner
 WORKDIR /app
 
-# extra tooling
-RUN apk add --no-cache bash curl libc6-compat postgresql-client
+# Copy postgresql client tools from postgres image
+COPY --from=postgres-tools /usr/local/bin/pg_isready /usr/local/bin/pg_isready
+COPY --from=postgres-tools /usr/local/bin/psql /usr/local/bin/psql
+COPY --from=postgres-tools /usr/local/lib/libpq.so* /usr/local/lib/
+COPY --from=postgres-tools /usr/lib/libssl.so* /usr/lib/
+COPY --from=postgres-tools /usr/lib/libcrypto.so* /usr/lib/
 
 # avoid permission issues
 RUN mkdir -p /app && chown -R node:node /app
@@ -123,4 +143,4 @@ COPY --chown=node:node docker/db-migrate-entry.sh /app/db-migrate-entry.sh
 
 USER node
 ENV NODE_ENV=production
-ENTRYPOINT ["bash", "/app/db-migrate-entry.sh"]
+ENTRYPOINT ["sh", "/app/db-migrate-entry.sh"]
