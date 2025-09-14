@@ -5,8 +5,9 @@ import { z } from 'zod';
 import { Dialog, Flex, Grid, Text, Button, Card, Box } from '@radix-ui/themes';
 import { ControlledSelectLanguage } from '@velo/internal-ui';
 import { noop } from '@velo/helpers';
+import { nodeEnv } from '@velo/env';
 
-import { MediaPickerProps } from './MediaPickerProps';
+import { DamPickerProps } from './DamPickerProps';
 import { AssetData } from './AssetData';
 import { useListAssetsQuery } from '../api/handlers/listAssets/useListAssetsQuery';
 import { useUploadAssetMutation } from '../api/handlers/uploadAsset/useUploadAssetMutation';
@@ -17,12 +18,9 @@ const uploadFormSchema = z.object({
 
 type UploadFormData = z.infer<typeof uploadFormSchema>;
 
-export function MediaPicker({
-  damApiBaseUrl,
-  defaultLanguage = 'en',
-  allowMultiple = false,
+export function DamPicker({
   onSelect = noop,
-}: MediaPickerProps) {
+}: DamPickerProps) {
   const [selectedAsset, setSelectedAsset] = useState<AssetData | null>(null);
   const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
   const [isUploadTranslationMode, setIsUploadTranslationMode] = useState(false);
@@ -33,7 +31,7 @@ export function MediaPicker({
   const form = useForm<UploadFormData>({
     resolver: zodResolver(uploadFormSchema),
     defaultValues: {
-      language: defaultLanguage,
+      language: 'en',
     },
   });
 
@@ -231,4 +229,4 @@ export function MediaPicker({
   );
 }
 
-export default MediaPicker;
+export default DamPicker;

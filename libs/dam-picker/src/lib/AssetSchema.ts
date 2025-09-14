@@ -4,7 +4,7 @@ export const AssetSchema = z.object({
   id: z.string().uuid(),
   groupId: z.string().uuid(),
   originalName: z.string(),
-  nameSlug: z.string(),
+  name: z.string(),
   language: z.string(),
   format: z.string(),
   extension: z.string(),

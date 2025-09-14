@@ -10,8 +10,8 @@ export class AssetDto {
   @ApiProperty({ example: 'Summer Banner.png' })
   originalName!: string;
 
-  @ApiProperty({ example: 'summer-banner' })
-  nameSlug!: string;
+  @ApiProperty({ example: 'Summer Banner' })
+  name!: string;
 
   @ApiProperty({ example: 'en' })
   language!: string;

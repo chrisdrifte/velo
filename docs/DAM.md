@@ -39,7 +39,7 @@ Response:
   "id": "0f9f2b3c-2b36-4a27-8a09-8fcb1b2b2d03",
   "groupId": "6d7b8d51-2e9e-4e9f-9d3f-1c1d9db5a9a7",
   "originalName": "image.jpg",
-  "nameSlug": "image",
+  "name": "image",
   "language": "en",
   "format": "image/jpeg",
   "extension": "jpg",
@@ -57,19 +57,12 @@ Response:
 curl "http://dam-api.velo.localhost/assets?page=1&limit=20&language=en"
 ```
 
-### API Documentation
-
-When running in development mode, Swagger documentation is available at:
-```
-http://dam-api.velo.localhost/swagger
-```
-
 ## React Component Usage
 
-### MediaPicker Component
+### DamPicker Component
 
 ```tsx
-import { MediaPicker, AssetData } from '@velo/dam-picker';
+import { DamPicker, AssetData } from '@velo/dam-picker';
 
 function MyComponent() {
   const handleAssetSelect = (asset: AssetData) => {
@@ -77,20 +70,13 @@ function MyComponent() {
   };
 
   return (
-    <MediaPicker
-      damApiBaseUrl="http://dam-api.velo.localhost"
-      defaultLanguage="en"
-      onSelect={handleAssetSelect}
-    />
+    <DamPicker onSelect={handleAssetSelect} />
   );
 }
 ```
 
 ### Props
 
-- `damApiBaseUrl?: string` - Base URL for the DAM API (defaults to env var)
-- `defaultLanguage?: string` - Default language for uploads (default: 'en')
-- `allowMultiple?: boolean` - Allow multiple selection (default: false, not implemented in MVP)
 - `onSelect(asset: AssetData): void` - Callback when an asset is selected
 
 ## File Support
@@ -105,44 +91,6 @@ function MyComponent() {
 ### File Size Limits
 
 - Maximum file size: 25MB (configurable via `DAM_MAX_UPLOAD_BYTES`)
-
-## Database Schema
-
-### Assets Table
-
-```sql
-CREATE TABLE assets (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  group_id UUID NOT NULL,
-  original_name TEXT NOT NULL,
-  name_slug TEXT NOT NULL,
-  language VARCHAR(8) NOT NULL,
-  format VARCHAR(16) NOT NULL,
-  extension VARCHAR(8) NOT NULL,
-  size_bytes BIGINT NOT NULL,
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  updated_at TIMESTAMPTZ DEFAULT NOW()
-);
-```
-
-### Indexes
-
-- `idx_assets_group_id` on (`group_id`)
-- `idx_assets_language` on (`language`)
-- `idx_assets_name_slug` on (`name_slug`)
-- `idx_assets_created_at` on (`created_at DESC`)
-
-## Storage
-
-Files are stored in a Docker volume (`dam_uploads`) that is shared between the `dam-api` container (writes files) and `dam` container (serves files via Nginx).
-
-## Performance & Caching
-
-### Nginx Configuration
-
-- Immutable caching headers (`Cache-Control: public, max-age=31536000, immutable`)
-- Content-addressed URLs ensure cache safety
-- Optimized for CDN integration
 
 ## Limitations (MVP)
 

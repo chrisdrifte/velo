@@ -38,7 +38,7 @@ export class AssetsService {
     @InjectRepository(Asset) private assetsRepository: Repository<Asset>,
   ) {
     this.uploadRoot = String(nodeEnv('DAM_UPLOAD_ROOT'));
-    this.publicBaseUrl = String(nodeEnv('DAM_PUBLIC_BASE_URL'));
+    this.publicBaseUrl = String(nodeEnv('DAM_URL_PUBLIC'));
     this.maxUploadBytes = Number(nodeEnv('DAM_MAX_UPLOAD_BYTES'));
   }
 
@@ -63,10 +63,9 @@ export class AssetsService {
       );
     }
 
-    // Generate IDs and slug
-    const assetId = randomUUID();
+    // Generate IDs and name
     const groupId = createAssetDto.groupId || randomUUID();
-    const nameSlug = this.slugify(this.getBaseName(file.originalname));
+    const name = this.getBaseName(file.originalname);
     const extension = this.getExtension(file.originalname);
 
     // Build file path using new structure: {groupId}/{language}@{size}.{extension}
@@ -82,10 +81,9 @@ export class AssetsService {
 
     // Create database record
     const asset = this.assetsRepository.create({
-      id: assetId,
       groupId,
       originalName: file.originalname,
-      nameSlug,
+      name,
       language: createAssetDto.language,
       format: file.mimetype,
       extension,
@@ -122,7 +120,7 @@ export class AssetsService {
     }
 
     if (q) {
-      where.nameSlug = ILike(`%${q}%`);
+      where.name = ILike(`%${q}%`);
     }
 
     if (Object.keys(where).length > 0) {
@@ -154,7 +152,7 @@ export class AssetsService {
       id: asset.id,
       groupId: asset.groupId,
       originalName: asset.originalName,
-      nameSlug: asset.nameSlug,
+      name: asset.name,
       language: asset.language,
       format: asset.format,
       extension: asset.extension,
@@ -166,12 +164,7 @@ export class AssetsService {
     };
   }
 
-  private slugify(text: string): string {
-    return text
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '');
-  }
+
 
   private getBaseName(filename: string): string {
     const lastDotIndex = filename.lastIndexOf('.');

@@ -11,8 +11,8 @@ export class Asset {
   @Column({ type: 'text', name: 'original_name' })
   originalName!: string;
 
-  @Column({ type: 'text', name: 'name_slug' })
-  nameSlug!: string;
+  @Column({ type: 'text' })
+  name!: string;
 
   @Column({ type: 'varchar', length: 8 })
   language!: string;

@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
-import { MediaPicker } from './dam-picker';
+import { DamPicker } from './DamPicker';
 
 // Mock the API handlers
 vi.mock('../api/handlers/listAssets/useListAssetsQuery', () => ({
@@ -41,7 +41,7 @@ const renderWithQueryClient = (component: React.ReactElement) => {
   );
 };
 
-describe('MediaPicker', () => {
+describe('DamPicker', () => {
   let mockOnSelect: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
@@ -49,17 +49,17 @@ describe('MediaPicker', () => {
   });
 
   it('should render successfully', () => {
-    renderWithQueryClient(<MediaPicker onSelect={mockOnSelect} />);
+    renderWithQueryClient(<DamPicker onSelect={mockOnSelect} />);
     expect(screen.getByText('Select Asset')).toBeDefined();
   });
 
   it('should show upload button', () => {
-    renderWithQueryClient(<MediaPicker onSelect={mockOnSelect} />);
+    renderWithQueryClient(<DamPicker onSelect={mockOnSelect} />);
     expect(screen.getByText('Upload New Asset')).toBeDefined();
   });
 
   it('should show search input', () => {
-    renderWithQueryClient(<MediaPicker onSelect={mockOnSelect} />);
+    renderWithQueryClient(<DamPicker onSelect={mockOnSelect} />);
     expect(screen.getByPlaceholderText('Search assets...')).toBeDefined();
   });
 });

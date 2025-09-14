@@ -5,7 +5,7 @@ export const get = async function (
   pathTemplate: string,
   params: Record<string, unknown> = {},
 ) {
-  const rootUrl = viteEnv({ resolve: 'DAM_API_URL' });
+  const rootUrl = viteEnv({ resolve: 'DAM_API_URL_PUBLIC' });
   const path = replaceTemplateParams(pathTemplate, params);
   const endpoint = new URL(path, rootUrl).toString();
 
