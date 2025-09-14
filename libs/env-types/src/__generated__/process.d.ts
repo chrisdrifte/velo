@@ -69,6 +69,7 @@ declare namespace NodeJS {
     STOREFRONT_WORKER: string;
     STOREFRONT_WORKER_PORT: string;
     NO_WATCH_STOREFRONT_WORKER?: string;
+    DAM_API_PORT: string;
   }
 }
 export {};

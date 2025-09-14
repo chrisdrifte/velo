@@ -496,6 +496,83 @@ services:
       test: ["CMD-SHELL", "curl -fsS http://localhost:${STOREFRONT_WORKER_PORT}/ || exit 1"]
     profiles: ["prod", "ci"]
 
+  # DAM Services
+  dam:
+    image: nginx:1.29-alpine
+    volumes:
+      - dam_uploads:/usr/share/nginx/html/uploads
+      - ./apps/dam/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.dam.rule=Host(`dam.${COMPOSE_PROJECT_NAME}.localhost`)
+      - traefik.http.services.dam.loadbalancer.server.port=80
+    networks: [web]
+    profiles: ["infra", "dev", "prod", "ci"]
+
+  dam-api-dev:
+    image: ${COMPOSE_PROJECT_NAME}/dam-api:dev
+    <<: *node_base
+    env_file: .env.dev.local
+    environment:
+      APP: dam-api
+      TYPE: nest
+      PORT: ${DAM_API_PORT}
+      NODE_ENV: development
+      NODE_OPTIONS: --enable-source-maps
+      INSPECT: "true"
+      INSPECT_PORT: "9229"
+      DAM_PUBLIC_BASE_URL: http://dam.${COMPOSE_PROJECT_NAME}.localhost
+      DAM_UPLOAD_ROOT: /uploads
+      DAM_MAX_UPLOAD_BYTES: 26214400
+      DEFAULT_LANGUAGE: en
+    command: ["start"]
+    ports: ["9004:9229"]
+    volumes:
+      - dam_uploads:/uploads
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.dam-api-dev.rule=Host(`dam-api.${COMPOSE_PROJECT_NAME}.localhost`)
+      - traefik.http.services.dam-api-dev.loadbalancer.server.port=${DAM_API_PORT}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:${DAM_API_PORT}/ || exit 1"]
+    networks: [web]
+    profiles: ["dev"]
+
+  dam-api:
+    image: ${COMPOSE_PROJECT_NAME}/dam-api:prod
+    build:
+      context: .
+      target: node-runner
+      args: 
+        APP: dam-api
+    env_file: .env.production.local
+    environment:
+      APP: dam-api
+      TYPE: nest
+      PORT: ${DAM_API_PORT}
+      NODE_ENV: production
+      NODE_OPTIONS: ""
+      DAM_PUBLIC_BASE_URL: http://dam.${COMPOSE_PROJECT_NAME}.localhost
+      DAM_UPLOAD_ROOT: /uploads
+      DAM_MAX_UPLOAD_BYTES: 26214400
+      DEFAULT_LANGUAGE: en
+    depends_on:
+      postgres: { condition: service_healthy }
+      db-migrate: { condition: service_completed_successfully }
+    volumes:
+      - dam_uploads:/uploads
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.dam-api.rule=Host(`dam-api.${COMPOSE_PROJECT_NAME}.localhost`)
+      - traefik.http.services.dam-api.loadbalancer.server.port=${DAM_API_PORT}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:${DAM_API_PORT}/ || exit 1"]
+    networks: [web]
+    profiles: ["prod", "ci"]
+
 networks:
   web:
   events:
@@ -510,3 +587,4 @@ volumes:
   rabbitmq_data:
   redis_data:
   redisinsight_data:
+  dam_uploads:

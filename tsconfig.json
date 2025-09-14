@@ -98,6 +98,15 @@
     },
     {
       "path": "./libs/test-helpers"
+    },
+    {
+      "path": "./libs/dam-picker"
+    },
+    {
+      "path": "./apps/dam-api-e2e"
+    },
+    {
+      "path": "./apps/dam-api"
     }
   ],
   "ts-node": {
