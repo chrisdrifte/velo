@@ -1,4 +1,4 @@
-# DAM (Digital Asset Management) System
+# DAM System
 
 A production-ready Digital Asset Management system for the Velo platform, providing image upload, storage, and retrieval capabilities.
 
@@ -14,12 +14,12 @@ A production-ready Digital Asset Management system for the Velo platform, provid
 
 Assets are served using a predictable URL structure:
 ```
-http://dam.example.com/{groupId}/{imageId}/{nameSlug}_original.{extension}
+http://dam.example.com/{groupId}/{language}@{size}.{extension}
 ```
 
 Example:
 ```
-http://dam.example.com/6d7b8d51-2e9e-4e9f-9d3f-1c1d9db5a9a7/0f9f2b3c-2b36-4a27-8a09-8fcb1b2b2d03/summer-banner_original.png
+http://dam.example.com/6d7b8d51-2e9e-4e9f-9d3f-1c1d9db5a9a7/en@original.jpg
 ```
 
 ## Local Development
@@ -49,7 +49,7 @@ Response:
   "extension": "jpg",
   "sizeBytes": 1845321,
   "urls": {
-    "original": "http://dam.velo.localhost/6d7b8d51-2e9e-4e9f-9d3f-1c1d9db5a9a7/0f9f2b3c-2b36-4a27-8a09-8fcb1b2b2d03/image_original.jpg"
+    "original": "http://dam.velo.localhost/6d7b8d51-2e9e-4e9f-9d3f-1c1d9db5a9a7/en@original.jpg"
   },
   "createdAt": "2025-09-10T12:34:56.000Z"
 }
@@ -73,10 +73,10 @@ http://dam-api.velo.localhost/swagger
 ### MediaPicker Component
 
 ```tsx
-import { MediaPicker, AssetDto } from '@velo/dam-picker';
+import { MediaPicker, AssetData } from '@velo/dam-picker';
 
 function MyComponent() {
-  const handleAssetSelect = (asset: AssetDto) => {
+  const handleAssetSelect = (asset: AssetData) => {
     console.log('Selected asset:', asset.urls.original);
   };
 
@@ -95,7 +95,7 @@ function MyComponent() {
 - `damApiBaseUrl?: string` - Base URL for the DAM API (defaults to env var)
 - `defaultLanguage?: string` - Default language for uploads (default: 'en')
 - `allowMultiple?: boolean` - Allow multiple selection (default: false, not implemented in MVP)
-- `onSelect(asset: AssetDto): void` - Callback when an asset is selected
+- `onSelect(asset: AssetData): void` - Callback when an asset is selected
 
 ## File Support
 
