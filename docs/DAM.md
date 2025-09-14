@@ -51,54 +51,9 @@ Response:
 }
 ```
 
-### List Assets
 
-```bash
-curl "http://dam-api.velo.localhost/assets?page=1&limit=20&language=en"
-```
 
-## React Component Usage
 
-### DamPicker Component
 
-```tsx
-import { DamPicker, AssetData } from '@velo/dam-picker';
 
-function MyComponent() {
-  const handleAssetSelect = (asset: AssetData) => {
-    console.log('Selected asset:', asset.urls.original);
-  };
 
-  return (
-    <DamPicker onSelect={handleAssetSelect} />
-  );
-}
-```
-
-### Props
-
-- `onSelect(asset: AssetData): void` - Callback when an asset is selected
-
-## File Support
-
-### Supported Formats
-
-- JPEG (`image/jpeg`)
-- PNG (`image/png`)
-- WebP (`image/webp`)
-- GIF (`image/gif`)
-
-### File Size Limits
-
-- Maximum file size: 25MB (configurable via `DAM_MAX_UPLOAD_BYTES`)
-
-## Limitations (MVP)
-
-The current implementation is a minimal viable product with the following intentional limitations:
-
-- **No image resizing** - Only original files are stored and served
-- **No tagging system** - Assets are organized by groups and languages only
-- **No authentication** - Intended for private environments only
-- **No background processing** - All operations are synchronous
-- **No deletion endpoints** - Assets are permanent once uploaded
-- **No image variants** - Future feature for different sizes/formats

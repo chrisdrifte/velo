@@ -9,7 +9,7 @@ vi.mock('@velo/env', () => ({
   nodeEnv: vi.fn((key: string) => {
     const defaults: Record<string, string> = {
       DAM_UPLOAD_ROOT: '/uploads',
-      DAM_PUBLIC_BASE_URL: 'http://dam.velo.localhost',
+      DAM_URL_PUBLIC: 'http://dam.velo.localhost',
       DAM_MAX_UPLOAD_BYTES: '26214400',
     };
     return defaults[key];
@@ -83,7 +83,7 @@ describe(AssetsService.name, () => {
           id: '123',
           groupId: '456',
           originalName: 'test.jpg',
-          nameSlug: 'test',
+          name: 'test',
           language: 'en',
           format: 'image/jpeg',
           extension: 'jpg',
