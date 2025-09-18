@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS assets (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   group_id UUID NOT NULL,
   original_name TEXT NOT NULL,
-  name_slug TEXT NOT NULL,
+  name TEXT NOT NULL,
   language VARCHAR(8) NOT NULL,
   format VARCHAR(16) NOT NULL,
   extension VARCHAR(8) NOT NULL,
@@ -19,5 +19,5 @@ CREATE TABLE IF NOT EXISTS assets (
 
 CREATE INDEX IF NOT EXISTS idx_assets_group_id ON assets (group_id);
 CREATE INDEX IF NOT EXISTS idx_assets_language ON assets (language);
-CREATE INDEX IF NOT EXISTS idx_assets_name_slug ON assets (name_slug);
+CREATE INDEX IF NOT EXISTS idx_assets_name ON assets (name);
 CREATE INDEX IF NOT EXISTS idx_assets_created_at ON assets (created_at DESC);
