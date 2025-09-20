@@ -16,14 +16,14 @@ x-node-base: &node_base
     - dam_uploads:/uploads
   networks: [web, monitoring]
   depends_on:
-    volumes_warmup: { condition: service_completed_successfully }
+    warmup: { condition: service_completed_successfully }
     postgres: { condition: service_healthy }
     rabbitmq: { condition: service_healthy }
     redis: { condition: service_healthy }
 
 
 services:
-  volumes_warmup:
+  warmup:
     image: node:22-alpine
     working_dir: /workspace
     env_file: .env.dev.local

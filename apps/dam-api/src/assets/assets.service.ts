@@ -171,7 +171,7 @@ export class AssetsService {
       language: asset.language,
       format: asset.format,
       extension: asset.extension,
-      sizeBytes: asset.sizeBytes,
+      sizeBytes: Number(asset.sizeBytes),
       urls: {
         original: this.buildPublicUrl(
           asset.groupId,
