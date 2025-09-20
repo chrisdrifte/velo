@@ -515,6 +515,7 @@ services:
   dam-api-dev:
     image: ${COMPOSE_PROJECT_NAME}/dam-api:dev
     <<: *node_base
+    networks: [web, events, monitoring]
     env_file: .env.dev.local
     environment:
       APP: dam-api
@@ -539,7 +540,6 @@ services:
       - traefik.http.services.dam-api-dev.loadbalancer.server.port=${DAM_API_PORT}
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:${DAM_API_PORT}/ || exit 1"]
-    networks: [web]
     profiles: ["dev"]
 
   dam-api:
