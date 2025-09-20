@@ -1,15 +1,18 @@
-import React, { useState, useRef } from 'react';
+import { Box, Button, Card, Dialog, Flex, Grid, Text } from '@radix-ui/themes';
 import { FormProvider, useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { Dialog, Flex, Grid, Text, Button, Card, Box } from '@radix-ui/themes';
-import { ControlledSelectLanguage } from '@velo/internal-ui';
-import { noop } from '@velo/helpers';
+import { useEffect, useRef, useState } from 'react';
 
-import { DamPickerProps } from './DamPickerProps';
 import { AssetData } from './AssetData';
+import { ControlledSelectLanguage } from '@velo/internal-ui';
+import { DamPickerProps } from './DamPickerProps';
+import { noop } from '@velo/helpers';
 import { useListAssetsQuery } from '../api/handlers/listAssets/useListAssetsQuery';
+import { useQueryClient } from '@tanstack/react-query';
 import { useUploadAssetMutation } from '../api/handlers/uploadAsset/useUploadAssetMutation';
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
+
+const PAGE_SIZE = 20;
 
 const uploadFormSchema = z.object({
   language: z.string().min(1, 'Language is required'),
@@ -17,9 +20,7 @@ const uploadFormSchema = z.object({
 
 type UploadFormData = z.infer<typeof uploadFormSchema>;
 
-export function DamPicker({
-  onSelect = noop,
-}: DamPickerProps) {
+export function DamPicker({ onSelect = noop }: DamPickerProps) {
   const [selectedAsset, setSelectedAsset] = useState<AssetData | null>(null);
   const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
   const [isUploadTranslationMode, setIsUploadTranslationMode] = useState(false);
@@ -29,44 +30,56 @@ export function DamPicker({
 
   const form = useForm<UploadFormData>({
     resolver: zodResolver(uploadFormSchema),
-    defaultValues: {
-      language: 'en',
-    },
+    defaultValues: { language: 'en' },
   });
 
-  const { data: assetsData, isLoading, error } = useListAssetsQuery({
+  const {
+    data: assetsData,
+    isLoading,
+    error,
+  } = useListAssetsQuery({
     page: currentPage,
-    limit: 20,
+    limit: PAGE_SIZE,
     q: searchQuery || undefined,
   });
 
+  const queryClient = useQueryClient();
   const uploadMutation = useUploadAssetMutation();
 
-  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
+  const onSubmit = form.handleSubmit(({ language }) => {
+    const file = fileInputRef.current?.files?.[0];
+    if (!file) {
+      form.setError('root', { message: 'Please choose a file' });
+      return;
+    }
 
-    const formData = form.getValues();
     const uploadParams = {
       file,
-      language: formData.language,
-      // If uploading translation, use the selected asset's groupId
-      ...(isUploadTranslationMode && selectedAsset ? { groupId: selectedAsset.groupId } : {}),
+      language,
+      ...(isUploadTranslationMode && selectedAsset
+        ? { groupId: selectedAsset.groupId }
+        : {}),
     };
 
     uploadMutation.mutate(uploadParams, {
-      onSuccess: (asset) => {
-        setIsUploadDialogOpen(false);
-        setIsUploadTranslationMode(false);
-        form.reset();
-        if (fileInputRef.current) {
-          fileInputRef.current.value = '';
-        }
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ['assets'] });
+        resetUploadDialog();
       },
-      onError: (error) => {
-        console.error('Upload failed:', error);
+      onError: (err) => {
+        console.error('Upload failed:', err);
+        form.setError('root', { message: 'Upload failed. Please try again.' });
       },
     });
+  });
+
+  const resetUploadDialog = () => {
+    setIsUploadDialogOpen(false);
+    setIsUploadTranslationMode(false);
+    form.reset();
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
   };
 
   const handleAssetClick = (asset: AssetData) => {
@@ -86,18 +99,19 @@ export function DamPicker({
   };
 
   const handleSelectConfirm = () => {
-    if (selectedAsset) {
-      onSelect(selectedAsset);
-    }
+    if (selectedAsset) onSelect(selectedAsset);
   };
 
-  if (error) {
-    return (
-      <Box p="4">
-        <Text color="red">Error loading assets: {String(error)}</Text>
-      </Box>
-    );
-  }
+  // Reset page when search changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery]);
+
+  const errMsg =
+    (error as any)?.message ??
+    (typeof error === 'string' ? error : 'Failed to load assets');
+
+  const totalPages = assetsData ? Math.ceil(assetsData.total / PAGE_SIZE) : 1;
 
   return (
     <Box>
@@ -115,30 +129,42 @@ export function DamPicker({
         </Flex>
       </Flex>
 
-      <Dialog.Root open={isUploadDialogOpen} onOpenChange={setIsUploadDialogOpen}>
+      <Dialog.Root
+        open={isUploadDialogOpen}
+        onOpenChange={(open) => {
+          setIsUploadDialogOpen(open);
+          if (!open) resetUploadDialog();
+        }}
+      >
         <Dialog.Content>
           <Dialog.Title>
-            {isUploadTranslationMode ? 'Upload Translation' : 'Upload New Asset'}
+            {isUploadTranslationMode
+              ? 'Upload Translation'
+              : 'Upload New Asset'}
           </Dialog.Title>
           <FormProvider {...form}>
-            <form>
+            <form onSubmit={onSubmit}>
               <Flex direction="column" gap="3">
-                <ControlledSelectLanguage 
-                  control={form.control}
-                />
+                <ControlledSelectLanguage control={form.control} />
                 <input
                   ref={fileInputRef}
                   type="file"
                   accept="image/*"
-                  onChange={handleFileSelect}
                   style={{ marginTop: '1rem' }}
                 />
+                {form.formState.errors.root && (
+                  <Text color="red" size="2">
+                    {form.formState.errors.root.message}
+                  </Text>
+                )}
                 <Flex gap="2" justify="end">
-                  <Dialog.Close>
-                    <Button variant="soft" color="gray">
-                      Cancel
-                    </Button>
-                  </Dialog.Close>
+                  <Button variant="soft" color="gray">
+                    <Dialog.Close>Cancel</Dialog.Close>
+                  </Button>
+
+                  <Button type="submit" disabled={uploadMutation.isPending}>
+                    {uploadMutation.isPending ? 'Uploading…' : 'Upload'}
+                  </Button>
                 </Flex>
               </Flex>
             </form>
@@ -152,11 +178,20 @@ export function DamPicker({
           placeholder="Search assets..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          style={{ flex: 1, padding: '0.5rem', borderRadius: '4px', border: '1px solid #ccc' }}
+          style={{
+            flex: 1,
+            padding: '0.5rem',
+            borderRadius: '4px',
+            border: '1px solid #ccc',
+          }}
         />
       </Flex>
 
-      {isLoading ? (
+      {error ? (
+        <Box p="4">
+          <Text color="red">Error loading assets: {errMsg}</Text>
+        </Box>
+      ) : isLoading ? (
         <Text>Loading assets...</Text>
       ) : (
         <>
@@ -166,14 +201,18 @@ export function DamPicker({
                 key={asset.id}
                 style={{
                   cursor: 'pointer',
-                  border: selectedAsset?.id === asset.id ? '2px solid blue' : '1px solid #ccc',
+                  border:
+                    selectedAsset?.id === asset.id
+                      ? '2px solid blue'
+                      : '1px solid #ccc',
                 }}
                 onClick={() => handleAssetClick(asset)}
               >
                 <Box p="2">
                   <img
                     src={asset.urls.original}
-                    alt={asset.originalName}
+                    alt={asset.originalName || 'Asset'}
+                    loading="lazy"
                     style={{
                       width: '100%',
                       height: '150px',
@@ -181,7 +220,14 @@ export function DamPicker({
                       borderRadius: '4px',
                     }}
                   />
-                  <Text size="1" style={{ display: 'block', marginTop: '0.5rem', wordBreak: 'break-word' }}>
+                  <Text
+                    size="1"
+                    style={{
+                      display: 'block',
+                      marginTop: '0.5rem',
+                      wordBreak: 'break-word',
+                    }}
+                  >
                     {asset.originalName}
                   </Text>
                 </Box>
@@ -198,14 +244,14 @@ export function DamPicker({
                 <Button
                   variant="soft"
                   disabled={currentPage <= 1}
-                  onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 >
                   Previous
                 </Button>
                 <Button
                   variant="soft"
-                  disabled={!assetsData.items?.length || assetsData.items.length < 20}
-                  onClick={() => setCurrentPage(p => p + 1)}
+                  disabled={currentPage >= totalPages}
+                  onClick={() => setCurrentPage((p) => p + 1)}
                 >
                   Next
                 </Button>
@@ -214,10 +260,21 @@ export function DamPicker({
           )}
 
           {selectedAsset && (
-            <Box mt="4" p="3" style={{ border: '1px solid #ccc', borderRadius: '4px' }}>
-              <Text weight="bold" mb="2">Selected Asset:</Text>
-              <Text size="2" style={{ display: 'block' }}>{selectedAsset.originalName}</Text>
-              <Button onClick={handleSelectConfirm} style={{ marginTop: '1rem' }}>
+            <Box
+              mt="4"
+              p="3"
+              style={{ border: '1px solid #ccc', borderRadius: '4px' }}
+            >
+              <Text weight="bold" mb="2">
+                Selected Asset:
+              </Text>
+              <Text size="2" style={{ display: 'block' }}>
+                {selectedAsset.originalName}
+              </Text>
+              <Button
+                onClick={handleSelectConfirm}
+                style={{ marginTop: '1rem' }}
+              >
                 Confirm Selection
               </Button>
             </Box>
@@ -227,5 +284,3 @@ export function DamPicker({
     </Box>
   );
 }
-
-export default DamPicker;

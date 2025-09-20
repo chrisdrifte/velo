@@ -9,7 +9,7 @@ RUN apk add --no-cache bash git openssh curl libc6-compat
 
 RUN mkdir -p /workspace && chown -R node:node /workspace
 
-COPY --chown=node:node package*.json nx.json tsconfig.base.json eslint.config.* ./
+COPY --chown=node:node package*.json nx.json tsconfig.base.json eslint.* ./
 COPY --chown=node:node --parents apps/*/package.json libs/*/package.json ./
 
 FROM base AS dev
