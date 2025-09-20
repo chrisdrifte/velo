@@ -26,14 +26,20 @@ services:
     image: node:22-alpine
     working_dir: /workspace
     env_file: .env.dev.local
-    user: "${CUSTOM_UID:-1000}:${CUSTOM_GID:-1000}"
+    user: "0:0"
     command: >
-      sh -lc 'if [ -d node_modules ] && [ "$(ls -A node_modules 2>/dev/null)" ]; then
-                echo "node_modules present → skipping npm ci";
-              else
-                echo "node_modules missing/empty → running npm ci";
-                npm ci;
-              fi'
+      sh -lc '
+        set -e
+        mkdir -p node_modules dist .nx
+        if [ -d node_modules ] && [ "$(ls -A node_modules 2>/dev/null)" ]; then
+          echo "node_modules present → skipping npm ci";
+        else
+          echo "node_modules missing/empty → running npm ci";
+          npm ci;
+        fi
+        # hand ownership back to your dev UID/GID so other services can use it
+        chown -R ${CUSTOM_UID:-1000}:${CUSTOM_GID:-1000} node_modules dist .nx
+      '
     restart: "no"
     volumes:
       - .:/workspace:cached
@@ -526,9 +532,13 @@ services:
       INSPECT: "true"
       INSPECT_PORT: "9229"
     command: ["start"]
-    ports: ["9004:9229"]
-    volumes:
-      - dam_uploads:/uploads
+    ports: ["9004:9229"]    
+    volumes:    
+      - .:/workspace:cached
+      - node_modules:/workspace/node_modules
+      - dist:/workspace/dist
+      - nx:/workspace/.nx
+      - dam_uploads:/uploads 
     labels:
       - traefik.enable=true
       - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
@@ -557,8 +567,12 @@ services:
       postgres: { condition: service_healthy }
       rabbitmq: { condition: service_healthy }
       db-migrate: { condition: service_completed_successfully }
-    volumes:
-      - dam_uploads:/uploads
+    volumes:    
+      - .:/workspace:cached
+      - node_modules:/workspace/node_modules
+      - dist:/workspace/dist
+      - nx:/workspace/.nx
+      - dam_uploads:/uploads 
     labels:
       - traefik.enable=true
       - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
