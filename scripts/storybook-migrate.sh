@@ -76,7 +76,7 @@ upgrade_cmd "libs/storefront-ui/.storybook"
 echo "==> Refreshing lockfile after upgrades"
 post_install
 
-if [[ -z "${COMMIT_MSG}" ]]; then COMMIT_MSG="chore(storybook): upgrade to v<detected> via CLI"; fi
+if [[ -z "${COMMIT_MSG}" ]]; then COMMIT_MSG="chore(storybook): upgrade to <detected> via CLI"; fi
 COMMIT_MSG="${COMMIT_MSG//<detected>/${DETECTED_VERSION}}"
 
 git config user.name "github-actions[bot]" || true

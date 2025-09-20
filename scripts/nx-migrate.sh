@@ -75,7 +75,7 @@ else
   npx nx migrate --run-migrations
 fi
 
-if [[ -z "${COMMIT_MSG}" ]]; then COMMIT_MSG="chore(nx): apply Nx migration to v<detected>"; fi
+if [[ -z "${COMMIT_MSG}" ]]; then COMMIT_MSG="chore(nx): apply Nx migration to <detected>"; fi
 COMMIT_MSG="${COMMIT_MSG//<detected>/${DETECTED_VERSION}}"
 
 git config user.name "github-actions[bot]" || true
