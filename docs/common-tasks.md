@@ -4,28 +4,12 @@
 
 Most dependencies can be upgraded by merging dependabot releases.
 
-Nx and Storybook migrations are now automated via GitHub workflows when dependabot updates these packages. The workflows will:
+If manual intervention is needed, the following scripts can be run locally:
 
-- **Nx migrations**: Automatically run `npx nx migrate` and apply any necessary changes when dependabot updates the `nx` package
-- **Storybook migrations**: Automatically run the Storybook upgrade CLI for both `libs/internal-ui/.storybook` and `libs/storefront-ui/.storybook` when dependabot updates Storybook packages
-
-If manual intervention is needed, the following scripts can still be run locally:
-
-| Dep                     | Command                                                                   |
-| ----------------------- | ------------------------------------------------------------------------- |
-| nx                      | `npx nx migrate latest`                                                   |
-| internal-ui storybook   | `npx storybook@latest upgrade --config-dir=libs/internal-ui/.storybook`   |
-| storefront-ui storybook | `npx storybook@latest upgrade --config-dir=libs/storefront-ui/.storybook` |
-
-The automated workflows are triggered when dependabot creates PRs that modify `package.json` or `package-lock.json`. You can also run the migration scripts manually using:
-
-```sh
-# Nx migration (with automatic detection of version changes)
-scripts/nx-migrate.sh --base main
-
-# Storybook migration (with automatic detection of version changes)  
-scripts/storybook-migrate.sh --base main
-```
+| Dep       | Command                |
+| --------- | ---------------------- |
+| nx        | `npm run nx:migrate`   |
+| storybook | `npm run nx:storybook` |
 
 ## Adding deps
 
@@ -41,6 +25,12 @@ npm run dev
 
 # update packages inside the prod containers
 npm start -- --build
+```
+
+If you face issues with node_modules, you can delete the volume and rebuild
+
+```sh
+docker volume rm velo_node_modules
 ```
 
 ## Database migrations
