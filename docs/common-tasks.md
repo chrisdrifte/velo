@@ -30,9 +30,9 @@ npm start -- --build
 
 ## Database migrations
 
-You can reset the database to a fresh state with `npm run db-reset`.
+You can reset the database to a fresh state with `npm run db:reset`.
 
-If you need to alter the database, create a new migration script in `apps/db/src/migrations` and then run `npm run db-migrate`.
+If you need to alter the database, create a new migration script in `apps/db/src/migrations` and then run `npm run db:migrate`.
 
 ### Creating a new table
 

@@ -18,8 +18,10 @@
     "e2e": "bash scripts/ci.sh",
     "e2e:smoke": "PLAYWRIGHT_GREP='@smoke' bash scripts/ci.sh",
     "playwright": "playwright test -c apps/tests/playwright.config.ts",
-    "db-reset": "docker compose --env-file .env.dev.local down -v postgres && docker compose --env-file .env.dev.local up --build --force-recreate --abort-on-container-exit db-migrate",
-    "db-migrate": "docker compose --env-file .env.dev.local up --build --force-recreate --abort-on-container-exit db-migrate",
+    "db:reset": "docker compose --env-file .env.dev.local down -v postgres && docker compose --env-file .env.dev.local up --build --force-recreate --abort-on-container-exit db-migrate",
+    "db:migrate": "docker compose --env-file .env.dev.local up --build --force-recreate --abort-on-container-exit db-migrate",
+    "nx:migrate": "bash scripts/nx-migrate.sh",
+    "storybook:migrate": "bash scripts/storybook-migrate.sh",
     "sync": "nx sync && nx run i18n-scripts:sync-up && nx run env-scripts:sync && nx run icons-scripts:sync"
   },
   "private": true,

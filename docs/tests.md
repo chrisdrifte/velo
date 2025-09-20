@@ -30,7 +30,7 @@ npm run e2e
 npm run e2e:smoke
 ```
 
-After running a e2e tests, you may wish to reset the database with `npm run db-reset`.
+After running a e2e tests, you may wish to reset the database with `npm run db:reset`.
 
 ## Writing e2e tests
 
