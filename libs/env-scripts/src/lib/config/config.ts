@@ -21,12 +21,6 @@ const paths = {
   ),
 
   ghWorkflowsDir: path.join(monorepoRoot, '.github', 'workflows'),
-  ghReusableSetupEnv: path.join(
-    monorepoRoot,
-    '.github',
-    'workflows',
-    '_setup-env.yml',
-  ),
 
   cmsEnv: path.join(monorepoRoot, 'apps/cms/vite.env.gen.ts'),
   pimEnv: path.join(monorepoRoot, 'apps/pim/vite.env.gen.ts'),

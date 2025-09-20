@@ -260,7 +260,7 @@ export class Sync {
           const updatedContent = newLines.join('\n');
           await writeFile(filePath, updatedContent);
         }
-      } catch (error) {
+      } catch {
         // Skip files that can't be read (e.g., binary files, permission issues)
         continue;
       }
