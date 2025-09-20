@@ -1,0 +1,54 @@
+name: nx migrate
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+
+concurrency:
+  group: nx-migrate-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  nx-migrate:
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout (full history)
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Read Node version from .nvmrc
+        id: node
+        run: echo "version=$(cat .nvmrc | xargs)" >> $GITHUB_OUTPUT
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ steps.node.outputs.version }}
+
+      - name: Ensure jq is present
+        run: sudo apt-get update && sudo apt-get install -y jq
+
+      - name: Make script executable
+        run: chmod +x scripts/nx-migrate.sh
+
+      - name: Run Nx migration script (CI mode)
+        env:
+          GITHUB_BASE_REF: ${{ github.base_ref }}
+        shell: bash
+        run: |
+          scripts/nx-migrate.sh \
+            --base "${GITHUB_BASE_REF}" \
+            --ci \
+            --reset \
+            --push \
+            --commit-message "chore(nx): apply Nx migration to <detected>"

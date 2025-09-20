@@ -37,6 +37,7 @@ jobs:
         run: npm ci
 
       - name: Assert cms TypeScript libs
+        shell: bash
         run: |
           npx tsc --showConfig -p apps/cms/tsconfig.app.json | jq '.compilerOptions.lib'
 
