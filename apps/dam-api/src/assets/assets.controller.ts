@@ -3,6 +3,7 @@ import {
   Post,
   Get,
   Query,
+  Body,
   UseInterceptors,
   UploadedFile,
   BadRequestException,
@@ -77,7 +78,7 @@ export class AssetsController {
   @UseInterceptors(FileInterceptor('file'))
   async uploadAsset(
     @UploadedFile() file: UploadedFileData | undefined,
-    @Query() createAssetDto: CreateAssetDto,
+    @Body() createAssetDto: CreateAssetDto,
   ): Promise<AssetDto> {
     if (!file) {
       throw new BadRequestException('File is required');

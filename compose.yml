@@ -13,6 +13,7 @@ x-node-base: &node_base
     - node_modules:/workspace/node_modules
     - dist:/workspace/dist
     - nx:/workspace/.nx
+    - dam_uploads:/uploads
   networks: [web, monitoring]
   depends_on:
     volumes_warmup: { condition: service_completed_successfully }
@@ -30,7 +31,7 @@ services:
     command: >
       sh -lc '
         set -e
-        mkdir -p node_modules dist .nx
+        mkdir -p node_modules dist .nx dam_uploads
         if [ -d node_modules ] && [ "$(ls -A node_modules 2>/dev/null)" ]; then
           echo "node_modules present → skipping npm ci";
         else
@@ -38,7 +39,7 @@ services:
           npm ci;
         fi
         # hand ownership back to your dev UID/GID so other services can use it
-        chown -R ${CUSTOM_UID:-1000}:${CUSTOM_GID:-1000} node_modules dist .nx
+        chown -R ${CUSTOM_UID:-1000}:${CUSTOM_GID:-1000} node_modules dist .nx dam_uploads
       '
     restart: "no"
     volumes:
@@ -46,6 +47,7 @@ services:
       - node_modules:/workspace/node_modules
       - dist:/workspace/dist
       - nx:/workspace/.nx
+      - dam_uploads:/workspace/dam_uploads
     profiles: ["dev"]
 
   traefik:
@@ -532,13 +534,7 @@ services:
       INSPECT: "true"
       INSPECT_PORT: "9229"
     command: ["start"]
-    ports: ["9004:9229"]    
-    volumes:    
-      - .:/workspace:cached
-      - node_modules:/workspace/node_modules
-      - dist:/workspace/dist
-      - nx:/workspace/.nx
-      - dam_uploads:/uploads 
+    ports: ["9004:9229"]
     labels:
       - traefik.enable=true
       - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
