@@ -37,7 +37,7 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version-file: '.nvmrc'
-          cache: npm
+          cache: 'npm'
           cache-dependency-path: '**/package-lock.json'
 
       - name: Retrieve environment artifacts
@@ -71,7 +71,8 @@ jobs:
             BASE_SHA="${{ github.event.before }}"
             HEAD_SHA="${{ github.sha }}"
           fi
-          APPS=$(npx nx show projects --affected --withTarget=build --type=app --base="$BASE_SHA" --head="$HEAD_SHA" --sep=, 2>/dev/null || true)
+          APPS=$(npx nx show projects --affected --withTarget=build \
+            --type=app --base="$BASE_SHA" --head="$HEAD_SHA" --sep=, 2>/dev/null || true)
           APPS="${APPS#,}"; APPS="${APPS%,}"
           COUNT=$([ -n "$APPS" ] && awk -F, '{print NF}' <<<"$APPS" || echo 0)
           echo "apps=$APPS"   >> "$GITHUB_OUTPUT"
