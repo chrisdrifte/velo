@@ -1,7 +1,7 @@
 import { viteEnv } from '@velo/env';
 
 export const upload = async function (formData: FormData) {
-  const rootUrl = viteEnv({ resolve: 'DAM_API_URL_PUBLIC' });
+  const rootUrl = viteEnv({ resolve: 'DAM_API_URL' });
   const endpoint = new URL('/assets', rootUrl).toString();
 
   const response = await fetch(endpoint, {

@@ -13,13 +13,15 @@ A production-ready Digital Asset Management system for the Velo platform, provid
 ### URL Structure
 
 Assets are served using a predictable URL structure:
+
 ```
-http://dam.example.com/{groupId}/{language}@{size}.{extension}
+http://example.com/{groupId}/{language}@{size}.{extension}
 ```
 
 Example:
+
 ```
-http://dam.example.com/6d7b8d51-2e9e-4e9f-9d3f-1c1d9db5a9a7/en@original.jpg
+http://example.com/6d7b8d51-2e9e-4e9f-9d3f-1c1d9db5a9a7/en@original.jpg
 ```
 
 ## API Usage
@@ -34,6 +36,7 @@ curl -X POST http://dam-api.velo.localhost/assets \
 ```
 
 Response:
+
 ```json
 {
   "id": "0f9f2b3c-2b36-4a27-8a09-8fcb1b2b2d03",
@@ -50,10 +53,3 @@ Response:
   "createdAt": "2025-09-10T12:34:56.000Z"
 }
 ```
-
-
-
-
-
-
-

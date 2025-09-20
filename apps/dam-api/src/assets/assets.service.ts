@@ -29,9 +29,9 @@ export class AssetsService {
   private readonly maxUploadBytes: number;
   private readonly allowedMimeTypes = [
     'image/jpeg',
-    'image/png', 
+    'image/png',
     'image/webp',
-    'image/gif'
+    'image/gif',
   ];
 
   constructor(
@@ -44,7 +44,7 @@ export class AssetsService {
 
   async createAsset(
     createAssetDto: CreateAssetDto,
-    file: UploadedFileData
+    file: UploadedFileData,
   ): Promise<AssetDto> {
     // Validate file
     if (!file) {
@@ -53,13 +53,13 @@ export class AssetsService {
 
     if (!this.allowedMimeTypes.includes(file.mimetype)) {
       throw new BadRequestException(
-        `File type not allowed. Allowed types: ${this.allowedMimeTypes.join(', ')}`
+        `File type not allowed. Allowed types: ${this.allowedMimeTypes.join(', ')}`,
       );
     }
 
     if (file.size > this.maxUploadBytes) {
       throw new BadRequestException(
-        `File too large. Maximum size: ${this.maxUploadBytes} bytes`
+        `File too large. Maximum size: ${this.maxUploadBytes} bytes`,
       );
     }
 
@@ -70,7 +70,12 @@ export class AssetsService {
 
     // Build file path using new structure: {groupId}/{language}@{size}.{extension}
     const size = 'original'; // For now, all uploads are original size
-    const filePath = this.buildFilePath(groupId, createAssetDto.language, size, extension);
+    const filePath = this.buildFilePath(
+      groupId,
+      createAssetDto.language,
+      size,
+      extension,
+    );
     const fullPath = join(this.uploadRoot, filePath);
 
     // Ensure directory exists
@@ -130,18 +135,28 @@ export class AssetsService {
     const [assets, total] = await this.assetsRepository.findAndCount(options);
 
     return {
-      items: assets.map(asset => this.mapToDto(asset)),
+      items: assets.map((asset) => this.mapToDto(asset)),
       total,
       page,
       limit,
     };
   }
 
-  private buildFilePath(groupId: string, language: string, size: string, extension: string): string {
+  private buildFilePath(
+    groupId: string,
+    language: string,
+    size: string,
+    extension: string,
+  ): string {
     return `${groupId}/${language}@${size}.${extension}`;
   }
 
-  private buildPublicUrl(groupId: string, language: string, size: string, extension: string): string {
+  private buildPublicUrl(
+    groupId: string,
+    language: string,
+    size: string,
+    extension: string,
+  ): string {
     const path = this.buildFilePath(groupId, language, size, extension);
     return `${this.publicBaseUrl}/${path}`;
   }
@@ -158,13 +173,16 @@ export class AssetsService {
       extension: asset.extension,
       sizeBytes: asset.sizeBytes,
       urls: {
-        original: this.buildPublicUrl(asset.groupId, asset.language, size, asset.extension),
+        original: this.buildPublicUrl(
+          asset.groupId,
+          asset.language,
+          size,
+          asset.extension,
+        ),
       },
       createdAt: asset.createdAt.toISOString(),
     };
   }
-
-
 
   private getBaseName(filename: string): string {
     const lastDotIndex = filename.lastIndexOf('.');
@@ -173,6 +191,8 @@ export class AssetsService {
 
   private getExtension(filename: string): string {
     const lastDotIndex = filename.lastIndexOf('.');
-    return lastDotIndex === -1 ? '' : filename.substring(lastDotIndex + 1).toLowerCase();
+    return lastDotIndex === -1
+      ? ''
+      : filename.substring(lastDotIndex + 1).toLowerCase();
   }
 }

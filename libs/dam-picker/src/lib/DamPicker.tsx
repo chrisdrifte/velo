@@ -158,9 +158,11 @@ export function DamPicker({ onSelect = noop }: DamPickerProps) {
                   </Text>
                 )}
                 <Flex gap="2" justify="end">
-                  <Button variant="soft" color="gray">
-                    <Dialog.Close>Cancel</Dialog.Close>
-                  </Button>
+                  <Dialog.Close>
+                    <Button variant="soft" color="gray">
+                      Cancel
+                    </Button>
+                  </Dialog.Close>
 
                   <Button type="submit" disabled={uploadMutation.isPending}>
                     {uploadMutation.isPending ? 'Uploading…' : 'Upload'}
