@@ -4,13 +4,12 @@
 
 Most dependencies can be upgraded by merging dependabot releases.
 
-However, some migrations may require user intervention. If so, the following scripts can be run manually:
+If manual intervention is needed, the following scripts can be run locally:
 
-| Dep                     | Command                                                                   |
-| ----------------------- | ------------------------------------------------------------------------- |
-| nx                      | `npx nx migrate latest`                                                   |
-| internal-ui storybook   | `npx storybook@latest upgrade --config-dir=libs/internal-ui/.storybook`   |
-| storefront-ui storybook | `npx storybook@latest upgrade --config-dir=libs/storefront-ui/.storybook` |
+| Dep       | Command                |
+| --------- | ---------------------- |
+| nx        | `npm run nx:migrate`   |
+| storybook | `npm run nx:storybook` |
 
 ## Adding deps
 
@@ -26,6 +25,12 @@ npm run dev
 
 # update packages inside the prod containers
 npm start -- --build
+```
+
+If you face issues with node_modules, you can delete the volume and rebuild
+
+```sh
+docker volume rm velo_node_modules
 ```
 
 ## Database migrations
