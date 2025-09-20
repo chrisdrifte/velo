@@ -5,26 +5,8 @@ import { toDevInternalUrl } from '../helpers/toDevInternalUrl.js';
 import { writeFile, fileExists, readDir } from '@velo/fs-helpers';
 import { z } from 'zod';
 
-async function fileExistsAsync(p: string): Promise<boolean> {
-  try {
-    await fs.access(p);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 async function readFileAsync(filePath: string): Promise<string> {
   return await fs.readFile(filePath, 'utf8');
-}
-
-async function directoryExistsAsync(dirPath: string): Promise<boolean> {
-  try {
-    await fs.access(dirPath);
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 /**
@@ -166,7 +148,7 @@ export class Sync {
 
   /** Write .env.production.local from defaults + empty for optionals (so we can preserve existing). */
   public async writeProdEnv(): Promise<void> {
-    const exists = await fileExistsAsync(config.paths.envProdLocal);
+    const exists = fileExists(config.paths.envProdLocal);
     if (exists) {
       // File already exists — do not overwrite so local edits stick.
       return;
@@ -220,7 +202,7 @@ export class Sync {
     const schemaKeys = getSchemaKeys();
     const newStepContent = renderInlineEnvStep(schemaKeys);
 
-    const dirExists = await directoryExistsAsync(config.paths.ghWorkflowsDir);
+    const dirExists = fileExists(config.paths.ghWorkflowsDir);
     if (!dirExists) {
       // Workflows directory doesn't exist, skip workflow file updates
       console.warn(
