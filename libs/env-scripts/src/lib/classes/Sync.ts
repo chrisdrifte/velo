@@ -1,14 +1,26 @@
 import { config } from '../config/config.js';
 import { envSchema } from '@velo/env';
 import fs from 'node:fs/promises';
-import path from 'node:path';
 import { toDevInternalUrl } from '../helpers/toDevInternalUrl.js';
-import { writeFile } from '@velo/fs-helpers';
+import { writeFile, fileExists, readDir } from '@velo/fs-helpers';
 import { z } from 'zod';
 
-async function fileExists(p: string): Promise<boolean> {
+async function fileExistsAsync(p: string): Promise<boolean> {
   try {
     await fs.access(p);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function readFileAsync(filePath: string): Promise<string> {
+  return await fs.readFile(filePath, 'utf8');
+}
+
+async function directoryExistsAsync(dirPath: string): Promise<boolean> {
+  try {
+    await fs.access(dirPath);
     return true;
   } catch {
     return false;
@@ -35,7 +47,7 @@ function toEnvString(value: unknown): string {
  */
 async function readEnvFile(filePath: string): Promise<Map<string, string>> {
   try {
-    const content = await fs.readFile(filePath, 'utf8');
+    const content = await readFileAsync(filePath);
     const map = new Map<string, string>();
     for (const rawLine of content.split(/\r?\n/)) {
       const line = rawLine.trim();
@@ -154,7 +166,7 @@ export class Sync {
 
   /** Write .env.production.local from defaults + empty for optionals (so we can preserve existing). */
   public async writeProdEnv(): Promise<void> {
-    const exists = await fileExists(config.paths.envProdLocal);
+    const exists = await fileExistsAsync(config.paths.envProdLocal);
     if (exists) {
       // File already exists — do not overwrite so local edits stick.
       return;
@@ -199,7 +211,6 @@ export class Sync {
   public async writeProcessDts(): Promise<void> {
     const schemaKeys = getSchemaKeys();
     const defaults = await this.getSchemaDefaults();
-    await fs.mkdir(config.paths.envTypesDir, { recursive: true });
     const dts = renderProcessDts(schemaKeys, defaults);
     await writeFile(config.paths.envTypesProcessDts, dts);
   }
@@ -209,9 +220,8 @@ export class Sync {
     const schemaKeys = getSchemaKeys();
     const newStepContent = renderInlineEnvStep(schemaKeys);
 
-    try {
-      await fs.access(config.paths.ghWorkflowsDir);
-    } catch {
+    const dirExists = await directoryExistsAsync(config.paths.ghWorkflowsDir);
+    if (!dirExists) {
       // Workflows directory doesn't exist, skip workflow file updates
       console.warn(
         `Cannot sync non existant directory "${config.paths.ghWorkflowsDir}"`,
@@ -220,15 +230,20 @@ export class Sync {
     }
 
     // Find all workflow files that contain the generated marker
-    const workflowFiles = await fs.readdir(config.paths.ghWorkflowsDir);
-    const ymlFiles = workflowFiles.filter(
-      (f) => f.endsWith('.yml') || f.endsWith('.yaml'),
-    );
+    let workflowFilePaths: string[];
+    try {
+      workflowFilePaths = await readDir(config.paths.ghWorkflowsDir);
+    } catch {
+      // Cannot read workflows directory, skip workflow file updates
+      return;
+    }
+    
+    const ymlFilePaths = workflowFilePaths
+      .filter((fullPath) => fullPath.endsWith('.yml') || fullPath.endsWith('.yaml'));
 
-    for (const file of ymlFiles) {
-      const filePath = path.join(config.paths.ghWorkflowsDir, file);
+    for (const filePath of ymlFilePaths) {
       try {
-        const content = await fs.readFile(filePath, 'utf8');
+        const content = await readFileAsync(filePath);
 
         // Look for the generated marker pattern
         const startMarker =
@@ -317,7 +332,6 @@ export class Sync {
       ``,
     ].join('\n');
 
-    await fs.mkdir(config.paths.envTypesDir, { recursive: true });
     await writeFile(config.paths.cmsEnv, ts);
     await writeFile(config.paths.pimEnv, ts);
     await writeFile(config.paths.storefrontEnv, ts);
