@@ -508,12 +508,12 @@ services:
   dam:
     image: nginx:1.29-alpine
     volumes:
-      - dam_uploads:/usr/share/nginx/html/uploads
+      - dam_uploads:/usr/share/nginx/html
       - ./apps/dam/nginx.conf:/etc/nginx/conf.d/default.conf:ro
     labels:
       - traefik.enable=true
       - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
-      - traefik.http.routers.dam-api-dev.rule=Host(`${DAM_HOST}`)
+      - traefik.http.routers.dam.rule=Host(`${DAM_HOST}`)
       - traefik.http.services.dam.loadbalancer.server.port=80
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost/ || exit 1"]
@@ -563,6 +563,7 @@ services:
       postgres: { condition: service_healthy }
       rabbitmq: { condition: service_healthy }
       db-migrate: { condition: service_completed_successfully }
+      dam: { condition: service_healthy }
     volumes:    
       - .:/workspace:cached
       - node_modules:/workspace/node_modules
