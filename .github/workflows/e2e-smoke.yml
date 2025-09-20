@@ -61,6 +61,7 @@ jobs:
           mv dotenv.env .env
 
       - name: Satisfy service env_file paths
+        shell: bash
         run: |
           cp .env .env.dev.local
           cp .env .env.production.local

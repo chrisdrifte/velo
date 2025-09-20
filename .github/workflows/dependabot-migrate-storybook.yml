@@ -7,6 +7,10 @@ on:
       - 'package.json'
       - 'package-lock.json'
 
+concurrency:
+  group: storybook-migrate-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
   pull-requests: write
@@ -18,7 +22,7 @@ jobs:
 
     steps:
       - name: Checkout (full history)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
@@ -27,7 +31,7 @@ jobs:
         run: echo "version=$(cat .nvmrc | xargs)" >> $GITHUB_OUTPUT
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: ${{ steps.node.outputs.version }}
 
@@ -40,6 +44,7 @@ jobs:
       - name: Run Storybook migration script (CI mode)
         env:
           GITHUB_BASE_REF: ${{ github.base_ref }}
+        shell: bash
         run: |
           scripts/storybook-migrate.sh \
             --base "${GITHUB_BASE_REF}" \
