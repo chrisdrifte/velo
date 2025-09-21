@@ -6,6 +6,12 @@ type HashInputs = {
   routes: unknown[];
 };
 
+type MenuHashInputs = {
+  slug: string;
+  name: string;
+  items: unknown[];
+};
+
 export async function verifyContentHash(
   inputs: HashInputs,
   expectedHex: string
@@ -14,6 +20,19 @@ export async function verifyContentHash(
     name: inputs.name,
     data: inputs.data,
     routes: inputs.routes,
+  });
+  const actual = await sha256Hex(canonical);
+  return actual === expectedHex;
+}
+
+export async function verifyMenuContentHash(
+  inputs: MenuHashInputs,
+  expectedHex: string
+): Promise<boolean> {
+  const canonical = stableStringify({
+    slug: inputs.slug,
+    name: inputs.name,
+    items: inputs.items,
   });
   const actual = await sha256Hex(canonical);
   return actual === expectedHex;

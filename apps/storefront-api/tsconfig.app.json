@@ -17,6 +17,9 @@
       "path": "../../libs/test-helpers/tsconfig.lib.json"
     },
     {
+      "path": "../../libs/cms-events/tsconfig.lib.json"
+    },
+    {
       "path": "../../libs/env/tsconfig.lib.json"
     }
   ]
