@@ -4,6 +4,7 @@ import { Module } from '@nestjs/common';
 import { PageRoutesModule } from '../page-routes/page-routes.module';
 import { PagesModule } from '../pages/pages.module';
 import { RedirectsModule } from '../redirects/redirects.module';
+import { MenusModule } from '../menus/menus.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { nodeEnv } from '@velo/env';
 
@@ -22,6 +23,7 @@ import { nodeEnv } from '@velo/env';
     PagesModule,
     PageRoutesModule,
     RedirectsModule,
+    MenusModule,
   ],
   controllers: [AppController],
   providers: [AppService],
