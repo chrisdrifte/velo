@@ -129,7 +129,6 @@ jobs:
           printf '%s\n' "DAM_API_URL_PUBLIC=${{ vars.DAM_API_URL_PUBLIC }}" >> "$envfile"
           printf '%s\n' "DAM_API_URL_INTERNAL=${{ vars.DAM_API_URL_INTERNAL }}" >> "$envfile"
           printf '%s\n' "NO_WATCH_DAM_API=${{ vars.NO_WATCH_DAM_API }}" >> "$envfile"
-          printf '%s\n' "DAM_UPLOAD_ROOT=${{ vars.DAM_UPLOAD_ROOT }}" >> "$envfile"
           printf '%s\n' "DAM_MAX_UPLOAD_BYTES=${{ vars.DAM_MAX_UPLOAD_BYTES }}" >> "$envfile"
           # sanity check
           test -s "$envfile" || { echo "::error ::Generated .env is empty"; exit 1; }

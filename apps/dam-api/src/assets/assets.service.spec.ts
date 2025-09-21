@@ -1,14 +1,13 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { Repository } from 'typeorm';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { AssetsService } from './assets.service';
 import { Asset } from './asset.entity';
+import { AssetsService } from './assets.service';
+import { Repository } from 'typeorm';
 
 // Mock the environment
 vi.mock('@velo/env', () => ({
   nodeEnv: vi.fn((key: string) => {
     const defaults: Record<string, string> = {
-      DAM_UPLOAD_ROOT: '/uploads',
       DAM_URL_PUBLIC: 'http://dam.velo.localhost',
       DAM_MAX_UPLOAD_BYTES: '26214400',
     };
@@ -41,9 +40,9 @@ describe(AssetsService.name, () => {
   describe('createAsset', () => {
     it('should throw error if file is missing', async () => {
       const createAssetDto = { language: 'en' };
-      
+
       await expect(
-        service.createAsset(createAssetDto, undefined as any)
+        service.createAsset(createAssetDto, undefined as any),
       ).rejects.toThrow('File is required');
     });
 
@@ -56,9 +55,9 @@ describe(AssetsService.name, () => {
         buffer: Buffer.from('test'),
       } as any;
 
-      await expect(
-        service.createAsset(createAssetDto, file)
-      ).rejects.toThrow('File type not allowed');
+      await expect(service.createAsset(createAssetDto, file)).rejects.toThrow(
+        'File type not allowed',
+      );
     });
 
     it('should throw error for file too large', async () => {
@@ -70,9 +69,9 @@ describe(AssetsService.name, () => {
         buffer: Buffer.from('test'),
       } as any;
 
-      await expect(
-        service.createAsset(createAssetDto, file)
-      ).rejects.toThrow('File too large');
+      await expect(service.createAsset(createAssetDto, file)).rejects.toThrow(
+        'File too large',
+      );
     });
   });
 

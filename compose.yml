@@ -13,7 +13,7 @@ x-node-base: &node_base
     - node_modules:/workspace/node_modules
     - dist:/workspace/dist
     - nx:/workspace/.nx
-    - dam_uploads:/uploads
+    - dam_uploads:/workspace/dam_uploads
   networks: [web, monitoring]
   depends_on:
     warmup: { condition: service_completed_successfully }
@@ -569,7 +569,7 @@ services:
       - node_modules:/workspace/node_modules
       - dist:/workspace/dist
       - nx:/workspace/.nx
-      - dam_uploads:/uploads 
+      - dam_uploads:/workspace/dam_uploads 
     labels:
       - traefik.enable=true
       - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web

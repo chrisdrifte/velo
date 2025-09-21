@@ -24,7 +24,6 @@ interface UploadedFileData {
 
 @Injectable()
 export class AssetsService {
-  private readonly uploadRoot: string;
   private readonly publicBaseUrl: string;
   private readonly maxUploadBytes: number;
   private readonly allowedMimeTypes = [
@@ -37,7 +36,6 @@ export class AssetsService {
   constructor(
     @InjectRepository(Asset) private assetsRepository: Repository<Asset>,
   ) {
-    this.uploadRoot = String(nodeEnv('DAM_UPLOAD_ROOT'));
     this.publicBaseUrl = String(nodeEnv('DAM_URL_PUBLIC'));
     this.maxUploadBytes = Number(nodeEnv('DAM_MAX_UPLOAD_BYTES'));
   }
@@ -76,7 +74,7 @@ export class AssetsService {
       size,
       extension,
     );
-    const fullPath = join(this.uploadRoot, filePath);
+    const fullPath = join('./dam_uploads', filePath);
 
     // Ensure directory exists
     await fs.mkdir(dirname(fullPath), { recursive: true });

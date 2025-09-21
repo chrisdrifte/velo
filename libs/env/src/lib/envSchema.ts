@@ -122,6 +122,5 @@ export const envSchema = z.object({
   DAM_API_URL_PUBLIC: z.url().default('http://dam-api.velo.localhost'),
   DAM_API_URL_INTERNAL: z.url().default('http://dam-api:3009'),
   NO_WATCH_DAM_API: z.coerce.boolean().optional(),
-  DAM_UPLOAD_ROOT: z.string().default('/uploads'),
   DAM_MAX_UPLOAD_BYTES: z.number().default(26214400),
 });

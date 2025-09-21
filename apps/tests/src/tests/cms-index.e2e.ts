@@ -245,7 +245,7 @@ cmsTest('@smoke @cms ‣ unlink redirect dialog', async ({ api, homeScreen }) =>
   await homeScreen.waitForText(cmsPage.name);
 });
 
-cmsTest('@smoke @cms ‣ upload image @current', async ({ homeScreen }) => {
+cmsTest('@smoke @cms ‣ upload image', async ({ homeScreen }) => {
   const imageAsset = imageBuilder();
 
   await homeScreen.open();

@@ -81,7 +81,6 @@ declare namespace NodeJS {
     DAM_API_URL_PUBLIC: string;
     DAM_API_URL_INTERNAL: string;
     NO_WATCH_DAM_API?: string;
-    DAM_UPLOAD_ROOT: string;
     DAM_MAX_UPLOAD_BYTES: string;
   }
 }
