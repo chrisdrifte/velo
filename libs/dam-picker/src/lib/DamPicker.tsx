@@ -4,7 +4,6 @@ import { FormProvider, useForm } from 'react-hook-form';
 import { useEffect, useRef, useState } from 'react';
 
 import { AssetData } from './AssetData';
-import { DamPickerProps } from './DamPickerProps';
 import { noop } from '@velo/helpers';
 import { useListAssetsQuery } from '../api/handlers/listAssets/useListAssetsQuery';
 import { useQueryClient } from '@tanstack/react-query';
@@ -12,7 +11,7 @@ import { useUploadAssetMutation } from '../api/handlers/uploadAsset/useUploadAss
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 12;
 
 const uploadFormSchema = z.object({
   language: z.string().min(1, 'Language is required'),
@@ -20,7 +19,15 @@ const uploadFormSchema = z.object({
 
 type UploadFormData = z.infer<typeof uploadFormSchema>;
 
-export function DamPicker({ onSelect = noop }: DamPickerProps) {
+export interface DamPickerProps {
+  isSubmittable?: boolean;
+  onSubmit?: (asset: AssetData) => void;
+}
+
+export function DamPicker({
+  isSubmittable: isSelectable = false,
+  onSubmit: onSelect = noop,
+}: DamPickerProps) {
   const { addToast } = useAdminToast();
 
   const [selectedAsset, setSelectedAsset] = useState<AssetData | null>(null);
@@ -126,7 +133,7 @@ export function DamPicker({ onSelect = noop }: DamPickerProps) {
           <Button onClick={handleUploadNew}>Upload New Asset</Button>
           {selectedAsset && (
             <Button onClick={handleUploadTranslation} variant="outline">
-              Upload Translation
+              Upload Translated Asset
             </Button>
           )}
         </Flex>
@@ -142,7 +149,7 @@ export function DamPicker({ onSelect = noop }: DamPickerProps) {
         <Dialog.Content>
           <Dialog.Title>
             {isUploadTranslationMode
-              ? 'Upload Translation'
+              ? 'Upload Translated Asset'
               : 'Upload New Asset'}
           </Dialog.Title>
           <FormProvider {...form}>
@@ -211,12 +218,13 @@ export function DamPicker({ onSelect = noop }: DamPickerProps) {
                       ? '2px solid blue'
                       : '1px solid #ccc',
                 }}
+                role="button"
                 onClick={() => handleAssetClick(asset)}
               >
                 <Box p="2">
                   <img
                     src={asset.urls.original}
-                    alt={asset.originalName || 'Asset'}
+                    alt={asset.name || 'Asset'}
                     loading="lazy"
                     style={{
                       width: '100%',
@@ -233,7 +241,7 @@ export function DamPicker({ onSelect = noop }: DamPickerProps) {
                       wordBreak: 'break-word',
                     }}
                   >
-                    {asset.originalName}
+                    {asset.name}
                   </Text>
                 </Box>
               </Card>
@@ -264,7 +272,7 @@ export function DamPicker({ onSelect = noop }: DamPickerProps) {
             </Flex>
           )}
 
-          {selectedAsset && (
+          {isSelectable && selectedAsset && (
             <Box
               mt="4"
               p="3"

@@ -192,8 +192,26 @@ export class CmsHomeScreen {
     await btn.click();
   }
 
-  async waitForUploadAssetDialog() {
+  async clickAssetButtonFor(name: string) {
+    await this.waitForText('Assets');
+    const btn = this.page.getByRole('button', { name });
+    await btn.click();
+  }
+
+  async clickUploadTranslatedAssetButton() {
+    await this.waitForText('Assets');
+    const btn = this.page.getByRole('button', {
+      name: 'Upload Translated Asset',
+    });
+    await btn.click();
+  }
+
+  async waitForUploadNewAssetDialog() {
     await this.waitForText('Upload New Asset');
+  }
+
+  async waitForUploadTranslatedAssetDialog() {
+    await this.waitForText('Upload Translated Asset');
   }
 
   async updateFileField(filePayload: {

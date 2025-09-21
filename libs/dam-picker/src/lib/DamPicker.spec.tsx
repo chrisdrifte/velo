@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
-import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
 
 import { DamPicker } from './DamPicker';
 
@@ -25,19 +25,18 @@ vi.mock('../api/handlers/uploadAsset/useUploadAssetMutation', () => ({
   })),
 }));
 
-const createQueryClient = () => new QueryClient({
-  defaultOptions: {
-    queries: { retry: false },
-    mutations: { retry: false },
-  },
-});
+const createQueryClient = () =>
+  new QueryClient({
+    defaultOptions: {
+      queries: { retry: false },
+      mutations: { retry: false },
+    },
+  });
 
 const renderWithQueryClient = (component: React.ReactElement) => {
   const queryClient = createQueryClient();
   return render(
-    <QueryClientProvider client={queryClient}>
-      {component}
-    </QueryClientProvider>
+    <QueryClientProvider client={queryClient}>{component}</QueryClientProvider>,
   );
 };
 
@@ -49,17 +48,17 @@ describe('DamPicker', () => {
   });
 
   it('should render successfully', () => {
-    renderWithQueryClient(<DamPicker onSelect={mockOnSelect} />);
+    renderWithQueryClient(<DamPicker onSubmit={mockOnSelect} />);
     expect(screen.getByText('Select Asset')).toBeDefined();
   });
 
   it('should show upload button', () => {
-    renderWithQueryClient(<DamPicker onSelect={mockOnSelect} />);
+    renderWithQueryClient(<DamPicker onSubmit={mockOnSelect} />);
     expect(screen.getByText('Upload New Asset')).toBeDefined();
   });
 
   it('should show search input', () => {
-    renderWithQueryClient(<DamPicker onSelect={mockOnSelect} />);
+    renderWithQueryClient(<DamPicker onSubmit={mockOnSelect} />);
     expect(screen.getByPlaceholderText('Search assets...')).toBeDefined();
   });
 });

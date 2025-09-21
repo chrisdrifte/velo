@@ -251,7 +251,7 @@ cmsTest('@smoke @cms ‣ upload image @current', async ({ homeScreen }) => {
   await homeScreen.open();
   await homeScreen.clickUploadNewAssetButton();
 
-  await homeScreen.waitForUploadAssetDialog();
+  await homeScreen.waitForUploadNewAssetDialog();
   await homeScreen.updateLanguageField(imageAsset.language);
   await homeScreen.updateFileField(imageAsset.file);
   await homeScreen.clickUploadButtonFor('Upload New Asset');
@@ -260,5 +260,35 @@ cmsTest('@smoke @cms ‣ upload image @current', async ({ homeScreen }) => {
   await homeScreen.waitForText('Asset uploaded successfully');
 
   // Expect the new asset’s filename to appear in the asset list
-  await homeScreen.waitForText(imageAsset.file.name);
+  const originalName = imageAsset.file.name;
+  const name = originalName.replace(/\.([a-z0-9]+)$/, '');
+
+  await homeScreen.waitForText(name);
 });
+
+cmsTest(
+  '@smoke @cms ‣ upload image translation',
+  async ({ damApi, homeScreen }) => {
+    const imageEnAsset = imageBuilder({ language: 'en' });
+    const imageEsAsset = imageBuilder({ language: 'es' });
+
+    const createdImage = await damApi.createImage(imageEnAsset);
+
+    await homeScreen.open();
+
+    // included in list of assets
+    await homeScreen.clickAssetButtonFor(createdImage.name);
+    await homeScreen.clickUploadTranslatedAssetButton();
+
+    await homeScreen.waitForUploadTranslatedAssetDialog();
+    await homeScreen.updateLanguageField(imageEsAsset.language);
+    await homeScreen.updateFileField(imageEsAsset.file);
+    await homeScreen.clickUploadButtonFor('Upload Translated Asset');
+
+    // Expect a success toast to appear
+    await homeScreen.waitForText('Asset uploaded successfully');
+
+    // Expect the new asset’s filename to appear in the asset list
+    await homeScreen.waitForText(createdImage.name);
+  },
+);

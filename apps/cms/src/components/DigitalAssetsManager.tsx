@@ -14,9 +14,9 @@ export function DigitalAssetsManager() {
         </TableTitle>
       </Flex>
 
-      <Box py="4">
+      <Box py="4" px="2">
         <DamPicker
-          onSelect={function (asset: AssetData): void {
+          onSubmit={function (asset: AssetData): void {
             console.log(asset);
           }}
         />
