@@ -1,9 +1,9 @@
 import { Box, Button, Card, Dialog, Flex, Grid, Text } from '@radix-ui/themes';
+import { ControlledSelectLanguage, useAdminToast } from '@velo/internal-ui';
 import { FormProvider, useForm } from 'react-hook-form';
 import { useEffect, useRef, useState } from 'react';
 
 import { AssetData } from './AssetData';
-import { ControlledSelectLanguage } from '@velo/internal-ui';
 import { DamPickerProps } from './DamPickerProps';
 import { noop } from '@velo/helpers';
 import { useListAssetsQuery } from '../api/handlers/listAssets/useListAssetsQuery';
@@ -21,6 +21,8 @@ const uploadFormSchema = z.object({
 type UploadFormData = z.infer<typeof uploadFormSchema>;
 
 export function DamPicker({ onSelect = noop }: DamPickerProps) {
+  const { addToast } = useAdminToast();
+
   const [selectedAsset, setSelectedAsset] = useState<AssetData | null>(null);
   const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false);
   const [isUploadTranslationMode, setIsUploadTranslationMode] = useState(false);
@@ -63,6 +65,7 @@ export function DamPicker({ onSelect = noop }: DamPickerProps) {
 
     uploadMutation.mutate(uploadParams, {
       onSuccess: () => {
+        addToast({ variant: 'success', title: 'Asset uploaded successfully' });
         queryClient.invalidateQueries({ queryKey: ['assets'] });
         resetUploadDialog();
       },

@@ -185,4 +185,29 @@ export class CmsHomeScreen {
     const btn = await getAssociatedButton(this.page, 'Delete', dialogTitle);
     await btn.click();
   }
+
+  async clickUploadNewAssetButton() {
+    await this.waitForText('Assets');
+    const btn = this.page.getByRole('button', { name: 'Upload New Asset' });
+    await btn.click();
+  }
+
+  async waitForUploadAssetDialog() {
+    await this.waitForText('Upload New Asset');
+  }
+
+  async updateFileField(filePayload: {
+    name: string;
+    mimeType: string;
+    buffer: Buffer;
+  }) {
+    const fileInput = this.page.locator('input[type="file"]');
+    await fileInput.setInputFiles(filePayload);
+  }
+
+  async clickUploadButtonFor(dialogTitle: string) {
+    await this.waitForText('Pages');
+    const btn = await getAssociatedButton(this.page, 'Upload', dialogTitle);
+    await btn.click();
+  }
 }

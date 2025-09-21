@@ -3,6 +3,7 @@ import { cmsTest, expect } from '../fixtures/cmsTest';
 import { cmsPageBuilder } from '../data/builders/cmsPageBuilder';
 import { cmsPageRouteBuilder } from '../data/builders/cmsPageRouteBuilder';
 import { cmsRedirectBuilder } from '../data/builders/cmsRedirectBuilder';
+import { imageBuilder } from '../data/builders/imageBuilder';
 
 cmsTest('@smoke @cms ‣ create page dialog', async ({ homeScreen }) => {
   const cmsPage = cmsPageBuilder();
@@ -242,4 +243,22 @@ cmsTest('@smoke @cms ‣ unlink redirect dialog', async ({ api, homeScreen }) =>
   await homeScreen.waitForText(cmsRedirect.language);
   await homeScreen.waitForText(cmsRedirect.path);
   await homeScreen.waitForText(cmsPage.name);
+});
+
+cmsTest('@smoke @cms ‣ upload image @current', async ({ homeScreen }) => {
+  const imageAsset = imageBuilder();
+
+  await homeScreen.open();
+  await homeScreen.clickUploadNewAssetButton();
+
+  await homeScreen.waitForUploadAssetDialog();
+  await homeScreen.updateLanguageField(imageAsset.language);
+  await homeScreen.updateFileField(imageAsset.file);
+  await homeScreen.clickUploadButtonFor('Upload New Asset');
+
+  // Expect a success toast to appear
+  await homeScreen.waitForText('Asset uploaded successfully');
+
+  // Expect the new asset’s filename to appear in the asset list
+  await homeScreen.waitForText(imageAsset.file.name);
 });
