@@ -37,7 +37,7 @@ cmsTest(
 
     await homeScreen.waitForCreatePageRouteDialog();
     await homeScreen.updateLanguageField(cmsPageRoute.language);
-    await homeScreen.updateFromField(cmsPageRoute.path);
+    await homeScreen.updatePathField(cmsPageRoute.path);
     await homeScreen.updatePageField(cmsPage.name);
     await homeScreen.clickSaveButtonFor('Create Page Route');
 
