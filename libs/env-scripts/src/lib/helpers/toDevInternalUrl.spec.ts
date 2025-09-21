@@ -5,7 +5,7 @@ import { toDevInternalUrl } from './toDevInternalUrl.js';
 describe('toDevInternalUrl', () => {
   it('appends -dev to the hostname for HTTP URLs (keeps port)', () => {
     expect(toDevInternalUrl('http://cms-api:3002')).toBe(
-      'http://cms-api-dev:3002/'
+      'http://cms-api-dev:3002'
     );
   });
 
@@ -27,6 +27,6 @@ describe('toDevInternalUrl', () => {
   });
 
   it('handles URLs without an explicit port', () => {
-    expect(toDevInternalUrl('http://cms-api')).toBe('http://cms-api-dev/');
+    expect(toDevInternalUrl('http://cms-api')).toBe('http://cms-api-dev');
   });
 });

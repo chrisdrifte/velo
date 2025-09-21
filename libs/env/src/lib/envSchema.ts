@@ -106,4 +106,21 @@ export const envSchema = z.object({
   STOREFRONT_WORKER: z.string().default('storefront-worker'),
   STOREFRONT_WORKER_PORT: z.number().default(3007),
   NO_WATCH_STOREFRONT_WORKER: z.coerce.boolean().optional(),
+
+  // DAM
+  DAM: z.string().default('dam'),
+  DAM_HOST: z.string().default('dam.velo.localhost'),
+  DAM_PORT: z.number().default(3008),
+  DAM_URL_PUBLIC: z.url().default('http://dam.velo.localhost'),
+  DAM_URL_INTERNAL: z.url().default('http://dam:3008'),
+  NO_WATCH_DAM: z.coerce.boolean().optional(),
+
+  // DAM API
+  DAM_API: z.string().default('dam-api'),
+  DAM_API_HOST: z.string().default('dam-api.velo.localhost'),
+  DAM_API_PORT: z.number().default(3009),
+  DAM_API_URL_PUBLIC: z.url().default('http://dam-api.velo.localhost'),
+  DAM_API_URL_INTERNAL: z.url().default('http://dam-api:3009'),
+  NO_WATCH_DAM_API: z.coerce.boolean().optional(),
+  DAM_MAX_UPLOAD_BYTES: z.number().default(26214400),
 });

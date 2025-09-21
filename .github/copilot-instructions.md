@@ -62,6 +62,39 @@ nx show project <project> --json
 - Husky then runs `nx affected` for `lint`, `typecheck`, and `test`.
 - CI mirrors this flow, so **`npm run test:sync` and `npm run qa` must pass** locally.
 
+## Codebase Patterns & Consistency
+
+### Query Keys (TanStack Query)
+- **Follow CMS patterns**: Base keys should only contain entity-specific params
+- Example: `pageKey({ pageId })` not `pageKey({ pageId, page, limit })`
+- List-specific params (q, page, limit) should be added at query options level: `[...pageKey(params), 'list', listParams]`
+- Mutation keys should use base key pattern: `[...pageKey(), 'action']`
+
+### API Structure
+- **Always use "example.com"** in API documentation examples
+- **Follow consistent naming**: Use same decorators across API modules (extract to shared libs)
+- **Avoid "any" types**: Define proper interfaces for all data structures
+- **Database timestamps**: Let PostgreSQL handle with DEFAULT NOW(), don't set manually in services
+
+### React Components & Libraries
+- **Non-buildable libs**: Component libraries should NOT be buildable (follow internal-ui pattern)
+- **One export per file**: File name must match export name (e.g., `AssetData.ts` exports `AssetData`)
+- **Use established tech stack**: Radix UI, TanStack Query, React Hook Form, Zod validation
+- **Import from shared helpers**: Use noop, replaceTemplateParams from @velo/helpers
+- **Controlled components**: Use ControlledSelectLanguage, ControlledTextField from internal-ui
+
+### Docker & Infrastructure
+- **Healthcheck consistency**: Match patterns by service type
+  - Nginx services: `["CMD-SHELL", "curl -fsS http://localhost/ || exit 1"]`
+  - Node APIs: `["CMD-SHELL", "curl -fsS http://localhost:${PORT}/ || exit 1"]`
+  - Don't use wget unless required (inconsistent with other services)
+
+### Documentation
+- **No redundancy**: Don't repeat setup/testing info already in main docs
+- **Focus on specifics**: Document only component-specific features and usage
+- **No acronym explanations**: DAM not "Digital Asset Management (DAM)"
+- **Update sidebar**: Always update `docs/_sidebar.md` when adding new documentation
+
 ## Unit Testing Rules
 
 - **Unit tests should never rely on generated files** - Mock dependencies and test logic directly

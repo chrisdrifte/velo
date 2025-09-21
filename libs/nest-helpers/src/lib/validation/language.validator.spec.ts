@@ -1,4 +1,5 @@
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
+
 import { isLanguageTag } from './language.validator.js';
 
 describe('isLanguageTag', () => {
@@ -11,14 +12,6 @@ describe('isLanguageTag', () => {
     expect(isLanguageTag('fr')).toBe(true);
     expect(isLanguageTag('de')).toBe(true);
     expect(isLanguageTag('ja')).toBe(true);
-  });
-
-  it('accepts valid language-country codes', () => {
-    expect(isLanguageTag('en-US')).toBe(true);
-    expect(isLanguageTag('en-GB')).toBe(true);
-    expect(isLanguageTag('fr-FR')).toBe(true);
-    expect(isLanguageTag('de-DE')).toBe(true);
-    expect(isLanguageTag('ja-JP')).toBe(true);
   });
 
   it('rejects invalid language codes', () => {

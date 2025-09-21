@@ -3,6 +3,7 @@ import { cmsTest, expect } from '../fixtures/cmsTest';
 import { cmsPageBuilder } from '../data/builders/cmsPageBuilder';
 import { cmsPageRouteBuilder } from '../data/builders/cmsPageRouteBuilder';
 import { cmsRedirectBuilder } from '../data/builders/cmsRedirectBuilder';
+import { imageBuilder } from '../data/builders/imageBuilder';
 
 cmsTest('@smoke @cms ‣ create page dialog', async ({ homeScreen }) => {
   const cmsPage = cmsPageBuilder();
@@ -36,7 +37,7 @@ cmsTest(
 
     await homeScreen.waitForCreatePageRouteDialog();
     await homeScreen.updateLanguageField(cmsPageRoute.language);
-    await homeScreen.updateFromField(cmsPageRoute.path);
+    await homeScreen.updatePathField(cmsPageRoute.path);
     await homeScreen.updatePageField(cmsPage.name);
     await homeScreen.clickSaveButtonFor('Create Page Route');
 
@@ -243,3 +244,51 @@ cmsTest('@smoke @cms ‣ unlink redirect dialog', async ({ api, homeScreen }) =>
   await homeScreen.waitForText(cmsRedirect.path);
   await homeScreen.waitForText(cmsPage.name);
 });
+
+cmsTest('@smoke @cms ‣ upload image', async ({ homeScreen }) => {
+  const imageAsset = imageBuilder();
+
+  await homeScreen.open();
+  await homeScreen.clickUploadNewAssetButton();
+
+  await homeScreen.waitForUploadNewAssetDialog();
+  await homeScreen.updateLanguageField(imageAsset.language);
+  await homeScreen.updateFileField(imageAsset.file);
+  await homeScreen.clickUploadButtonFor('Upload New Asset');
+
+  // Expect a success toast to appear
+  await homeScreen.waitForText('Asset uploaded successfully');
+
+  // Expect the new asset’s filename to appear in the asset list
+  const originalName = imageAsset.file.name;
+  const name = originalName.replace(/\.([a-z0-9]+)$/, '');
+
+  await homeScreen.waitForText(name);
+});
+
+cmsTest(
+  '@smoke @cms ‣ upload image translation',
+  async ({ damApi, homeScreen }) => {
+    const imageEnAsset = imageBuilder({ language: 'en' });
+    const imageEsAsset = imageBuilder({ language: 'es' });
+
+    const createdImage = await damApi.createImage(imageEnAsset);
+
+    await homeScreen.open();
+
+    // included in list of assets
+    await homeScreen.clickAssetButtonFor(createdImage.name);
+    await homeScreen.clickUploadTranslatedAssetButton();
+
+    await homeScreen.waitForUploadTranslatedAssetDialog();
+    await homeScreen.updateLanguageField(imageEsAsset.language);
+    await homeScreen.updateFileField(imageEsAsset.file);
+    await homeScreen.clickUploadButtonFor('Upload Translated Asset');
+
+    // Expect a success toast to appear
+    await homeScreen.waitForText('Asset uploaded successfully');
+
+    // Expect the new asset’s filename to appear in the asset list
+    await homeScreen.waitForText(createdImage.name);
+  },
+);

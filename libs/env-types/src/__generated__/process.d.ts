@@ -69,6 +69,19 @@ declare namespace NodeJS {
     STOREFRONT_WORKER: string;
     STOREFRONT_WORKER_PORT: string;
     NO_WATCH_STOREFRONT_WORKER?: string;
+    DAM: string;
+    DAM_HOST: string;
+    DAM_PORT: string;
+    DAM_URL_PUBLIC: string;
+    DAM_URL_INTERNAL: string;
+    NO_WATCH_DAM?: string;
+    DAM_API: string;
+    DAM_API_HOST: string;
+    DAM_API_PORT: string;
+    DAM_API_URL_PUBLIC: string;
+    DAM_API_URL_INTERNAL: string;
+    NO_WATCH_DAM_API?: string;
+    DAM_MAX_UPLOAD_BYTES: string;
   }
 }
 export {};

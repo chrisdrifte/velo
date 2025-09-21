@@ -13,33 +13,41 @@ x-node-base: &node_base
     - node_modules:/workspace/node_modules
     - dist:/workspace/dist
     - nx:/workspace/.nx
+    - dam_uploads:/workspace/dam_uploads
   networks: [web, monitoring]
   depends_on:
-    volumes_warmup: { condition: service_completed_successfully }
+    warmup: { condition: service_completed_successfully }
     postgres: { condition: service_healthy }
     rabbitmq: { condition: service_healthy }
     redis: { condition: service_healthy }
 
 
 services:
-  volumes_warmup:
+  warmup:
     image: node:22-alpine
     working_dir: /workspace
     env_file: .env.dev.local
-    user: "${CUSTOM_UID:-1000}:${CUSTOM_GID:-1000}"
+    user: "0:0"
     command: >
-      sh -lc 'if [ -d node_modules ] && [ "$(ls -A node_modules 2>/dev/null)" ]; then
-                echo "node_modules present → skipping npm ci";
-              else
-                echo "node_modules missing/empty → running npm ci";
-                npm ci;
-              fi'
+      sh -lc '
+        set -e
+        mkdir -p node_modules dist .nx dam_uploads
+        if [ -d node_modules ] && [ "$(ls -A node_modules 2>/dev/null)" ]; then
+          echo "node_modules present → skipping npm ci";
+        else
+          echo "node_modules missing/empty → running npm ci";
+          npm ci;
+        fi
+        # hand ownership back to your dev UID/GID so other services can use it
+        chown -R ${CUSTOM_UID:-1000}:${CUSTOM_GID:-1000} node_modules dist .nx dam_uploads
+      '
     restart: "no"
     volumes:
       - .:/workspace:cached
       - node_modules:/workspace/node_modules
       - dist:/workspace/dist
       - nx:/workspace/.nx
+      - dam_uploads:/workspace/dam_uploads
     profiles: ["dev"]
 
   traefik:
@@ -496,6 +504,81 @@ services:
       test: ["CMD-SHELL", "curl -fsS http://localhost:${STOREFRONT_WORKER_PORT}/ || exit 1"]
     profiles: ["prod", "ci"]
 
+  # DAM Services
+  dam:
+    image: nginx:1.29-alpine
+    volumes:
+      - dam_uploads:/usr/share/nginx/html
+      - ./apps/dam/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.dam.rule=Host(`${DAM_HOST}`)
+      - traefik.http.services.dam.loadbalancer.server.port=80
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost/ || exit 1"]
+    networks: [web]
+    profiles: ["infra", "dev", "prod", "ci"]
+
+  dam-api-dev:
+    image: ${COMPOSE_PROJECT_NAME}/${DAM_API}:dev
+    <<: *node_base
+    networks: [web, events, monitoring]
+    env_file: .env.dev.local
+    environment:
+      APP: ${DAM_API}
+      TYPE: nest
+      PORT: ${DAM_API_PORT}
+      NODE_ENV: development
+      NODE_OPTIONS: --enable-source-maps
+      INSPECT: "true"
+      INSPECT_PORT: "9229"
+    command: ["start"]
+    ports: ["9004:9229"]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.dam-api-dev.rule=Host(`${DAM_API_HOST}`)
+      - traefik.http.services.dam-api-dev.loadbalancer.server.port=${DAM_API_PORT}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:${DAM_API_PORT}/ || exit 1"]
+    profiles: ["dev"]
+
+  dam-api:
+    image: ${COMPOSE_PROJECT_NAME}/${DAM_API}:prod
+    build:
+      context: .
+      target: node-runner
+      args: 
+        APP: ${DAM_API}
+    networks: [web, events, monitoring]
+    env_file: .env.production.local
+    environment:
+      APP: ${DAM_API}
+      TYPE: nest
+      PORT: ${DAM_API_PORT}
+      NODE_ENV: production
+      NODE_OPTIONS: ""
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      db-migrate: { condition: service_completed_successfully }
+      dam: { condition: service_healthy }
+    volumes:    
+      - .:/workspace:cached
+      - node_modules:/workspace/node_modules
+      - dist:/workspace/dist
+      - nx:/workspace/.nx
+      - dam_uploads:/workspace/dam_uploads 
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${COMPOSE_PROJECT_NAME}_web
+      - traefik.http.routers.dam-api-dev.rule=Host(`${DAM_API_HOST}`)
+      - traefik.http.services.dam-api-dev.loadbalancer.server.port=${DAM_API_PORT}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:${DAM_API_PORT}/ || exit 1"]
+    profiles: ["prod", "ci"]
+
 networks:
   web:
   events:
@@ -510,3 +593,4 @@ volumes:
   rabbitmq_data:
   redis_data:
   redisinsight_data:
+  dam_uploads:

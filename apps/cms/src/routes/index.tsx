@@ -1,4 +1,5 @@
 import { Container } from '@radix-ui/themes';
+import { DigitalAssetsManager } from '../components/DigitalAssetsManager';
 import { Outlet } from '@tanstack/react-router';
 import { PageRoutesTable } from '../components/PageRoutesTable';
 import { PagesTable } from '../components/PagesTable';
@@ -15,6 +16,7 @@ export function Index() {
       <PagesTable />
       <PageRoutesTable />
       <RedirectsTable />
+      <DigitalAssetsManager />
 
       <Outlet />
     </Container>
