@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.8.0](https://github.com/chrisdrifte/velo/compare/v0.7.0...v0.8.0) (2025-09-21)
+
+
+### Features
+
+* **219:** Improve nx/storybook migration workflow ([#221](https://github.com/chrisdrifte/velo/issues/221)) ([04fff66](https://github.com/chrisdrifte/velo/commit/04fff66d990612b6be0895edd12623b1e52c5c11))
+* Add copilot setup steps ([#213](https://github.com/chrisdrifte/velo/issues/213)) ([c851da5](https://github.com/chrisdrifte/velo/commit/c851da599cc1542b26813aa892b4e0efed4c1c10))
+* Implement DAM system ([#212](https://github.com/chrisdrifte/velo/issues/212)) ([86ae14e](https://github.com/chrisdrifte/velo/commit/86ae14e4a249273467b368394eb92234c35225e0))
+* Replace _setup-env.yml with inline environment variable setup in workflows ([#223](https://github.com/chrisdrifte/velo/issues/223)) ([84953ad](https://github.com/chrisdrifte/velo/commit/84953ad138268f7c8323cf8b18068a2bf343a1bc))
+
+
+### Chores
+
+* **deps:** bump actions/setup-node from 4 to 5 ([#216](https://github.com/chrisdrifte/velo/issues/216)) ([874a8a0](https://github.com/chrisdrifte/velo/commit/874a8a03b455370c597beb697a8aa3bd53966617))
+* **deps:** bump axios in the security-updates group across 1 directory ([#210](https://github.com/chrisdrifte/velo/issues/210)) ([1d7482a](https://github.com/chrisdrifte/velo/commit/1d7482a3e8648cede278a7134067ee214cd89533))
+* **deps:** bump the patch-updates group across 1 directory with 15 updates ([#217](https://github.com/chrisdrifte/velo/issues/217)) ([41de873](https://github.com/chrisdrifte/velo/commit/41de873a6d01fc043e4216392f6d400b034cc2df))
+
 ## [0.7.0](https://github.com/chrisdrifte/velo/compare/v0.6.0...v0.7.0) (2025-09-09)
 
 
