@@ -16,6 +16,9 @@ export class InsertMenuDto {
   @ApiProperty({ example: 'Header Menu' })
   name!: string;
 
+  @ApiProperty({ example: 'en' })
+  language!: string;
+
   @ApiProperty({
     example: [
       {

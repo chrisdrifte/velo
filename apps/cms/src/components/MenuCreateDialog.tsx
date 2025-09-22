@@ -8,7 +8,7 @@ import {
 } from '@velo/internal-ui';
 import { Dialog, Flex } from '@radix-ui/themes';
 import { FormProvider, useForm } from 'react-hook-form';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 import { CreateButton } from './CreateButton';
 import { useCreateMenuMutation } from '../api/handlers/createMenu/useCreateMenuMutation';
@@ -20,6 +20,16 @@ const menuCreateFormSchema = z.object({
   slug: z.string().min(1, 'Required'),
   language: z.string().min(1, 'Required'),
 });
+
+// Helper function to convert string to kebab-case
+function toKebabCase(str: string): string {
+  return str
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, '') // Remove special characters
+    .trim()
+    .replace(/\s+/g, '-') // Replace spaces with hyphens
+    .replace(/-+/g, '-'); // Replace multiple hyphens with single hyphen
+}
 
 type MenuCreateFormData = z.infer<typeof menuCreateFormSchema>;
 
@@ -33,6 +43,15 @@ export function MenuCreateDialog() {
     defaultValues: { name: '', slug: '', language: 'en' },
     mode: 'onSubmit',
   });
+
+  // Auto-generate slug from name
+  const watchedName = form.watch('name');
+  useEffect(() => {
+    if (watchedName) {
+      const generatedSlug = toKebabCase(watchedName);
+      form.setValue('slug', generatedSlug);
+    }
+  }, [watchedName, form]);
 
   const createMenu = useCreateMenuMutation();
 
@@ -77,6 +96,7 @@ export function MenuCreateDialog() {
                 name="slug"
                 label="Slug"
                 control={form.control}
+                disabled
               />
               <ControlledSelectLanguage
                 control={form.control}

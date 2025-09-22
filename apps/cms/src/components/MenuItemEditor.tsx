@@ -1,7 +1,6 @@
 import { 
   DndContext, 
   closestCenter,
-  KeyboardSensor,
   PointerSensor,
   useSensor,
   useSensors,
@@ -9,7 +8,6 @@ import {
 } from '@dnd-kit/core';
 import {
   SortableContext,
-  sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { Box, Button, Flex, Heading } from '@radix-ui/themes';
@@ -20,7 +18,7 @@ import { SortableMenuItem } from './SortableMenuItem';
 interface MenuItem {
   id: string;
   label: string;
-  url: string;
+  url?: string; // Make URL optional
   metadata?: Record<string, unknown>;
   children?: MenuItem[];
 }
@@ -34,9 +32,7 @@ export function MenuItemEditor() {
 
   const sensors = useSensors(
     useSensor(PointerSensor),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    })
+    // Removed KeyboardSensor to prevent input focus loss during drag operations
   );
 
   const handleDragEnd = (event: DragEndEvent) => {

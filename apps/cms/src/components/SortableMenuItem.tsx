@@ -9,7 +9,7 @@ import { useState } from 'react';
 interface MenuItem {
   id: string;
   label: string;
-  url: string;
+  url?: string; // Make URL optional
   metadata?: Record<string, unknown>;
   children?: MenuItem[];
 }
@@ -44,13 +44,15 @@ export function SortableMenuItem({
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
-    opacity: isDragging ? 0.5 : 1,
-  };
+    opacity: isDragging ? 0.8 : 1,
+    zIndex: isDragging ? 1000 : 'auto',
+    position: isDragging ? 'relative' : 'static',
+  } as React.CSSProperties;
 
   const handleUpdate = (field: keyof MenuItem, value: string) => {
     onUpdate({
       ...item,
-      [field]: value,
+      [field]: value || undefined, // Convert empty string to undefined for optional fields
     });
   };
 
@@ -124,8 +126,8 @@ export function SortableMenuItem({
                 style={{ flexGrow: 1 }}
               />
               <TextField.Root
-                placeholder="URL"
-                value={item.url}
+                placeholder="URL (optional)"
+                value={item.url || ''}
                 onChange={(e) => handleUpdate('url', e.target.value)}
                 style={{ flexGrow: 1 }}
               />
