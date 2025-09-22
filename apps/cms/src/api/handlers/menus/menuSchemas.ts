@@ -14,14 +14,14 @@ export const menuSummarySchema = z.object({
   id: z.string(),
   name: z.string(),
   slug: z.string(),
-  updatedAt: z.string(),
+  language: z.string(),
 });
 
 export const menuSchema = z.object({
   id: z.string(),
   name: z.string(),
   slug: z.string(),
-  description: z.string().optional(),
+  language: z.string(),
   data: z.array(menuItemSchema),
   createdAt: z.string(),
   updatedAt: z.string(),

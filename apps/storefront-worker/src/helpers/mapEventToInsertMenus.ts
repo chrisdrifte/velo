@@ -6,6 +6,7 @@ export interface InsertMenuDto {
   id: string;
   slug: string;
   name: string;
+  language: string;
   items: unknown[];
   contentHash: string;
   publishedAt: string;
@@ -20,6 +21,7 @@ export function mapEventToInsertMenus(
     id: event.eventId, // Use eventId as the menu ID in storefront
     slug: event.slug,
     name: event.name,
+    language: event.language,
     items: event.items,
     contentHash: event.contentHash,
     publishedAt: event.publishedAt,

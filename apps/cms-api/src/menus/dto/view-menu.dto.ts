@@ -1,5 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { MenuItemV1 } from '@velo/cms-events';
+
+interface MenuItem {
+  id: string;
+  label: string;
+  url: string;
+  metadata?: Record<string, unknown>;
+  children?: MenuItem[];
+}
 
 export class ViewMenuDto {
   @ApiProperty({ example: '11111111-1111-4111-8111-111111111111' })
@@ -11,8 +18,8 @@ export class ViewMenuDto {
   @ApiProperty({ example: 'header-menu' })
   slug!: string;
 
-  @ApiProperty({ example: 'Main navigation menu for the header', required: false })
-  description?: string;
+  @ApiProperty({ example: 'en' })
+  language!: string;
 
   @ApiProperty({
     example: [
@@ -36,7 +43,7 @@ export class ViewMenuDto {
       },
     ],
   })
-  data!: MenuItemV1[];
+  data!: MenuItem[];
 
   @ApiProperty({ example: '2023-01-01T00:00:00.000Z' })
   createdAt!: Date;

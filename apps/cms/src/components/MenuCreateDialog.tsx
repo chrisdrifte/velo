@@ -1,6 +1,7 @@
 import {
   CancelButton,
   ControlledTextField,
+  ControlledSelectLanguage,
   ErrorCallout,
   SaveButton,
   useAdminToast,
@@ -17,7 +18,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 const menuCreateFormSchema = z.object({
   name: z.string().min(1, 'Required'),
   slug: z.string().min(1, 'Required'),
-  description: z.string().optional(),
+  language: z.string().min(1, 'Required'),
 });
 
 type MenuCreateFormData = z.infer<typeof menuCreateFormSchema>;
@@ -29,7 +30,7 @@ export function MenuCreateDialog() {
 
   const form = useForm<MenuCreateFormData>({
     resolver: zodResolver(menuCreateFormSchema),
-    defaultValues: { name: '', slug: '', description: '' },
+    defaultValues: { name: '', slug: '', language: 'en' },
     mode: 'onSubmit',
   });
 
@@ -77,9 +78,7 @@ export function MenuCreateDialog() {
                 label="Slug"
                 control={form.control}
               />
-              <ControlledTextField
-                name="description"
-                label="Description (optional)"
+              <ControlledSelectLanguage
                 control={form.control}
               />
 

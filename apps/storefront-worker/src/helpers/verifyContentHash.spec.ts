@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { sha256Hex, stableStringify } from '@velo/helpers';
 
-import { verifyContentHash } from './verifyContentHash.js';
+import { verifyPageContentHash } from './verifyContentHash.js';
 
 async function expectedHash(input: {
   name: string;
@@ -24,7 +24,7 @@ describe('verifyContentHash', () => {
     };
 
     const hash = await expectedHash(inputs);
-    await expect(verifyContentHash(inputs, hash)).resolves.toBe(true);
+    await expect(verifyPageContentHash(inputs, hash)).resolves.toBe(true);
   });
 
   it('returns false when the hash does not match', async () => {
@@ -38,7 +38,7 @@ describe('verifyContentHash', () => {
     };
 
     const wrongHash = '0'.repeat(64);
-    await expect(verifyContentHash(inputs, wrongHash)).resolves.toBe(false);
+    await expect(verifyPageContentHash(inputs, wrongHash)).resolves.toBe(false);
   });
 
   it('is stable for object key reordering (stableStringify sorts object keys)', async () => {
@@ -57,7 +57,7 @@ describe('verifyContentHash', () => {
     const hashB = await expectedHash(b);
 
     expect(hashA).toBe(hashB);
-    await expect(verifyContentHash(a, hashB)).resolves.toBe(true);
+    await expect(verifyPageContentHash(a, hashB)).resolves.toBe(true);
   });
 
   it('treats array order as significant (arrays are not sorted)', async () => {
@@ -76,7 +76,7 @@ describe('verifyContentHash', () => {
     const hashTwo = await expectedHash(two);
 
     expect(hashOne).not.toBe(hashTwo);
-    await expect(verifyContentHash(one, hashTwo)).resolves.toBe(false);
+    await expect(verifyPageContentHash(one, hashTwo)).resolves.toBe(false);
   });
 
   it('rejects when given circular structures (stableStringify throws)', async () => {
@@ -91,7 +91,7 @@ describe('verifyContentHash', () => {
 
     // verifyContentHash should reject (propagate the stringify error)
     await expect(
-      verifyContentHash(inputs as any, 'irrelevant'),
+      verifyPageContentHash(inputs as any, 'irrelevant'),
     ).rejects.toBeInstanceOf(TypeError);
   });
 });

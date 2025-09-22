@@ -1,20 +1,52 @@
-import { IsNotEmpty, IsString, IsArray, IsOptional } from 'class-validator';
-import { MenuItemV1 } from '@velo/cms-events';
+import { IsNotEmpty, IsString, IsArray, ValidateNested, IsOptional, IsUrl } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsLanguage } from '@velo/nest-helpers';
+import { ApiProperty } from '@nestjs/swagger';
+
+class MenuItemDto {
+  @ApiProperty({ example: 'home-item' })
+  @IsString()
+  id!: string;
+
+  @ApiProperty({ example: 'Home' })
+  @IsString()
+  label!: string;
+
+  @ApiProperty({ example: 'https://example.com' })
+  @IsUrl()
+  url!: string;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  metadata?: Record<string, unknown>;
+
+  @ApiProperty({ type: [MenuItemDto], required: false })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => MenuItemDto)
+  children?: MenuItemDto[];
+}
 
 export class CreateMenuDto {
+  @ApiProperty({ example: 'Header Menu' })
   @IsString()
   @IsNotEmpty()
   name!: string;
 
+  @ApiProperty({ example: 'header-menu' })
   @IsString()
   @IsNotEmpty()
   slug!: string;
 
+  @ApiProperty({ example: 'en' })
   @IsString()
-  @IsOptional()
-  description?: string;
+  @IsLanguage()
+  language!: string;
 
+  @ApiProperty({ type: [MenuItemDto], example: [] })
   @IsArray()
-  @IsNotEmpty()
-  data!: MenuItemV1[];
+  @ValidateNested({ each: true })
+  @Type(() => MenuItemDto)
+  data!: MenuItemDto[];
 }

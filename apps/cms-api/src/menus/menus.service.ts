@@ -33,7 +33,7 @@ export class MenusService {
     const entity = this.menusRepository.create({
       name: dto.name,
       slug: dto.slug,
-      description: dto.description,
+      language: dto.language,
       data: dto.data,
     });
 
@@ -43,8 +43,8 @@ export class MenusService {
     } catch (err: unknown) {
       const code = getPgCode(err);
       const constraint = getPgConstraint(err);
-      if (code === PG_UNIQUE_VIOLATION && constraint?.includes('slug')) {
-        throw new ConflictException('A menu with this slug already exists.');
+      if (code === PG_UNIQUE_VIOLATION && constraint?.includes('slug_language')) {
+        throw new ConflictException('A menu with this slug and language already exists.');
       }
       throw err;
     }
@@ -52,14 +52,14 @@ export class MenusService {
 
   async findAllSummaries(): Promise<ViewMenuSummaryDto[]> {
     const menus = await this.menusRepository.find({
-      select: ['id', 'name', 'slug', 'updatedAt'],
-      order: { updatedAt: 'DESC' },
+      select: ['id', 'name', 'slug', 'language'],
+      order: { name: 'ASC' },
     });
     return menus.map((menu) => ({
       id: menu.id,
       name: menu.name,
       slug: menu.slug,
-      updatedAt: menu.updatedAt,
+      language: menu.language,
     }));
   }
 
@@ -74,7 +74,7 @@ export class MenusService {
 
     if (dto.name !== undefined) entity.name = dto.name;
     if (dto.slug !== undefined) entity.slug = dto.slug;
-    if (dto.description !== undefined) entity.description = dto.description;
+    if (dto.language !== undefined) entity.language = dto.language;
     if (dto.data !== undefined) entity.data = dto.data;
     entity.updatedAt = new Date();
 
@@ -84,8 +84,8 @@ export class MenusService {
     } catch (err: unknown) {
       const code = getPgCode(err);
       const constraint = getPgConstraint(err);
-      if (code === PG_UNIQUE_VIOLATION && constraint?.includes('slug')) {
-        throw new ConflictException('A menu with this slug already exists.');
+      if (code === PG_UNIQUE_VIOLATION && constraint?.includes('slug_language')) {
+        throw new ConflictException('A menu with this slug and language already exists.');
       }
       throw err;
     }
@@ -104,6 +104,7 @@ export class MenusService {
     const payloadBase = {
       slug: menu.slug,
       name: menu.name,
+      language: menu.language,
       items: menu.data,
     };
 
@@ -116,6 +117,7 @@ export class MenusService {
       eventId,
       slug: payloadBase.slug,
       name: payloadBase.name,
+      language: payloadBase.language,
       items: payloadBase.items,
       contentHash,
       publishedAt: nowIso,
@@ -145,7 +147,7 @@ export class MenusService {
       id: menu.id,
       name: menu.name,
       slug: menu.slug,
-      description: menu.description,
+      language: menu.language,
       data: menu.data,
       createdAt: menu.createdAt,
       updatedAt: menu.updatedAt,

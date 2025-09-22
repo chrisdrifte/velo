@@ -10,6 +10,6 @@ export class ViewMenuSummaryDto {
   @ApiProperty({ example: 'header-menu' })
   slug!: string;
 
-  @ApiProperty({ example: '2023-01-01T00:00:00.000Z' })
-  updatedAt!: Date;
+  @ApiProperty({ example: 'en' })
+  language!: string;
 }

@@ -23,6 +23,7 @@ export const cmsMenuPublishedV1Schema = z.object({
   eventId: z.uuid(),
   slug: z.string(),
   name: z.string(),
+  language: z.string(),
   items: z.array(menuItemV1Schema),
   contentHash: z
     .string()

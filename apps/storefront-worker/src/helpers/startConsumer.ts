@@ -3,7 +3,7 @@ import { cmsPagePublishedV1Schema, cmsMenuPublishedV1Schema } from '@velo/cms-ev
 import { isRecord } from '@velo/helpers';
 import { mapEventToInsertPages } from './mapEventToInsertPages.js';
 import { mapEventToInsertMenus } from './mapEventToInsertMenus.js';
-import { verifyContentHash, verifyMenuContentHash } from './verifyContentHash.js';
+import { verifyPageContentHash, verifyMenuContentHash } from './verifyContentHash.js';
 import type { ConsumerDeps } from '../types/ConsumerDeps.js';
 
 export async function startConsumer(
@@ -46,7 +46,7 @@ export async function startConsumer(
         if (body.type === 'CmsPagePublished@v1') {
           const event = cmsPagePublishedV1Schema.parse(body);
 
-          const ok = await verifyContentHash(
+          const ok = await verifyPageContentHash(
             {
               name: event.name,
               data: (event.data ?? {}) as Record<string, unknown>,
@@ -81,6 +81,7 @@ export async function startConsumer(
             {
               slug: event.slug,
               name: event.name,
+              language: event.language,
               items: event.items,
             },
             event.contentHash,

@@ -16,7 +16,6 @@ import { Box, Button, Flex, Heading } from '@radix-ui/themes';
 import { PlusIcon } from '@radix-ui/react-icons';
 import { useFieldArray, useFormContext } from 'react-hook-form';
 import { SortableMenuItem } from './SortableMenuItem';
-import { generateId } from '../helpers/generateId';
 
 interface MenuItem {
   id: string;
@@ -53,7 +52,7 @@ export function MenuItemEditor() {
 
   const handleAddItem = () => {
     append({
-      id: generateId(),
+      id: crypto.randomUUID(),
       label: '',
       url: '',
       children: [],

@@ -1,6 +1,7 @@
 import {
   CancelButton,
   ControlledTextField,
+  ControlledSelectLanguage,
   ErrorCallout,
   SaveButton,
   useAdminToast,
@@ -29,7 +30,7 @@ const menuItemSchema: z.ZodType<any> = z.lazy(() =>
 const menuEditFormSchema = z.object({
   name: z.string().min(1, 'Required'),
   slug: z.string().min(1, 'Required'),
-  description: z.string().optional(),
+  language: z.string().min(1, 'Required'),
   data: z.array(menuItemSchema),
 });
 
@@ -51,7 +52,7 @@ export function MenuEditDialog({ menuId }: MenuEditDialogProps) {
     defaultValues: {
       name: menu.name,
       slug: menu.slug,
-      description: menu.description || '',
+      language: menu.language,
       data: menu.data,
     },
     mode: 'onSubmit',
@@ -98,9 +99,7 @@ export function MenuEditDialog({ menuId }: MenuEditDialogProps) {
                   label="Slug"
                   control={form.control}
                 />
-                <ControlledTextField
-                  name="description"
-                  label="Description (optional)"
+                <ControlledSelectLanguage
                   control={form.control}
                 />
               </Flex>

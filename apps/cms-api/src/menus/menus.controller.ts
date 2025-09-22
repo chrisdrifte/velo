@@ -131,11 +131,11 @@ export class MenusController {
     if (
       body.name === undefined &&
       body.slug === undefined &&
-      body.description === undefined &&
+      body.language === undefined &&
       body.data === undefined
     ) {
       throw new BadRequestException(
-        'At least one of "name", "slug", "description", or "data" must be provided.',
+        'At least one of "name", "slug", "language", or "data" must be provided.',
       );
     }
 

@@ -56,7 +56,7 @@ export function SortableMenuItem({
 
   const handleAddChild = () => {
     const newChild: MenuItem = {
-      id: `${Date.now()}-${Math.random()}`,
+      id: crypto.randomUUID(),
       label: '',
       url: '',
       children: [],
