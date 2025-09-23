@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.8.1](https://github.com/chrisdrifte/velo/compare/v0.8.0...v0.8.1) (2025-09-23)
+
+
+### Bug Fixes
+
+* make dependabot workflows exit early when no version bump detected ([#233](https://github.com/chrisdrifte/velo/issues/233)) ([56fa3c6](https://github.com/chrisdrifte/velo/commit/56fa3c6c58fd9d9dd660539d5ae15fdd398cdced))
+
+
+### Chores
+
+* **deps-dev:** bump @typescript-eslint/parser from 8.42.0 to 8.44.0 ([#229](https://github.com/chrisdrifte/velo/issues/229)) ([93b21e3](https://github.com/chrisdrifte/velo/commit/93b21e3510411804fda29f54b452495db9158365))
+* **deps:** bump @tanstack/react-query from 5.87.4 to 5.90.1 ([#228](https://github.com/chrisdrifte/velo/issues/228)) ([43f82f3](https://github.com/chrisdrifte/velo/commit/43f82f3b52bface59e89def49c7beec9d1faf7ca))
+* **deps:** bump svgo from 3.3.2 to 4.0.0 ([#230](https://github.com/chrisdrifte/velo/issues/230)) ([041ac8a](https://github.com/chrisdrifte/velo/commit/041ac8a662ad5c629ce8a1e063a4fc0ede60c9c7))
+* **deps:** bump the patch-updates group across 1 directory with 10 updates ([#227](https://github.com/chrisdrifte/velo/issues/227)) ([2dd16bb](https://github.com/chrisdrifte/velo/commit/2dd16bb391f4ea0caa7c0a34746d6cd6503ff36e))
+
 ## [0.8.0](https://github.com/chrisdrifte/velo/compare/v0.7.0...v0.8.0) (2025-09-21)
 
 
