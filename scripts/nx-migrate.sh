@@ -40,12 +40,13 @@ if [[ -n "${EXPLICIT_VERSION}" ]]; then
 else
   OLD_VER="$(git show "origin/${BASE_BRANCH}:package.json" | get_nx_ver_from_pkgjson || true)"
   NEW_VER="$(cat package.json | get_nx_ver_from_pkgjson || true)"
-  if [[ -n "${NEW_VER}" && "${OLD_VER}" != "${NEW_VER}" ]]; then
+  if [[ -n "${NEW_VER}" && -n "${OLD_VER}" && "${OLD_VER}" != "${NEW_VER}" ]]; then
     DETECTED_VERSION="${NEW_VER}"
-    echo "==> Detected Nx bump: ${OLD_VER:-<none>} -> ${DETECTED_VERSION}"
+    echo "==> Detected Nx bump: ${OLD_VER} -> ${DETECTED_VERSION}"
   else
-    DETECTED_VERSION="latest"
-    echo "==> No Nx bump detected; defaulting to: ${DETECTED_VERSION}"
+    echo "==> No Nx bump detected; skipping migration"
+    echo "==> Done."
+    exit 0
   fi
 fi
 
