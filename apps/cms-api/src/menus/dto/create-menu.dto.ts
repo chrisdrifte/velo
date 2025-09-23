@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString, IsArray, ValidateNested, IsOptional, IsUrl } from 'class-validator';
+import { IsNotEmpty, IsString, IsArray, ValidateNested, IsOptional } from 'class-validator';
 import { Type } from 'class-transformer';
 import { IsLanguage } from '@velo/nest-helpers';
 import { ApiProperty } from '@nestjs/swagger';
@@ -12,9 +12,10 @@ class MenuItemDto {
   @IsString()
   label!: string;
 
-  @ApiProperty({ example: 'https://example.com' })
-  @IsUrl()
-  url!: string;
+  @ApiProperty({ example: '/home', required: false })
+  @IsOptional()
+  @IsString()
+  url?: string;
 
   @ApiProperty({ required: false })
   @IsOptional()
@@ -34,10 +35,10 @@ export class CreateMenuDto {
   @IsNotEmpty()
   name!: string;
 
-  @ApiProperty({ example: 'header-menu' })
+  @ApiProperty({ example: 'header-menu', required: false })
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  slug!: string;
+  slug?: string;
 
   @ApiProperty({ example: 'en' })
   @IsString()

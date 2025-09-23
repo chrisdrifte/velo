@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { updateMenu, UpdateMenuData } from './updateMenu';
+import { updateMenu } from './updateMenu';
+import { UpdateMenuData } from './UpdateMenuData';
 import { menuKey } from '../../helpers/menuKey';
 
 export const useUpdateMenuMutation = (menuId: string) => {

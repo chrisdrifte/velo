@@ -8,7 +8,7 @@ import {
 } from '@velo/internal-ui';
 import { Dialog, Flex } from '@radix-ui/themes';
 import { FormProvider, useForm } from 'react-hook-form';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
 import { CreateButton } from './CreateButton';
 import { useCreateMenuMutation } from '../api/handlers/createMenu/useCreateMenuMutation';
@@ -17,19 +17,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 const menuCreateFormSchema = z.object({
   name: z.string().min(1, 'Required'),
-  slug: z.string().min(1, 'Required'),
   language: z.string().min(1, 'Required'),
 });
-
-// Helper function to convert string to kebab-case
-function toKebabCase(str: string): string {
-  return str
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, '') // Remove special characters
-    .trim()
-    .replace(/\s+/g, '-') // Replace spaces with hyphens
-    .replace(/-+/g, '-'); // Replace multiple hyphens with single hyphen
-}
 
 type MenuCreateFormData = z.infer<typeof menuCreateFormSchema>;
 
@@ -40,26 +29,17 @@ export function MenuCreateDialog() {
 
   const form = useForm<MenuCreateFormData>({
     resolver: zodResolver(menuCreateFormSchema),
-    defaultValues: { name: '', slug: '', language: 'en' },
+    defaultValues: { name: '', language: 'en' },
     mode: 'onSubmit',
   });
-
-  // Auto-generate slug from name
-  const watchedName = form.watch('name');
-  useEffect(() => {
-    if (watchedName) {
-      const generatedSlug = toKebabCase(watchedName);
-      form.setValue('slug', generatedSlug);
-    }
-  }, [watchedName, form]);
 
   const createMenu = useCreateMenuMutation();
 
   const submit = async (data: MenuCreateFormData) => {
     try {
       await createMenu.mutateAsync({
-        ...data,
-        data: [], // Start with empty menu items
+        name: data.name,
+        language: data.language,
       });
       addToast({
         variant: 'success',
@@ -91,12 +71,6 @@ export function MenuCreateDialog() {
                 name="name"
                 label="Name"
                 control={form.control}
-              />
-              <ControlledTextField
-                name="slug"
-                label="Slug"
-                control={form.control}
-                disabled
               />
               <ControlledSelectLanguage
                 control={form.control}

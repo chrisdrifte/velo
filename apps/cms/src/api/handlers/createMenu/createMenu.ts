@@ -1,21 +1,10 @@
+import { CreateMenuData } from './CreateMenuData';
 import { create } from '../../client/create';
-import { menuSchema } from '../menus/menuSchemas';
-import { z } from 'zod';
+import { createMenuResponseSchema } from './createMenuResponseSchema';
 
-const createMenuSchema = z.object({
-  name: z.string(),
-  slug: z.string(),
-  description: z.string().optional(),
-  data: z.array(z.object({
-    id: z.string(),
-    label: z.string(),
-    url: z.string(),
-    metadata: z.record(z.string(), z.unknown()).optional(),
-    children: z.array(z.any()).optional(),
-  })),
-});
-
-export type CreateMenuData = z.infer<typeof createMenuSchema>;
-
-export const createMenu = (data: CreateMenuData) =>
-  create('/menus', {}, data).then((result) => menuSchema.parse(result));
+export const createMenu = (body: CreateMenuData) =>
+  create(
+    '/menus',
+    {},
+    { name: body.name, language: body.language },
+  ).then((result) => createMenuResponseSchema.parse(result));

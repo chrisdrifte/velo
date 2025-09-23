@@ -30,9 +30,12 @@ export class MenusService {
   ) {}
 
   async createMenu(dto: CreateMenuDto): Promise<ViewMenuDto> {
+    // Generate slug from name if not provided
+    const slug = dto.slug || this.generateSlug(dto.name);
+    
     const entity = this.menusRepository.create({
       name: dto.name,
-      slug: dto.slug,
+      slug,
       language: dto.language,
       data: dto.data,
     });
@@ -48,6 +51,15 @@ export class MenusService {
       }
       throw err;
     }
+  }
+
+  private generateSlug(name: string): string {
+    return name
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, '') // Remove special characters
+      .replace(/\s+/g, '-') // Replace spaces with hyphens
+      .replace(/-+/g, '-') // Replace multiple hyphens with single
+      .replace(/^-|-$/g, ''); // Remove leading/trailing hyphens
   }
 
   async findAllSummaries(): Promise<ViewMenuSummaryDto[]> {
