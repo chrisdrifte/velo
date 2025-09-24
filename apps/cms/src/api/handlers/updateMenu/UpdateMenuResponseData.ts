@@ -1,10 +1,4 @@
-import type { MenuItem } from '../../schemas/menus/MenuItemSchema';
+import { updateMenuResponseSchema } from './updateMenuResponseSchema';
+import z from 'zod';
 
-export type UpdateMenuResponseData = {
-  id: string;
-  name: string;
-  slug: string;
-  language: string;
-  data: MenuItem[];
-  updatedAt: string;
-};
+export type UpdateMenuResponseData = z.infer<typeof updateMenuResponseSchema>;

@@ -43,34 +43,6 @@ export class MenusController {
     return this.menusService.insertFromEvent(body);
   }
 
-  @Get()
-  @ApiOperation({ summary: 'List latest menus for each (slug, language) pair' })
-  @ApiOkResponse({
-    description: 'List of latest menus',
-    schema: {
-      type: 'object',
-      properties: {
-        items: {
-          type: 'array',
-          items: {
-            type: 'object',
-            properties: {
-              slug: { type: 'string' },
-              language: { type: 'string' },
-              name: { type: 'string' },
-              updatedAt: { type: 'string', format: 'date-time' },
-            },
-            required: ['slug', 'language', 'name', 'updatedAt'],
-          },
-        },
-      },
-      required: ['items'],
-    },
-  })
-  async list() {
-    return this.menusService.list();
-  }
-
   @Get('resolve')
   @ApiOperation({ summary: 'Get latest menu by slug and language' })
   @ApiQuery({ name: 'slug', example: 'main-nav' })

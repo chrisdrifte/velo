@@ -1,4 +1,4 @@
-import { Box, Container, Flex, Table, Badge } from '@radix-ui/themes';
+import { Box, Container, Flex, Table } from '@radix-ui/themes';
 
 import { FileIcon } from '@radix-ui/react-icons';
 import { MenuCreateDialog } from './MenuCreateDialog';
@@ -30,7 +30,6 @@ export function MenusTable() {
               <Table.ColumnHeaderCell>Slug</Table.ColumnHeaderCell>
               <Table.ColumnHeaderCell>Language</Table.ColumnHeaderCell>
               <Table.ColumnHeaderCell>Last Updated</Table.ColumnHeaderCell>
-              <Table.ColumnHeaderCell>Status</Table.ColumnHeaderCell>
               <Table.ColumnHeaderCell justify="end">
                 <MenuCreateDialog />
               </Table.ColumnHeaderCell>
@@ -45,11 +44,6 @@ export function MenusTable() {
                   <Table.Cell>{menu.slug}</Table.Cell>
                   <Table.Cell>{menu.language}</Table.Cell>
                   <Table.Cell>{new Date(menu.updatedAt).toLocaleDateString()}</Table.Cell>
-                  <Table.Cell>
-                    <Badge color="gray" variant="soft">
-                      Draft
-                    </Badge>
-                  </Table.Cell>
 
                   <Table.Cell justify="end">
                     <Flex gap="2" justify="end">
