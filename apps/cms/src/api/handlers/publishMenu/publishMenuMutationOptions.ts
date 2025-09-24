@@ -3,7 +3,7 @@ import { publishMenu } from './publishMenu';
 import { menuKey } from '../../helpers/menuKey';
 
 export const publishMenuMutationOptions = (queryClient: QueryClient, id: string) =>
-  mutationOptions<{ message: string; event: any }, Error, void>({
+  mutationOptions<any, Error, void>({
     mutationKey: [...menuKey({ menuId: id }), 'publish'],
     mutationFn: () => publishMenu(id),
 

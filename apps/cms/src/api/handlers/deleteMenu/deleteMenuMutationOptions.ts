@@ -3,7 +3,7 @@ import { deleteMenu } from './deleteMenu';
 import { menuKey } from '../../helpers/menuKey';
 
 export const deleteMenuMutationOptions = (queryClient: QueryClient, id: string) =>
-  mutationOptions<void, Error, void>({
+  mutationOptions<any, Error, void>({
     mutationKey: [...menuKey({ menuId: id }), 'delete'],
     mutationFn: () => deleteMenu(id),
 
