@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { sha256Hex, stableStringify } from '@velo/helpers';
 
 import type { CmsPagePublishedV1Data } from '@velo/cms-events';
 import { mapEventToInsertPages } from './mapEventToInsertPages.js';
@@ -9,6 +8,7 @@ async function makeHash(input: {
   data: Record<string, unknown>;
   routes: unknown[];
 }) {
+  const { sha256Hex, stableStringify } = await import('@velo/helpers');
   return sha256Hex(stableStringify(input));
 }
 

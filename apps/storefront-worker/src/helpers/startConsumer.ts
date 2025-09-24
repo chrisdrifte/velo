@@ -1,6 +1,5 @@
 import { type Binding } from '@velo/rabbitmq';
 import { cmsPagePublishedV1Schema, schema as cmsMenuPublishedV1Schema } from '@velo/cms-events';
-import { isRecord } from '@velo/helpers';
 import { mapEventToInsertPages } from './mapEventToInsertPages.js';
 import { mapEventToInsertMenus } from './mapEventToInsertMenus.js';
 import { verifyContentHash } from './verifyContentHash.js';
@@ -39,6 +38,7 @@ export async function startConsumer(
     deps.queue,
     async ({ body, raw, ack, nack }) => {
       try {
+        const { isRecord } = await import('@velo/helpers');
         if (!isRecord(body)) {
           console.warn('[consumer] non-object body; ack (poison)');
           return ack();

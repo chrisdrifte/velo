@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { sha256Hex, stableStringify } from '@velo/helpers';
 
 import { verifyContentHash } from './verifyContentHash.js';
 
@@ -8,6 +7,7 @@ async function expectedHash(input: {
   data: Record<string, unknown>;
   routes: unknown[];
 }) {
+  const { sha256Hex, stableStringify } = await import('@velo/helpers');
   const canonical = stableStringify(input);
   return sha256Hex(canonical);
 }

@@ -1,5 +1,3 @@
-import { sha256Hex, stableStringify } from '@velo/helpers';
-
 type MenuHashInputs = {
   slug: string;
   name: string;
@@ -10,6 +8,7 @@ export async function verifyMenuContentHash(
   inputs: MenuHashInputs,
   expectedHex: string
 ): Promise<boolean> {
+  const { sha256Hex, stableStringify } = await import('@velo/helpers');
   const canonical = stableStringify({
     slug: inputs.slug,
     name: inputs.name,

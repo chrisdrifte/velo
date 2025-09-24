@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { sha256Hex, stableStringify } from '@velo/helpers';
 
 import type { CmsPagePublishedV1Data } from '@velo/cms-events';
 import { startConsumer } from './startConsumer.js';
@@ -65,6 +64,7 @@ async function makeEvent(
     data: payload.data as Record<string, unknown>,
     routes: payload.routes as unknown[],
   };
+  const { sha256Hex, stableStringify } = await import('@velo/helpers');
   const contentHash = await sha256Hex(stableStringify(hashInput));
 
   return { ...payload, contentHash };
