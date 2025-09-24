@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsArray, IsOptional, IsString, ValidateNested } from 'class-validator';
+import { IsArray, IsString, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 import { MenuItemDto } from './menu-item.dto';
 
@@ -16,10 +16,9 @@ export class ViewMenuDto {
   @IsString()
   slug!: string;
 
-  @ApiProperty({ example: 'Top bar links', required: false })
-  @IsOptional()
+  @ApiProperty({ example: 'en' })
   @IsString()
-  description?: string;
+  language!: string;
 
   @ApiProperty({ 
     type: [MenuItemDto],

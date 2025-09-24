@@ -8,6 +8,7 @@ export function mapEventToInsertMenus(
   const row: InsertMenuRowDto = {
     slug: event.slug,
     name: event.name,
+    language: event.language,
     items: event.items,
     contentHash: event.contentHash,
     publishedAt: event.publishedAt,
@@ -17,6 +18,7 @@ export function mapEventToInsertMenus(
   const isValid = 
     row.slug.length > 0 &&
     row.name.length > 0 &&
+    row.language.length > 0 &&
     row.publishedAt.length > 0 &&
     row.contentHash.length === 64; // SHA-256 hex
 

@@ -9,6 +9,7 @@ describe('mapEventToInsertMenus', () => {
       eventId: '123e4567-e89b-12d3-a456-426614174000',
       slug: 'main-nav',
       name: 'Main Navigation',
+      language: 'en',
       items: [{ id: '1', label: 'Home', url: '/' }],
       contentHash: 'a'.repeat(64),
       publishedAt: '2023-08-12T16:45:00Z',
@@ -30,6 +31,7 @@ describe('mapEventToInsertMenus', () => {
       eventId: '123e4567-e89b-12d3-a456-426614174000',
       slug: '', // Invalid empty slug
       name: 'Main Navigation',
+      language: 'en',
       items: [],
       contentHash: 'invalid-hash', // Invalid hash length
       publishedAt: '2023-08-12T16:45:00Z',

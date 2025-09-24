@@ -64,6 +64,7 @@ describe('MenusService', () => {
 
     const result = await service.createMenu({
       name: 'Test Menu',
+      language: 'en',
       data: [],
     });
 

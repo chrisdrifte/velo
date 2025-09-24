@@ -15,11 +15,11 @@ export class Menu {
   @Column({ type: 'text' })
   name!: string;
 
-  @Column({ type: 'text', unique: true })
+  @Column({ type: 'text' })
   slug!: string;
 
-  @Column({ type: 'text', nullable: true })
-  description?: string | null;
+  @Column({ type: 'text' })
+  language!: string;
 
   @Column({ type: 'jsonb', default: () => "'[]'" })
   data!: MenuItem[];

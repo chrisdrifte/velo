@@ -2,6 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsArray, IsOptional, IsString, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 import { MenuItemDto } from './menu-item.dto';
+import { IsLanguage } from '@velo/nest-helpers';
 
 export class CreateMenuDto {
   @ApiProperty({ example: 'Main Navigation' })
@@ -13,10 +14,10 @@ export class CreateMenuDto {
   @IsString()
   slug?: string; // auto-slugify from name if omitted
 
-  @ApiProperty({ example: 'Top bar links', required: false })
-  @IsOptional()
+  @ApiProperty({ example: 'en' })
   @IsString()
-  description?: string;
+  @IsLanguage()
+  language!: string;
 
   @ApiProperty({ 
     type: [MenuItemDto],

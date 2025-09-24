@@ -22,6 +22,7 @@ export type CmsMenuPublishedV1 = {
   eventId: string; // uuid
   slug: string;
   name: string;
+  language: string;
   items: MenuItem[];
   contentHash: string;   // sha256 hex
   publishedAt: string;   // ISO
@@ -35,6 +36,7 @@ export const schema = z.object({
   eventId: z.string().uuid(),
   slug: z.string(),
   name: z.string(),
+  language: z.string(),
   items: z.array(MenuItemSchema),
   contentHash: z.string().length(64),
   publishedAt: z.string().datetime(),

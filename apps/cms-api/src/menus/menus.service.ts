@@ -36,10 +36,10 @@ export class MenusService {
       slug = slugify(dto.name);
     }
 
-    // Ensure slug uniqueness
+    // Ensure slug+language uniqueness
     let finalSlug = slug;
     let counter = 1;
-    while (await this.menusRepository.findOne({ where: { slug: finalSlug } })) {
+    while (await this.menusRepository.findOne({ where: { slug: finalSlug, language: dto.language } })) {
       finalSlug = `${slug}-${counter}`;
       counter++;
     }
@@ -47,7 +47,7 @@ export class MenusService {
     const menu = this.menusRepository.create({
       name: dto.name,
       slug: finalSlug,
-      description: dto.description,
+      language: dto.language,
       data: dto.data,
     });
 
@@ -55,9 +55,9 @@ export class MenusService {
     return this.toViewDto(saved);
   }
 
-  async findAllSummaries(): Promise<{ id: string; name: string; slug: string; updatedAt: string }[]> {
+  async findAllSummaries(): Promise<{ id: string; name: string; slug: string; language: string; updatedAt: string }[]> {
     const menus = await this.menusRepository.find({
-      select: ['id', 'name', 'slug', 'updatedAt'],
+      select: ['id', 'name', 'slug', 'language', 'updatedAt'],
       order: { updatedAt: 'DESC' },
     });
 
@@ -65,6 +65,7 @@ export class MenusService {
       id: menu.id,
       name: menu.name,
       slug: menu.slug,
+      language: menu.language,
       updatedAt: menu.updatedAt.toISOString(),
     }));
   }
@@ -80,26 +81,27 @@ export class MenusService {
     if (!menu) return null;
 
     let slug = menu.slug;
+    const language = dto.language || menu.language;
     
     // If name changed and slug not explicitly set, regenerate slug
     if (dto.name && dto.name !== menu.name && !dto.slug) {
       const newSlug = slugify(dto.name);
-      // Ensure uniqueness (but skip current menu)
+      // Ensure uniqueness with language (but skip current menu)
       let finalSlug = newSlug;
       let counter = 1;
       while (true) {
-        const existing = await this.menusRepository.findOne({ where: { slug: finalSlug } });
+        const existing = await this.menusRepository.findOne({ where: { slug: finalSlug, language } });
         if (!existing || existing.id === id) break;
         finalSlug = `${newSlug}-${counter}`;
         counter++;
       }
       slug = finalSlug;
     } else if (dto.slug) {
-      // Explicit slug provided, ensure uniqueness
+      // Explicit slug provided, ensure uniqueness with language
       let finalSlug = dto.slug;
       let counter = 1;
       while (true) {
-        const existing = await this.menusRepository.findOne({ where: { slug: finalSlug } });
+        const existing = await this.menusRepository.findOne({ where: { slug: finalSlug, language } });
         if (!existing || existing.id === id) break;
         finalSlug = `${dto.slug}-${counter}`;
         counter++;
@@ -110,7 +112,7 @@ export class MenusService {
     await this.menusRepository.update(id, {
       name: dto.name,
       slug,
-      description: dto.description,
+      language,
       data: dto.data as any, // TypeORM typing issue with JSONB
     });
 
@@ -131,6 +133,7 @@ export class MenusService {
     const payloadBase = {
       slug: menu.slug,
       name: menu.name,
+      language: menu.language,
       items: menu.data,
     };
 
@@ -143,6 +146,7 @@ export class MenusService {
       eventId,
       slug: payloadBase.slug,
       name: payloadBase.name,
+      language: payloadBase.language,
       items: payloadBase.items,
       contentHash,
       publishedAt: nowIso,
@@ -172,7 +176,7 @@ export class MenusService {
       id: menu.id,
       name: menu.name,
       slug: menu.slug,
-      description: menu.description,
+      language: menu.language,
       data: menu.data,
       updatedAt: menu.updatedAt.toISOString(),
     });
