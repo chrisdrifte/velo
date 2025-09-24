@@ -1,15 +1,9 @@
-import { Button } from '@radix-ui/themes';
-import { EditButton } from './EditButton';
+import { MenuEditDialog } from './MenuEditDialog';
 
 interface MenuEditButtonProps {
   menuId: string;
 }
 
 export function MenuEditButton({ menuId }: MenuEditButtonProps) {
-  return (
-    <Button size="1" variant="soft">
-      <EditButton />
-      Edit
-    </Button>
-  );
+  return <MenuEditDialog menuId={menuId} />;
 }

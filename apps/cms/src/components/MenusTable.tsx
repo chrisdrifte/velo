@@ -1,9 +1,10 @@
-import { Box, Container, Flex, Table } from '@radix-ui/themes';
+import { Box, Container, Flex, Table, Badge } from '@radix-ui/themes';
 
 import { FileIcon } from '@radix-ui/react-icons';
 import { MenuCreateDialog } from './MenuCreateDialog';
 import { MenuEditButton } from './MenuEditButton';
 import { MenuPublishButton } from './MenuPublishButton';
+import { MenuDeleteButton } from './MenuDeleteButton';
 import { TableTitle } from './TableTitle';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { menusQueryOptions } from '../api/handlers/menus/menusQueryOptions';
@@ -29,6 +30,7 @@ export function MenusTable() {
               <Table.ColumnHeaderCell>Slug</Table.ColumnHeaderCell>
               <Table.ColumnHeaderCell>Language</Table.ColumnHeaderCell>
               <Table.ColumnHeaderCell>Last Updated</Table.ColumnHeaderCell>
+              <Table.ColumnHeaderCell>Status</Table.ColumnHeaderCell>
               <Table.ColumnHeaderCell justify="end">
                 <MenuCreateDialog />
               </Table.ColumnHeaderCell>
@@ -43,11 +45,17 @@ export function MenusTable() {
                   <Table.Cell>{menu.slug}</Table.Cell>
                   <Table.Cell>{menu.language}</Table.Cell>
                   <Table.Cell>{new Date(menu.updatedAt).toLocaleDateString()}</Table.Cell>
+                  <Table.Cell>
+                    <Badge color="gray" variant="soft">
+                      Draft
+                    </Badge>
+                  </Table.Cell>
 
                   <Table.Cell justify="end">
                     <Flex gap="2" justify="end">
                       <MenuPublishButton menuId={menu.id} />
                       <MenuEditButton menuId={menu.id} />
+                      <MenuDeleteButton menuId={menu.id} menuName={menu.name} />
                     </Flex>
                   </Table.Cell>
                 </Table.Row>
