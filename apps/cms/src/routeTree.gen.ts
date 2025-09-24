@@ -10,12 +10,19 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as MenusIndexRouteImport } from './routes/menus/index'
 import { Route as PagePreviewPageIdRouteImport } from './routes/page-preview/$pageId'
 import { Route as PageEditPageIdRouteImport } from './routes/page-edit/$pageId'
+import { Route as MenusIdRouteImport } from './routes/menus/$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MenusIndexRoute = MenusIndexRouteImport.update({
+  id: '/menus/',
+  path: '/menus/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PagePreviewPageIdRoute = PagePreviewPageIdRouteImport.update({
@@ -28,35 +35,64 @@ const PageEditPageIdRoute = PageEditPageIdRouteImport.update({
   path: '/page-edit/$pageId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MenusIdRoute = MenusIdRouteImport.update({
+  id: '/menus/$id',
+  path: '/menus/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/menus/$id': typeof MenusIdRoute
   '/page-edit/$pageId': typeof PageEditPageIdRoute
   '/page-preview/$pageId': typeof PagePreviewPageIdRoute
+  '/menus': typeof MenusIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/menus/$id': typeof MenusIdRoute
   '/page-edit/$pageId': typeof PageEditPageIdRoute
   '/page-preview/$pageId': typeof PagePreviewPageIdRoute
+  '/menus': typeof MenusIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/menus/$id': typeof MenusIdRoute
   '/page-edit/$pageId': typeof PageEditPageIdRoute
   '/page-preview/$pageId': typeof PagePreviewPageIdRoute
+  '/menus/': typeof MenusIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/page-edit/$pageId' | '/page-preview/$pageId'
+  fullPaths:
+    | '/'
+    | '/menus/$id'
+    | '/page-edit/$pageId'
+    | '/page-preview/$pageId'
+    | '/menus'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/page-edit/$pageId' | '/page-preview/$pageId'
-  id: '__root__' | '/' | '/page-edit/$pageId' | '/page-preview/$pageId'
+  to:
+    | '/'
+    | '/menus/$id'
+    | '/page-edit/$pageId'
+    | '/page-preview/$pageId'
+    | '/menus'
+  id:
+    | '__root__'
+    | '/'
+    | '/menus/$id'
+    | '/page-edit/$pageId'
+    | '/page-preview/$pageId'
+    | '/menus/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  MenusIdRoute: typeof MenusIdRoute
   PageEditPageIdRoute: typeof PageEditPageIdRoute
   PagePreviewPageIdRoute: typeof PagePreviewPageIdRoute
+  MenusIndexRoute: typeof MenusIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -66,6 +102,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/menus/': {
+      id: '/menus/'
+      path: '/menus'
+      fullPath: '/menus'
+      preLoaderRoute: typeof MenusIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/page-preview/$pageId': {
@@ -82,13 +125,22 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PageEditPageIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/menus/$id': {
+      id: '/menus/$id'
+      path: '/menus/$id'
+      fullPath: '/menus/$id'
+      preLoaderRoute: typeof MenusIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  MenusIdRoute: MenusIdRoute,
   PageEditPageIdRoute: PageEditPageIdRoute,
   PagePreviewPageIdRoute: PagePreviewPageIdRoute,
+  MenusIndexRoute: MenusIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
