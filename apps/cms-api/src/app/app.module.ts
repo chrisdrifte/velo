@@ -1,6 +1,7 @@
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { Module } from '@nestjs/common';
+import { MenusModule } from '../menus/menus.module';
 import { PageRoutesModule } from '../page-routes/page-routes.module';
 import { PagesModule } from '../pages/pages.module';
 import { RedirectsModule } from '../redirects/redirects.module';
@@ -19,6 +20,7 @@ import { nodeEnv } from '@velo/env';
       autoLoadEntities: true,
       synchronize: false,
     }),
+    MenusModule,
     PagesModule,
     PageRoutesModule,
     RedirectsModule,
