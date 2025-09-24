@@ -1,4 +1,4 @@
-import { Button, Card, Flex, Text, TextField, TextArea } from '@radix-ui/themes';
+import { Button, Card, Flex, Text, TextField } from '@radix-ui/themes';
 import { BackToDashboardButton } from './BackToDashboardButton';
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -14,7 +14,7 @@ interface MenuEditorProps {
 export function MenuEditor({ menuId }: MenuEditorProps) {
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
-  const [description, setDescription] = useState('');
+  const [language, setLanguage] = useState('');
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
 
   const menuQuery = useQuery({
@@ -29,7 +29,7 @@ export function MenuEditor({ menuId }: MenuEditorProps) {
     if (menuQuery.data) {
       setName(menuQuery.data.name);
       setSlug(menuQuery.data.slug);
-      setDescription(menuQuery.data.description || '');
+      setLanguage(menuQuery.data.language);
       setMenuItems(menuQuery.data.data);
     }
   }, [menuQuery.data]);
@@ -40,7 +40,7 @@ export function MenuEditor({ menuId }: MenuEditorProps) {
         id: menuId,
         name,
         slug,
-        description: description || undefined,
+        language,
         data: menuItems,
       });
     } catch (error) {
@@ -125,11 +125,11 @@ export function MenuEditor({ menuId }: MenuEditorProps) {
           </div>
 
           <div>
-            <Text size="2" weight="bold" mb="1">Description</Text>
-            <TextArea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Optional description"
+            <Text size="2" weight="bold" mb="1">Language</Text>
+            <TextField.Root
+              value={language}
+              onChange={(e) => setLanguage(e.target.value)}
+              placeholder="e.g. en, es, fr"
             />
           </div>
         </Flex>

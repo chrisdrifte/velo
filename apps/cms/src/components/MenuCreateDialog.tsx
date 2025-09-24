@@ -6,22 +6,22 @@ import { useCreateMenuMutation } from '../api/handlers/menus/useCreateMenuMutati
 export function MenuCreateDialog() {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
+  const [language, setLanguage] = useState('en');
   const createMenuMutation = useCreateMenuMutation();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!name.trim() || !language.trim()) return;
 
     try {
       await createMenuMutation.mutateAsync({
         name: name.trim(),
-        description: description.trim() || undefined,
+        language: language.trim(),
         data: [],
       });
       setOpen(false);
       setName('');
-      setDescription('');
+      setLanguage('en');
     } catch (error) {
       console.error('Failed to create menu:', error);
     }
@@ -58,12 +58,13 @@ export function MenuCreateDialog() {
 
             <label>
               <Text as="div" size="2" mb="1" weight="bold">
-                Description
+                Language *
               </Text>
               <TextField.Root
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Optional description"
+                value={language}
+                onChange={(e) => setLanguage(e.target.value)}
+                placeholder="e.g. en, es, fr"
+                required
               />
             </label>
           </Flex>
@@ -76,7 +77,7 @@ export function MenuCreateDialog() {
             </Dialog.Close>
             <Button 
               type="submit" 
-              disabled={!name.trim() || createMenuMutation.isPending}
+              disabled={!name.trim() || !language.trim() || createMenuMutation.isPending}
             >
               {createMenuMutation.isPending ? 'Creating...' : 'Create Menu'}
             </Button>

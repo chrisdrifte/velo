@@ -28,6 +28,7 @@ export function MenusTable() {
             <Table.Row>
               <Table.ColumnHeaderCell>Name</Table.ColumnHeaderCell>
               <Table.ColumnHeaderCell>Slug</Table.ColumnHeaderCell>
+              <Table.ColumnHeaderCell>Language</Table.ColumnHeaderCell>
               <Table.ColumnHeaderCell>Last Updated</Table.ColumnHeaderCell>
               <Table.ColumnHeaderCell justify="end">
                 <MenuCreateDialog />
@@ -41,6 +42,7 @@ export function MenusTable() {
                 <Table.Row key={menu.id}>
                   <Table.RowHeaderCell>{menu.name}</Table.RowHeaderCell>
                   <Table.Cell>{menu.slug}</Table.Cell>
+                  <Table.Cell>{menu.language}</Table.Cell>
                   <Table.Cell>
                     {new Date(menu.updatedAt).toLocaleDateString()}
                   </Table.Cell>

@@ -14,7 +14,7 @@ export const viewMenuSchema = z.object({
   id: z.string().uuid(),
   name: z.string(),
   slug: z.string(),
-  description: z.string().nullable().optional(),
+  language: z.string(),
   data: z.array(MenuItemSchema),
   updatedAt: z.string(),
 });
@@ -23,6 +23,7 @@ export const menuSummarySchema = z.object({
   id: z.string().uuid(),
   name: z.string(),
   slug: z.string(),
+  language: z.string(),
   updatedAt: z.string(),
 });
 

@@ -9,7 +9,7 @@ export interface MenuItem {
 export type CreateMenuData = {
   name: string;
   slug?: string;
-  description?: string;
+  language: string;
   data: MenuItem[];
 };
 
@@ -19,6 +19,7 @@ export type MenuSummaryData = {
   id: string;
   name: string;
   slug: string;
+  language: string;
   updatedAt: string;
 };
 
@@ -26,7 +27,7 @@ export type ViewMenuData = {
   id: string;
   name: string;
   slug: string;
-  description?: string;
+  language: string;
   data: MenuItem[];
   updatedAt: string;
 };
