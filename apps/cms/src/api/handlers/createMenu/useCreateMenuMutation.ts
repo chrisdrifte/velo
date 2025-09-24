@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { createMenu } from './createMenu';
+import { listMenusQueryOptions } from '../listMenus/listMenusQueryOptions';
 
 export const useCreateMenuMutation = () => {
   const queryClient = useQueryClient();
@@ -7,7 +8,7 @@ export const useCreateMenuMutation = () => {
   return useMutation({
     mutationFn: createMenu,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['menus'] });
+      queryClient.invalidateQueries(listMenusQueryOptions());
     },
   });
 };

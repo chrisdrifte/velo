@@ -2,10 +2,10 @@ import { Button, Card, Flex, Text, TextField } from '@radix-ui/themes';
 import { BackToDashboardButton } from './BackToDashboardButton';
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useUpdateMenuMutation } from '../api/handlers/menus/useUpdateMenuMutation';
-import { usePublishMenuMutation } from '../api/handlers/menus/usePublishMenuMutation';
-import { getMenu } from '../api/handlers/menus/getMenu';
-import { MenuItem } from '../api/handlers/menus/types';
+import { useUpdateMenuMutation } from '../api/handlers/updateMenu/useUpdateMenuMutation';
+import { usePublishMenuMutation } from '../api/handlers/publishMenu/usePublishMenuMutation';
+import { getMenu } from '../api/handlers/getMenu/getMenu';
+import { MenuItem } from '../api/schemas/menuItem';
 
 interface MenuEditorProps {
   menuId: string;
@@ -37,9 +37,7 @@ export function MenuEditor({ menuId }: MenuEditorProps) {
   const handleSave = async () => {
     try {
       await updateMenuMutation.mutateAsync({
-        id: menuId,
         name,
-        slug,
         language,
         data: menuItems,
       });

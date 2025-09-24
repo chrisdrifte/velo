@@ -1,4 +1,4 @@
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { randomUUID } from 'node:crypto';
@@ -36,17 +36,19 @@ export class MenusService {
       slug = slugify(dto.name);
     }
 
-    // Ensure slug+language uniqueness
-    let finalSlug = slug;
-    let counter = 1;
-    while (await this.menusRepository.findOne({ where: { slug: finalSlug, language: dto.language } })) {
-      finalSlug = `${slug}-${counter}`;
-      counter++;
+    // Check if slug+language combination already exists
+    const existing = await this.menusRepository.findOne({ 
+      where: { slug, language: dto.language } 
+    });
+    if (existing) {
+      throw new ConflictException(
+        `Menu with slug "${slug}" and language "${dto.language}" already exists`
+      );
     }
 
     const menu = this.menusRepository.create({
       name: dto.name,
-      slug: finalSlug,
+      slug,
       language: dto.language,
       data: dto.data,
     });
@@ -80,49 +82,33 @@ export class MenusService {
     const menu = await this.menusRepository.findOne({ where: { id } });
     if (!menu) return null;
 
-    let slug = menu.slug;
-    const language = dto.language || menu.language;
+    // Never update slug - slugs are immutable after creation
+    const updateData: Partial<Menu> = {};
     
-    // If name changed and slug not explicitly set, regenerate slug
-    if (dto.name && dto.name !== menu.name && !dto.slug) {
-      const newSlug = slugify(dto.name);
-      // Ensure uniqueness with language (but skip current menu)
-      let finalSlug = newSlug;
-      let counter = 1;
-      while (true) {
-        const existing = await this.menusRepository.findOne({ where: { slug: finalSlug, language } });
-        if (!existing || existing.id === id) break;
-        finalSlug = `${newSlug}-${counter}`;
-        counter++;
+    if (dto.name !== undefined) updateData.name = dto.name;
+    if (dto.language !== undefined) updateData.language = dto.language;
+    if (dto.data !== undefined) updateData.data = dto.data;
+
+    // If language is being changed, check for conflicts
+    if (dto.language && dto.language !== menu.language) {
+      const existing = await this.menusRepository.findOne({
+        where: { slug: menu.slug, language: dto.language }
+      });
+      if (existing) {
+        throw new ConflictException(
+          `Menu with slug "${menu.slug}" and language "${dto.language}" already exists`
+        );
       }
-      slug = finalSlug;
-    } else if (dto.slug) {
-      // Explicit slug provided, ensure uniqueness with language
-      let finalSlug = dto.slug;
-      let counter = 1;
-      while (true) {
-        const existing = await this.menusRepository.findOne({ where: { slug: finalSlug, language } });
-        if (!existing || existing.id === id) break;
-        finalSlug = `${dto.slug}-${counter}`;
-        counter++;
-      }
-      slug = finalSlug;
     }
 
-    await this.menusRepository.update(id, {
-      name: dto.name,
-      slug,
-      language,
-      data: dto.data as any, // TypeORM typing issue with JSONB
-    });
+    await this.menusRepository.update(id, updateData as any);
 
     const updated = await this.menusRepository.findOne({ where: { id } });
     return updated ? this.toViewDto(updated) : null;
   }
 
-  async deleteMenu(id: string): Promise<boolean> {
-    const result = await this.menusRepository.delete(id);
-    return result.affected != null && result.affected > 0;
+  async deleteMenu(id: string): Promise<void> {
+    await this.menusRepository.delete(id);
   }
 
   /** Build and publish CmsMenuPublished@v1; returns the emitted event */

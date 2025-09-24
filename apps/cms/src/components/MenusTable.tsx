@@ -1,16 +1,23 @@
 import { Box, Container, Flex, Table } from '@radix-ui/themes';
 import { HamburgerMenuIcon } from '@radix-ui/react-icons';
 import { TableTitle } from './TableTitle';
-import { menusQueryOptions } from '../api/handlers/menus/menusQueryOptions';
+import { listMenusQueryOptions } from '../api/handlers/listMenus/listMenusQueryOptions';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { MenuCreateDialog } from './MenuCreateDialog';
 import { MenuEditButton } from './MenuEditButton';
 import { MenuPublishButton } from './MenuPublishButton';
 import { MenuDeleteButton } from './MenuDeleteButton';
-import { MenuSummaryData } from '../api/handlers/menus/types';
+
+type MenuSummaryData = {
+  id: string;
+  name: string;
+  slug: string;
+  language: string;
+  updatedAt: string;
+};
 
 export function MenusTable() {
-  const menusQuery = useSuspenseQuery(menusQueryOptions());
+  const menusQuery = useSuspenseQuery(listMenusQueryOptions());
   const menus: MenuSummaryData[] = menusQuery.data;
 
   return (

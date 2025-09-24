@@ -178,13 +178,9 @@ export class MenusController {
   })
   @ApiOperation({ summary: 'Delete menu' })
   @ApiResponse({ status: 204, description: 'Menu deleted successfully' })
-  @ApiResponse({ status: 404, description: 'Menu not found' })
   async deleteMenu(
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
   ): Promise<void> {
-    const deleted = await this.menusService.deleteMenu(id);
-    if (!deleted) {
-      throw new NotFoundException(`Menu with ID ${id} not found`);
-    }
+    await this.menusService.deleteMenu(id);
   }
 }

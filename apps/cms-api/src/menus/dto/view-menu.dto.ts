@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsArray, IsString, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
+import { IsLanguage } from '@velo/nest-helpers';
 import { MenuItemDto } from './menu-item.dto';
 
 export class ViewMenuDto {
@@ -17,7 +18,7 @@ export class ViewMenuDto {
   slug!: string;
 
   @ApiProperty({ example: 'en' })
-  @IsString()
+  @IsLanguage()
   language!: string;
 
   @ApiProperty({ 

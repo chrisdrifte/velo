@@ -1,6 +1,6 @@
 import { Button } from '@radix-ui/themes';
 import { RocketIcon } from '@radix-ui/react-icons';
-import { usePublishMenuMutation } from '../api/handlers/menus/usePublishMenuMutation';
+import { usePublishMenuMutation } from '../api/handlers/publishMenu/usePublishMenuMutation';
 
 interface MenuPublishButtonProps {
   menuId: string;

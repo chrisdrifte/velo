@@ -1,7 +1,7 @@
 import { Button, Dialog, Flex, Text, TextField } from '@radix-ui/themes';
 import { PlusIcon } from '@radix-ui/react-icons';
 import { useState } from 'react';
-import { useCreateMenuMutation } from '../api/handlers/menus/useCreateMenuMutation';
+import { useCreateMenuMutation } from '../api/handlers/createMenu/useCreateMenuMutation';
 
 export function MenuCreateDialog() {
   const [open, setOpen] = useState(false);

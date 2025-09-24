@@ -1,7 +1,7 @@
 import { Button, Dialog, Flex } from '@radix-ui/themes';
 import { TrashIcon } from '@radix-ui/react-icons';
 import { useState } from 'react';
-import { useDeleteMenuMutation } from '../api/handlers/menus/useDeleteMenuMutation';
+import { useDeleteMenuMutation } from '../api/handlers/deleteMenu/useDeleteMenuMutation';
 
 interface MenuDeleteButtonProps {
   menuId: string;
