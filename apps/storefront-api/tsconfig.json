@@ -7,6 +7,12 @@
       "path": "../../libs/test-helpers"
     },
     {
+      "path": "../../libs/nest-helpers"
+    },
+    {
+      "path": "../../libs/cms-events"
+    },
+    {
       "path": "../../libs/env"
     },
     {
