@@ -1,6 +1,7 @@
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { CacheModule } from '@nestjs/cache-manager';
+import { MenusModule } from '../menus/menus.module';
 import { Module } from '@nestjs/common';
 import { PagesModule } from '../pages/pages.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -34,6 +35,7 @@ import { redisStore } from 'cache-manager-redis-store';
         };
       },
     }),
+    MenusModule,
     PagesModule,
   ],
   controllers: [AppController],
