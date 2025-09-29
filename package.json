@@ -28,7 +28,7 @@
   "devDependencies": {
     "@babel/core": "^7.28.4",
     "@babel/preset-react": "^7.14.5",
-    "@eslint/js": "^9.35.0",
+    "@eslint/js": "^9.36.0",
     "@nestjs/schematics": "^11.0.0",
     "@nestjs/testing": "^11.1.6",
     "@nx/devkit": "21.5.3",
