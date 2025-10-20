@@ -44,7 +44,7 @@
     "@nx/vite": "21.5.3",
     "@nx/web": "21.5.3",
     "@nx/webpack": "21.5.3",
-    "@playwright/test": "^1.55.0",
+    "@playwright/test": "^1.56.1",
     "@pmmmwh/react-refresh-webpack-plugin": "^0.6.1",
     "@storybook/addon-a11y": "^9.1.7",
     "@storybook/addon-vitest": "^9.1.7",
