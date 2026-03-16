@@ -330,7 +330,7 @@ jobs:
 
       - name: Comment bundle details
         if: github.event_name == 'pull_request' && steps.report.outputs.anyfound == 'true'
-        uses: marocchino/sticky-pull-request-comment@v2
+        uses: marocchino/sticky-pull-request-comment@v3
         with:
           header: bundle-details
           message: ${{ steps.report.outputs.markdown }}
